@@ -1,0 +1,76 @@
+// Reads a list of feeds from config/sources.js. Shared by the news and labs providers.
+import { getText, pooled } from '../src/core/http.js';
+import { parseFeed } from '../src/lib/rss.js';
+import { plainText, safeUrl } from '../src/lib/text.js';
+import { FEED_LIMITS } from '../config/sources.js';
+import { searchNews } from './google-news.js';
+
+/** anthropic.com/news has no feed, but the page embeds its article list as JSON. */
+export function parseAnthropicPage(html) {
+  // Undo the escaping of JSON held inside a script string (\" and \u0026).
+  const text = html.replace(/\\+u([\da-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))).replace(/\\"/g, '"');
+  const field = (s, name) => s.match(new RegExp(`"${name}":"([^"]*)"`))?.[1];
+  const seen = new Map();
+  for (const part of text.split('"_type":"article"').slice(1)) {
+    const record = part.slice(0, 1200);
+    const title = field(record, 'title');
+    const slug = record.match(/"slug":\{[^}]*?"current":"([^"]+)"/)?.[1];
+    const date = field(record, 'publishedOn');
+    if (!title || !slug || !date || seen.has(slug)) continue;
+    const section = field(record, 'articleType') === 'research' ? 'research' : 'news';
+    seen.set(slug, {
+      title: plainText(title),
+      url: safeUrl(field(record, 'linkedUrl') || `/${section}/${slug}`, 'https://www.anthropic.com'),
+      ts: Date.parse(date),
+      dateOnly: !date.includes('T'),
+    });
+  }
+  const items = [...seen.values()].filter((i) => i.url && i.ts).sort((a, b) => b.ts - a.ts);
+  if (!items.length) throw new Error('Anthropic page layout changed');
+  return items;
+}
+
+const READERS = {
+  rss: async (f) => parseFeed(await getText(f.url)),
+  'google-news': (f) => searchNews(f.query, f.days),
+  'anthropic-page': async (f) => parseAnthropicPage(await getText(f.url)),
+};
+
+export async function readFeed(feed) {
+  let items;
+  try {
+    items = await READERS[feed.type](feed);
+  } catch (err) {
+    if (!feed.fallback) throw err;
+    items = await READERS[feed.fallback.type](feed.fallback);
+  }
+  return items.slice(0, FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly }) => ({
+    title, url, ts, ...(dateOnly && { dateOnly }), source: feed.name, category: feed.category,
+  }));
+}
+
+/**
+ * Reads every feed. Returns { feeds: { id: items }, failed: [names] }.
+ * A feed that fails keeps its previous items. Throws only if every feed fails.
+ */
+export async function readFeeds(list, prev) {
+  const results = await pooled(list, 6, readFeed);
+  const out = { feeds: {}, failed: [] };
+  results.forEach((r, i) => {
+    const { id, name } = list[i];
+    if (r.status === 'fulfilled') {
+      out.feeds[id] = r.value;
+    } else {
+      out.failed.push(name);
+      if (prev?.feeds?.[id]) out.feeds[id] = prev.feeds[id];
+    }
+  });
+  if (out.failed.length === list.length) throw new Error('No feeds could be reached');
+  return out;
+}
+
+/** Every item from every feed, newest first. */
+export function mergeFeeds(data, maxAgeDays, now = Date.now()) {
+  const oldest = now - maxAgeDays * 86_400_000;
+  return Object.values(data?.feeds ?? {}).flat().filter((i) => i.ts >= oldest).sort((a, b) => b.ts - a.ts);
+}

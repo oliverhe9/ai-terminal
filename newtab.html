@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>AI Terminal</title>
+  <script src="src/focus.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="icons/icon48.png">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark">AI<span>TERMINAL</span></div>
+    <form class="search" id="search" role="search">
+      <span class="search-prompt" aria-hidden="true">&gt;</span>
+      <input id="q" type="text" name="q" autofocus autocomplete="off" spellcheck="false"
+             placeholder="Search the web" aria-label="Search the web">
+      <kbd>/</kbd>
+    </form>
+    <div class="strip" id="strip"></div>
+    <div class="clocks" id="clocks"></div>
+    <div class="market" id="market"></div>
+  </header>
+  <aside class="watchlist" id="watchlist" aria-label="Watchlist"></aside>
+  <main class="main" id="main">
+    <div class="grid" id="grid"></div>
+    <section class="detail" id="detail" hidden></section>
+  </main>
+</body>
+</html>

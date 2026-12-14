@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "AI Terminal",
+  "version": "1.0.0",
+  "description": "A dense AI industry dashboard for your New Tab page: stocks, news, research and things to learn.",
+  "minimum_chrome_version": "120",
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "permissions": ["storage", "search"],
+  "host_permissions": [
+    "https://query1.finance.yahoo.com/*",
+    "https://news.google.com/*",
+    "https://techcrunch.com/*",
+    "https://www.theverge.com/*",
+    "https://www.technologyreview.com/*",
+    "https://arstechnica.com/*",
+    "https://openai.com/*",
+    "https://www.anthropic.com/*",
+    "https://deepmind.google/*",
+    "https://about.fb.com/*",
+    "https://engineering.fb.com/*",
+    "https://blogs.nvidia.com/*",
+    "https://mistral.ai/*",
+    "https://hn.algolia.com/*",
+    "https://huggingface.co/*",
+    "https://export.arxiv.org/*"
+  ],
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

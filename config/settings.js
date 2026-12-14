@@ -1,0 +1,48 @@
+// Timing, thresholds and calendars. All durations are in milliseconds.
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+
+export const SETTINGS = {
+  refresh: {
+    quotesOpen: 1 * MIN,      // during regular market hours
+    quotesClosed: 15 * MIN,   // pre-market, after-hours, nights, weekends
+    baselines: 1 * HOUR,      // 5D / 1M / YTD reference prices
+    session: 1 * HOUR,        // today's trading hours from Yahoo
+    news: 10 * MIN,
+    community: 10 * MIN,
+    papers: 6 * HOUR,
+    longCharts: 1 * HOUR,     // detail charts longer than 1D
+  },
+
+  // A new "visit" starts after this much time away. Items published since the end of
+  // the previous visit are marked as new.
+  visitGap: 30 * MIN,
+
+  // Company charts and news are cached on demand and dropped after this long.
+  detailCacheMaxAge: 3 * 24 * HOUR,
+
+  fetchTimeout: 15_000,
+
+  // % move at which the green/red tint reaches full strength, per period.
+  tintFullAt: { '1D': 5, '5D': 12, '1M': 25, YTD: 80 },
+
+  clocks: [
+    { label: 'TOR', zone: 'America/Toronto' },
+    { label: 'NYC', zone: 'America/New_York' },
+  ],
+
+  // NYSE calendar. Extend it once a year: https://www.nyse.com/markets/hours-calendars
+  holidays: [
+    '2026-12-25',
+    '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18',
+    '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24',
+    '2028-01-17', '2028-02-21', '2028-04-14', '2028-05-29', '2028-06-19', '2028-07-04',
+    '2028-09-04', '2028-11-23', '2028-12-25',
+  ],
+  earlyCloses: ['2026-12-24', '2027-11-26', '2028-07-03', '2028-11-24'], // 1:00 pm close
+};
+
+// Optional API keys. Nothing reads these in v1. A future options page should save them
+// under this storage key, and providers should read them from there. Never put a key
+// in a file in this project.
+export const API_KEYS_STORAGE_KEY = 'apiKeys'; // { finnhub, fmp, anthropic }
