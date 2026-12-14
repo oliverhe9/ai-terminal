@@ -8,12 +8,14 @@ import { describeMove, describeResults, longDate, shortDate } from '../../lib/ex
 import { direction, formatPct, formatPrice, pctChange } from '../../lib/format.js';
 import { reportedSince, trackRecord } from '../../lib/guidance.js';
 import { explainMove, rankStories } from '../../lib/rank.js';
-import { companyFor, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
+import { companyFor, currentStatus, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
 import { createExplainer } from '../glossary.js';
 import { choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
 import { go, goHome } from '../router.js';
 import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trackTable, varianceNotes, writtenTable } from './results.js';
 
+// Roughly how many days each chart range covers, for moving to the next one when zooming out.
+const RANGE_DAYS = { '1D': 1, '5D': 7, '1M': 31, '6M': 183, YTD: (Date.now() - Date.UTC(new Date().getFullYear(), 0, 1)) / 86_400_000, '1Y': 366, '5Y': 1830, MAX: Infinity };
 const empty = (text) => h('p', { class: 'empty' }, text);
 export const backButton = () => h('button', { class: 'back', type: 'button', onclick: goHome }, '← Home');
 
@@ -34,31 +36,41 @@ function pricePanel(ticker, page) {
   const canvas = h('div', { class: 'chart' });
   const message = h('div', { class: 'chart-message' }, 'Loading chart');
   const facts = h('div', { class: 'facts' });
-  const block = createBlock({
-    title: 'Price', area: 'price-panel',
-    tools: choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { range = r; setPref('range', r); show(); }),
-  });
-  block.draw(1, () => h('div', { class: 'chart-fill' }, h('div', { class: 'chart-box' }, canvas, message), facts));
+  const buttons = choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { setPref('range', r); show(r); });
+  const block = createBlock({ title: 'Price', area: 'price-panel', tools: buttons });
+  block.draw(1, () => h('div', { class: 'chart-fill' }, h('div', { class: 'chart-box', title: 'Scroll to zoom out to longer ranges. Drag to move. Right-click and drag to measure a change.' }, canvas, message), facts));
   let chart = null;
   let open = true;
   let stop = () => {};
 
-  async function show() {
+  /** Zooming out past the oldest price loads the next longer range and keeps the view. */
+  function widen(view) {
+    const longer = names.filter((n) => n !== 'YTD' && RANGE_DAYS[n] > RANGE_DAYS[range]);
+    const next = longer.find((n) => RANGE_DAYS[n] * 86_400 > view.seconds * 0.9) ?? longer.at(-1);
+    if (!next || getState(`chart:${ticker}:${range}`).data?.sinceListing) return;
+    show(next, view);
+  }
+
+  async function show(r = range, view = 'fit') {
     stop();
-    const wanted = range;
+    range = r;
+    for (const b of buttons.children) b.setAttribute('aria-pressed', String(b.dataset.id === r));
+    const wanted = r;
     const { priceChart } = await import('../chart.js');
     if (!open || wanted !== range) return;
-    chart ??= priceChart(canvas);
-    let fitted = false;
+    chart ??= priceChart(canvas, { onPastEdge: widen });
+    let placed = false;
     stop = follow(defineChart(ticker, range), (state) => {
       block.setStatus(state);
-      canvas.style.visibility = state.data ? '' : 'hidden';
-      message.hidden = Boolean(state.data);
+      // While a longer range loads, the old one stays up.
+      const waiting = !state.data && view !== 'fit' && !state.error;
+      canvas.style.visibility = state.data || waiting ? '' : 'hidden';
+      message.hidden = Boolean(state.data) || waiting;
       message.textContent = state.error ? 'Chart not available right now' : 'Loading chart';
       if (!state.data) return;
       const { points, base, sinceListing, meta } = state.data;
-      chart.draw(state.data, !fitted);
-      fitted = true;
+      chart.draw(state.data, placed ? null : view);
+      placed = true;
       const pct = pctChange(points.at(-1).value, base);
       const fact = (label, value, tone) => h('div', { class: tone }, h('span', {}, label), value);
       const fromHigh = pctChange(points.at(-1).value, meta.yearHigh);
@@ -69,6 +81,7 @@ function pricePanel(ticker, page) {
         fact('vs. 52-week high', formatPct(fromHigh), direction(fromHigh)));
     });
   }
+  page.follow(quoteKey(ticker), () => { if (currentStatus() === 'open') chart?.tick(quoteFor(ticker, '1D').price); });
   page.onClose(() => { open = false; stop(); chart?.destroy(); });
   show();
   return block.el;
@@ -90,6 +103,8 @@ function relatedBlock(company, brief) {
 
 const points = (title, items, explain) => items?.length > 0 && [h('h3', { class: 'sub' }, title), h('ul', { class: 'points' }, items.map((t) => h('li', {}, explain(t))))];
 
+const filingRow = (f) => extLink(f.url, { class: `filing own${f.major || f.results || /^(10|20)-/.test(f.form) ? ' key' : ''}` }, h('span', { class: 'time' }, `${shortDate(f.filed)} ’${f.filed.slice(2, 4)}`), h('span', { class: 'form' }, f.form), h('span', { class: 'what' }, f.what));
+
 /** A company's page. Returns { el, close }. `brief` comes from data/briefs.json, if there is one. */
 export function companyPage({ id: ticker }, brief) {
   const company = companyFor(ticker);
@@ -103,17 +118,21 @@ export function companyPage({ id: ticker }, brief) {
 
   const price = h('span', { class: 'price' });
   const change = h('span', { class: 'chg' });
-  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), price, change,
+  const after = h('span', { class: 'after' });
+  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), price, change, after,
     h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about));
 
   // ---- Analysis: today's move, the quarter from the filings, then the written note
   const analysis = createBlock({ title: 'Analysis', area: 'analysis' });
   let last = NaN;
+  const moveEl = h('p', { class: 'prose' });
   function drawAnalysis() {
     const q = quoteFor(ticker, '1D');
     price.textContent = formatPrice(q.price);
     change.textContent = formatPct(q.pct);
     change.className = `chg ${direction(q.pct)}`;
+    const later = getState(quoteKey(ticker)).data?.[ticker]?.after;
+    after.textContent = later ? `After hours ${formatPrice(later.price)} ${formatPct(later.pct)}` : '';
     flash(price, last, q.price);
     last = q.price;
     const news = getState(newsKey);
@@ -124,10 +143,14 @@ export function companyPage({ id: ticker }, brief) {
     const why = news.data ? explainMove(news.data, q.pct).slice(0, 3) : null;
     const fin = sec?.financials;
     const newer = newerResults();
-    analysis.draw([move, why, fin?.rows.at(-1), newer, releases[0]?.id], () => h('div', { class: 'pad' },
-      h('h3', { class: 'sub' }, 'Last session'), h('p', { class: 'prose' }, move),
+    const recent = (sec?.filings ?? []).slice(0, 5);
+    moveEl.textContent = move;
+    analysis.draw([why, fin?.rows.at(-1), newer, releases[0]?.id, recent], () => h('div', { class: 'pad' },
+      h('h3', { class: 'sub' }, 'Last session'), moveEl,
       why?.length > 0 && h('div', { class: 'bleed' }, why.map((a) => story(a))),
+      brief?.events?.length > 0 && [h('h3', { class: 'sub' }, 'Key events'), h('ul', { class: 'points' }, brief.events.map((e) => h('li', {}, h('b', { class: 'num' }, `${shortDate(e.date)} `), explain(e.what), ' ', extLink(e.url, { class: 'inline-link' }, e.source))))],
       fin && [h('h3', { class: 'sub' }, `${fin.period === 'year' ? 'Fiscal year' : 'Quarter'} to ${longDate(fin.rows.at(-1).end)}`), h('p', { class: 'prose' }, describeResults(fin))],
+      recent.length > 0 && [h('h3', { class: 'sub' }, 'Recent filings'), h('div', { class: 'bleed' }, recent.map(filingRow))],
       newer && h('p', { class: 'flag' }, 'New results are out. The figures and release on this page are current; the written note below covers the quarter before and is due for a refresh.'),
       newer && releases[0]?.highlights.length > 0 && points('From the new release', releases[0].highlights.slice(0, 5), (t) => t),
       brief && [
@@ -209,10 +232,9 @@ export function companyPage({ id: ticker }, brief) {
     filings.setStatus(state);
     if (state.data) {
       sec = state.data;
-      const row = (f) => extLink(f.url, { class: `filing own${f.results || /^(10|20)-/.test(f.form) ? ' key' : ''}` }, h('span', { class: 'time' }, `${shortDate(f.filed)} ’${f.filed.slice(2, 4)}`), h('span', { class: 'form' }, f.form), h('span', { class: 'what' }, f.what));
       const report = (form) => sec.filings.find((f) => f.form === form);
       const newest = [report('10-Q'), report('10-K'), report('20-F'), sec.filings.find((f) => f.results)].filter(Boolean).sort((a, b) => b.filed.localeCompare(a.filed));
-      filings.draw(sec.filings, () => (sec.filings.length ? [h('h3', { class: 'sub group' }, 'Latest reports'), newest.map(row), h('h3', { class: 'sub group' }, 'All filings'), ...expandable(sec.filings, row, 24)] : empty('No filings found.')));
+      filings.draw(sec.filings, () => (sec.filings.length ? [h('h3', { class: 'sub group' }, 'Latest reports'), newest.map(filingRow), h('h3', { class: 'sub group' }, 'All filings'), ...expandable(sec.filings, filingRow, 24)] : empty('No filings found.')));
       if (!following) { // the releases need the company's SEC number, which comes with the filings
         following = true;
         page.follow(defineReleases(ticker, sec.cik), (s) => { releases = s.data ?? []; drawGuidance(s); });

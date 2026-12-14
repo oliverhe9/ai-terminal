@@ -1,4 +1,4 @@
-// The home page: movers, filings, news, AI labs and the learning desk, all on one screen.
+// The home page: movers, news, AI labs and the learning desk, all on one screen.
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../../../config/companies.js';
 import { FEED_LIMITS } from '../../../config/sources.js';
 import { DEFAULT_TOPIC, TOPICS } from '../../../config/topics.js';
@@ -15,7 +15,7 @@ import { direction, formatCount, formatPct } from '../../lib/format.js';
 import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
 import { deskPanel } from '../desk.js';
-import { choice, createBlock, expandable, story, tabbed } from '../parts.js';
+import { choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
 import { go } from '../router.js';
 
 const PERIODS = [{ id: '1D', label: '1D' }, { id: '5D', label: '1W' }, { id: '1M', label: '1M' }];
@@ -46,14 +46,21 @@ function moversPanel() {
   let period = PERIODS.some((p) => p.id === saved) ? saved : '1D';
   const block = createBlock({
     title: 'Movers', area: 'movers',
-    tools: choice('Time period', PERIODS, period, (p) => { period = p; setPref('movers', p); update(); }),
+    tools: choice('Time period', PERIODS, period, (p) => { period = p; setPref('movers', p); update(true); }),
   });
   const following = new Map(); // ticker -> stop
+  const shownPct = new Map();  // ticker -> { el, last }
+  const tapeEl = h('div', { class: 'tape' });
   let rows = [];
+  let orderedAt = 0;
 
-  const row = ({ company, pct, reason }) => h('button', { class: 'mover', type: 'button', 'data-ticker': company.ticker, title: company.name, onclick: () => go({ page: 'company', id: company.ticker }) },
-    h('span', { class: `pct ${direction(pct)}` }, formatPct(pct)), h('span', { class: 'tick' }, company.ticker),
-    reason ? h('span', {}, reason.title, ' ', h('i', {}, reason.source)) : h('span', { class: 'quiet' }, groupNote(company, pct, period)));
+  const row = ({ company, pct, reason }) => {
+    const el = h('span', { class: `pct ${direction(pct)}` }, formatPct(pct));
+    shownPct.set(company.ticker, { el, last: pct });
+    return h('button', { class: 'mover', type: 'button', 'data-ticker': company.ticker, title: company.name, onclick: () => go({ page: 'company', id: company.ticker }) },
+      el, h('span', { class: 'tick' }, company.ticker),
+      reason ? h('span', {}, reason.title, ' ', h('i', {}, reason.source)) : h('span', { class: 'quiet' }, groupNote(company, pct, period)));
+  };
 
   function draw() {
     const used = new Set(); // one article should not explain every row
@@ -63,58 +70,66 @@ function moversPanel() {
       if (reason) used.add(reason.title);
       return { company, pct, reason: reason && { title: reason.title, source: reason.source } };
     });
-    block.draw([shown, tape(period)], ([list, groups]) => [
-      h('div', { class: 'tape' }, groups.map(([name, pct]) => h('span', {}, name, ' ', h('span', { class: direction(pct) }, formatPct(pct))))),
-      ...list.map(row),
-    ]);
+    const side = (name, list) => h('div', {}, h('h3', { class: 'sub group' }, name), list.length ? list.map(row) : empty('None'));
+    block.draw([period, shown.map((s) => [s.company.ticker, s.reason])], () => [tapeEl, h('div', { class: 'sides' },
+      side('Gainers', shown.filter((s) => s.pct > 0)), side('Losers', shown.filter((s) => s.pct < 0)))]);
+  }
+
+  /** Prices change every second, so only the numbers are touched. */
+  function drawNumbers() {
+    tapeEl.replaceChildren(...tape(period).map(([name, pct]) => h('span', {}, name, ' ', h('span', { class: direction(pct) }, formatPct(pct)))));
+    for (const [ticker, shown] of shownPct) {
+      const { pct } = quoteFor(ticker, period);
+      if (!Number.isFinite(pct)) continue;
+      shown.el.textContent = formatPct(pct);
+      shown.el.className = `pct ${direction(pct)}`;
+      flash(shown.el, shown.last, pct);
+      shown.last = pct;
+    }
   }
 
   /** Works out who moved most, and follows the news for those companies only. */
-  function update() {
+  function update(force) {
     const quotes = getState('quotes');
     block.setStatus(quotes);
     const all = ranked(period);
     if (!all.length) return;
     const last = Math.max(...Object.values(quotes.data).map((q) => q.time ?? 0));
     block.setNote(period !== '1D' ? '' : newYork(last).date === newYork(Date.now()).date ? 'today' : `${dayName.format(last)} close`);
+    // Reorder now and then, and never under the pointer.
+    if (force !== true && rows.length && (Date.now() - orderedAt < 10_000 || block.body.matches(':hover'))) { drawNumbers(); return; }
+    orderedAt = Date.now();
     const up = all.filter((q) => q.pct > 0).slice(0, PER_SIDE);
-    const down = all.filter((q) => q.pct < 0).slice(-PER_SIDE);
-    rows = [...up, ...down].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+    const down = all.filter((q) => q.pct < 0).slice(-PER_SIDE).reverse();
+    rows = [...up, ...down];
     const wanted = new Set(rows.map((q) => q.company.ticker));
-    for (const [ticker, stop] of following) if (!wanted.has(ticker)) { stop?.(); following.delete(ticker); }
+    for (const [ticker, stop] of following) if (!wanted.has(ticker)) { stop?.(); following.delete(ticker); shownPct.delete(ticker); }
     for (const ticker of wanted) {
       if (following.has(ticker)) continue;
       following.set(ticker, null);
       following.set(ticker, follow(defineCompanyNews(ticker), draw));
     }
     draw();
+    drawNumbers();
   }
 
   subscribe('quotes', update);
-  for (const p of ['5D', '1M']) subscribe(`base:${p}`, () => p === period && update());
+  for (const p of ['5D', '1M']) subscribe(`base:${p}`, () => p === period && update(true));
   return block.el;
 }
 
-/** New 10-Ks, 10-Qs and 8-Ks across the watchlist, and who is likely to report next. */
-function filingsPanel() {
-  const latest = createBlock({ title: 'SEC filings' });
-  const calendar = createBlock({ title: 'Earnings dates' });
-  const isKey = (f) => f.results || /^(10|20)-/.test(f.form);
+/** Who is likely to report next. */
+function calendarBlock() {
+  const block = createBlock({ title: 'Earnings dates' });
   subscribe('watch', (state) => {
-    latest.setStatus(state);
-    calendar.setStatus(state);
+    block.setStatus(state);
     if (!state.data) return;
-    const all = Object.entries(state.data.companies);
-    const rows = all.flatMap(([ticker, c]) => c.filings.map((f) => ({ ...f, ticker }))).sort((a, b) => b.filed.localeCompare(a.filed)).slice(0, 80);
-    latest.draw(rows, () => (rows.length ? expandable(rows, (f) => extLink(f.url, { class: `filing${isKey(f) ? ' key' : ''}` },
-      h('span', { class: 'time' }, shortDate(f.filed)), h('span', { class: 'tick' }, f.ticker), h('span', { class: 'form' }, f.form), h('span', { class: 'what' }, f.what)), 30) : empty('No filings in the last 45 days.')));
-
-    const due = all.filter(([, c]) => c.next).map(([ticker, c]) => ({ ticker, next: c.next })).sort((a, b) => a.next.localeCompare(b.next));
-    calendar.draw(due, () => [empty('Estimates, from the date each company reported a year earlier.'),
+    const due = Object.entries(state.data.companies).filter(([, c]) => c.next).map(([ticker, c]) => ({ ticker, next: c.next })).sort((a, b) => a.next.localeCompare(b.next));
+    block.draw(due, () => [empty('Estimates, from the date each company reported a year earlier.'),
       ...due.map(({ ticker, next }) => h('button', { class: 'filing own', type: 'button', onclick: () => go({ page: 'company', id: ticker }) },
         h('span', { class: 'time' }, Date.parse(next) < Date.now() ? 'Due' : `~${shortDate(next)}`), h('span', { class: 'tick' }, ticker), h('span', { class: 'what' }, COMPANIES.find((c) => c.ticker === ticker)?.name)))]);
   });
-  return tabbed([latest, calendar], { area: 'filings' }).el;
+  return block;
 }
 
 /** Today's briefing, or null once it is too old to be useful. */
@@ -149,7 +164,7 @@ function newsPanel() {
     latest.draw(byTime, () => expandable(byTime, (s) => story(s), 40));
   }
   function load() {
-    const states = [getState('news'), getState('labPosts')];
+    const states = ['wire', 'news', 'labPosts'].map(getState);
     top.setStatus(...states);
     latest.setStatus(...states);
     if (!states.some((s) => s.data)) return;
@@ -157,9 +172,8 @@ function newsPanel() {
     stories = rankStories(dedupe(merged)).map((s) => ({ ...s, topics: classify(s.title, topics, DEFAULT_TOPIC[s.category]) }));
     draw();
   }
-  subscribe('news', load);
-  subscribe('labPosts', load);
-  return tabbed([top, briefingBlock(), latest], { area: 'news', label: 'News' }).el;
+  for (const key of ['wire', 'news', 'labPosts']) subscribe(key, load);
+  return tabbed([top, briefingBlock(), latest, calendarBlock()], { area: 'news', label: 'News' }).el;
 }
 
 /** Opens the stock page for labs that are listed, or a news page for private ones. */
@@ -201,5 +215,5 @@ function labsPanel() {
 }
 
 export function todayPage() {
-  return h('div', { class: 'grid home' }, moversPanel(), filingsPanel(), newsPanel(), labsPanel(), deskPanel(currentBriefing));
+  return h('div', { class: 'grid home' }, moversPanel(), newsPanel(), labsPanel(), deskPanel(currentBriefing));
 }

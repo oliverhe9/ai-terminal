@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T18:00:00-05:00",
+  "updated": "2026-12-13T23:38:11-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -21,6 +21,7 @@
         "Gross margin guided to 71–72% from about 75%, still well above peers."
       ],
       "watch": [
+        "Governance: the special committee’s findings, the federal and state investigations, and how fast the control weaknesses are fixed.",
         "Reports that NVIDIA may rent systems to some smaller cloud companies instead of selling them. That would push out revenue recognition and cash collection.",
         "China: its guide assumes no data center chip sales there at all."
       ],
@@ -93,6 +94,32 @@
         {
           "id": "DELL",
           "how": "Builds its chips into finished servers."
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-11-12",
+          "what": "CEO Jensen Huang resigns. The board cited a breach of its code of conduct and conflict-of-interest policy and a lack of candor. CFO Colette Kress steps in as interim CEO.",
+          "source": "The Next Platform",
+          "url": "https://www.nextplatform.com/ai/2026/11/23/jensen-huang-back-in-charge-of-nvidia/5311691"
+        },
+        {
+          "date": "2026-11-23",
+          "what": "The board reinstates Huang after input from senior levels of the US government. Shares +31% on the news. Kress stays as CFO, and a special committee keeps investigating.",
+          "source": "NBC News",
+          "url": "https://www.nbcnews.com/tech/tech-news/nvidia-reinstates-jensen-huang-rcna610864"
+        },
+        {
+          "date": "2026-12-09",
+          "what": "Files its delayed 10-Q. It discloses material weaknesses in internal controls and SEC, DOJ, Commerce and state investigations, and says export-control fines could be material. It found no misstatement of earlier financials.",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html"
+        },
+        {
+          "date": "2026-12-10",
+          "what": "Huang’s salary is cut to $1 with no new equity awards.",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/10/nvidia-huang-pay-cut.html"
         }
       ]
     },

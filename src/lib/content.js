@@ -8,8 +8,12 @@ const isList = (v, min = 1) => Array.isArray(v) && v.length >= min;
 const texts = (v, min) => isList(v, min) && v.every(isText);
 const links = (v) => Array.isArray(v) && v.every((l) => isText(l?.title) && safeUrl(l.url));
 
-function daily({ items, move }) {
+function daily({ items, move, lesson }) {
   const out = [];
+  if (lesson !== undefined) {
+    out.push(...lessonBody(lesson));
+    if (!isDate(lesson.date) || !isText(lesson.happened) || !isList(lesson.links) || !links(lesson.links)) out.push('lesson needs date, happened and links');
+  }
   if (!isText(move)) out.push('move is missing');
   if (!isList(items, 3) || items.length > 6) out.push('needs 3 to 6 items');
   for (const i of items ?? []) {
@@ -27,6 +31,7 @@ function brief(id, b) {
   for (const k of ['summary', 'drivers', 'meaning', 'watch']) need(texts(b[k]), k);
   need(isList(b.changes) && b.changes.every((c) => [c.topic, c.before, c.now].every(isText)), 'changes');
   need(isList(b.related) && b.related.every((r) => isText(r.id) && isText(r.how) && r.id !== id), 'related');
+  need((b.events ?? []).every((e) => isDate(e.date) && isText(e.what) && isText(e.source) && safeUrl(e.url)), 'events');
   const g = b.guidance ?? {};
   need(isText(g.note) || (isText(g.next?.period) && isText(g.next?.said)), 'guidance needs next or note');
   need((g.past ?? []).every((p) => [p.period, p.said, p.actual, p.why].every(isText)
@@ -39,18 +44,28 @@ const TASKS = {
   pick: (t) => texts(t.options, 2) && isText(t.options[t.right]) && isText(t.why),
   write: (t) => isText(t.model),
 };
+/** The parts that the curriculum and the current-event lesson share. */
+function lessonBody(l) {
+  const out = [];
+  const need = (ok, what) => { if (!ok) out.push(`${l.id}: ${what}`); };
+  need([l.id, l.title, l.hook, l.say, l.edge].every(isText) && l.minutes > 0, 'a field is empty');
+  need(texts(l.read, 3), 'read');
+  need(isList(l.terms, 3) && l.terms.every((t) => texts(t, 2)), 'terms');
+  need(isList(l.tasks, 3) && l.tasks.every((t) => isText(t.ask) && TASKS[t.type]?.(t)), 'tasks');
+  need(!l.example || (isText(l.example.title) && texts(l.example.steps, 2)), 'example');
+  need(!l.deeper || texts(l.deeper), 'deeper');
+  need(l.wrong === undefined || isText(l.wrong), 'wrong');
+  try { need(isText(l.news) && new RegExp(l.news, 'i'), 'news'); } catch { need(false, 'news is not a valid pattern'); }
+  return out;
+}
+
 function lessons({ tracks, levels, lessons: list }) {
   if (!tracks || !levels || !isList(list)) return ['tracks, levels or lessons missing'];
   const out = [];
   if (new Set(list.map((l) => l.id)).size !== list.length) out.push('two lessons share an id');
   for (const l of list) {
-    const need = (ok, what) => { if (!ok) out.push(`${l.id}: ${what}`); };
-    need(isText(tracks[l.track]) && isText(levels[l.level]), 'track or level');
-    need([l.id, l.title, l.hook, l.say, l.edge].every(isText) && l.minutes > 0, 'a field is empty');
-    need(texts(l.read, 3), 'read');
-    need(isList(l.terms, 3) && l.terms.every((t) => texts(t, 2)), 'terms');
-    need(isList(l.tasks, 3) && l.tasks.every((t) => isText(t.ask) && TASKS[t.type]?.(t)), 'tasks');
-    try { need(isText(l.news) && new RegExp(l.news, 'i'), 'news'); } catch { need(false, 'news is not a valid pattern'); }
+    if (!isText(tracks[l.track]) || !isText(levels[l.level])) out.push(`${l.id}: track or level`);
+    out.push(...lessonBody(l));
   }
   return out;
 }

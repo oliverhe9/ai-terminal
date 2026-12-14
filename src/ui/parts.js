@@ -45,7 +45,7 @@ export function renderStatus(el, ...states) {
     el.title = `The last refresh failed (${broken.error}). Trying again automatically.`;
   } else if (dead) {
     el.classList.add('stale');
-    el.textContent = 'No data, retrying';
+    el.textContent = 'Source busy, retrying';
     el.title = dead.error;
   } else if (down.length) {
     el.textContent = `${down.length} source${down.length > 1 ? 's' : ''} down`;
@@ -76,8 +76,10 @@ export function createBlock({ title, note, tools, area = '', waiting = 'Loadingâ
     draw(data, build) {
       const signature = JSON.stringify(data);
       if (signature === drawn) return;
+      const before = new Set([...body.querySelectorAll('a.row')].map((a) => a.href));
       drawn = signature;
       body.replaceChildren(...[build(data)].flat(Infinity).filter(Boolean));
+      if (before.size) for (const a of body.querySelectorAll('a.row')) if (!before.has(a.href)) a.classList.add('arrived');
     },
   };
 }

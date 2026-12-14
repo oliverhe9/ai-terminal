@@ -118,21 +118,22 @@ const EVENTS = {
   '3.02': 'Sold shares privately', '4.01': 'Changed auditor', '4.02': 'Past results can no longer be relied on', '5.02': 'Leadership change', '5.03': 'Changed its bylaws',
   '5.07': 'Shareholder vote results', '7.01': 'Investor update', '8.01': 'Other events',
 };
+const MAJOR_ITEMS = new Set(['1.01', '1.02', '1.05', '2.01', '2.05', '2.06', '4.01', '4.02', '5.02']);
 const FORMS = {
   '10-K': 'Annual report', '10-Q': 'Quarterly report', '20-F': 'Annual report', '6-K': 'Company update', 'S-1': 'Plans to sell shares (IPO filing)', '424B4': 'Final IPO details',
 };
 
-/** Recent filings worth a reader's time, newest first. */
 // In the first days after a calendar quarter companies only pre-announce, as Tesla does with deliveries.
 const tooEarly = (filed) => /-(01|04|07|10)-0\d$/.test(filed);
 
+/** Recent filings worth a reader's time, newest first. `major` marks events that can move a stock. */
 export function listFilings(cik, recent) {
   return recent.form.flatMap((form, i) => {
     if (form !== '8-K' && !FORMS[form]) return [];
     const items = (recent.items[i] || '').split(',').filter((x) => x && x !== '9.01');
     const what = form === '8-K' ? [...new Set(items.map((x) => EVENTS[x]).filter(Boolean))].join(', ') || 'Company event' : FORMS[form];
     return [{
-      form, what, filed: recent.filingDate[i], period: recent.reportDate[i], id: recent.accessionNumber[i], results: items.includes('2.02') && !tooEarly(recent.filingDate[i]),
+      form, what, filed: recent.filingDate[i], at: Date.parse(recent.acceptanceDateTime?.[i]) || null, major: items.some((x) => MAJOR_ITEMS.has(x)), period: recent.reportDate[i], id: recent.accessionNumber[i], results: items.includes('2.02') && !tooEarly(recent.filingDate[i]),
       url: `https://www.sec.gov/Archives/edgar/data/${cik}/${recent.accessionNumber[i].replace(/-/g, '')}/${recent.primaryDocument[i]}`,
     }];
   });
@@ -152,7 +153,7 @@ export async function fetchFilings({ ticker, cik }) {
   const [submissions, facts] = await Promise.all([
     getJSON(`https://data.sec.gov/submissions/CIK${pad(id)}.json`),
     // A newly listed company may not have tagged numbers yet.
-    getJSON(`https://data.sec.gov/api/xbrl/companyfacts/CIK${pad(id)}.json`, 15_000).catch((err) => (/404/.test(err.message) ? null : Promise.reject(err))),
+    getJSON(`https://data.sec.gov/api/xbrl/companyfacts/CIK${pad(id)}.json`, 25_000).catch((err) => (/404/.test(err.message) ? null : Promise.reject(err))),
   ]);
   const filings = listFilings(id, submissions.filings.recent);
   return {
@@ -177,7 +178,7 @@ export function nextResults(filings, now = Date.now()) {
 
 /** New filings across the whole watchlist: { companies: { ticker: { filings, next } }, failed }. */
 export async function fetchFilingWatch(companies, prev) {
-  const results = await pooled(companies, 3, async ({ cik }) => {
+  const results = await pooled(companies, 1, async ({ cik }) => {
     const { filings: { recent } } = await getJSON(`https://data.sec.gov/submissions/CIK${pad(cik)}.json`);
     const all = listFilings(cik, recent);
     const since = new Date(Date.now() - 45 * DAY).toISOString().slice(0, 10);

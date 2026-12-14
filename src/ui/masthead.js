@@ -1,9 +1,9 @@
 import { INDICES } from '../../config/companies.js';
-import { STATUS_LABELS } from '../core/market.js';
 import { subscribe } from '../core/scheduler.js';
-import { currentStatus, quoteFor } from '../resources.js';
+import { quoteFor } from '../resources.js';
 import { h } from '../lib/dom.js';
 import { direction, formatPct, formatPrice } from '../lib/format.js';
+import { setupClock } from './live.js';
 import { go, goHome, onNavigate } from './router.js';
 
 const TABS = [{ page: 'today', label: 'Home' }, { page: 'learn', label: 'Learn AI' }, { page: 'labs', label: 'AI labs' }, { page: 'library', label: 'Library' }];
@@ -23,15 +23,7 @@ export function setupIndices() {
     root.append(el);
     return { ix, el, pct };
   });
-  const market = h('span', { class: 'market' });
-  root.append(market);
-  const drawStatus = () => {
-    const status = currentStatus();
-    market.dataset.status = status;
-    market.textContent = STATUS_LABELS[status];
-  };
-  drawStatus();
-  setInterval(drawStatus, 5000);
+  setupClock(root);
   subscribe('quotes', () => cells.forEach(({ ix, el, pct }) => {
     const q = quoteFor(ix.ticker, '1D');
     pct.textContent = `${formatPrice(q.price)} ${formatPct(q.pct)}`;

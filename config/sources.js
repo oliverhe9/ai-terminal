@@ -23,6 +23,20 @@ export const NEWS_FEEDS = [
   { id: 'ars', name: 'Ars Technica', category: 'news', type: 'rss', url: 'https://arstechnica.com/ai/feed/' },
 ];
 
+// Feeds that update within minutes, read every 45 seconds. They cover more than AI, so only
+// headlines that match ON_TOPIC are used.
+export const FAST_FEEDS = [
+  { id: 'cnbc-top', name: 'CNBC', category: 'news', type: 'rss', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
+  { id: 'cnbc-tech', name: 'CNBC', category: 'news', type: 'rss', url: 'https://www.cnbc.com/id/19854910/device/rss/rss.html' },
+  { id: 'bbg-tech', name: 'Bloomberg', category: 'news', type: 'rss', url: 'https://feeds.bloomberg.com/technology/news.rss' },
+  { id: 'bbg-markets', name: 'Bloomberg', category: 'news', type: 'rss', url: 'https://feeds.bloomberg.com/markets/news.rss' },
+  { id: 'wsj-tech', name: 'WSJ', category: 'news', type: 'rss', url: 'https://feeds.content.dowjones.io/public/rss/RSSWSJD' },
+  { id: 'nyt-tech', name: 'The New York Times', category: 'news', type: 'rss', url: 'https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml' },
+];
+
+// A trusted headline about a company or lab we follow is BREAKING if it also matches this.
+export const MAJOR = /\b(resign\w*|steps? down|stepping down|oust\w*|fired|reinstat\w*|(new|names?|appoints?|interim) .{0,20}(ceo|cfo|chief)|returns? as|acquir\w+|to buy|buys|merger|takeover|bankrupt\w*|ipo|halts?|halted|paus\w+|probes?|investigat\w+|sues?|sued|lawsuit|subpoena\w*|charged|bans?|banned|export (controls?|curbs?)|recalls?|outage|breach\w*|hack\w*|restat\w+|delays?|delayed|(beats?|tops?|misses) .{0,20}(estimates|expectations|forecasts?)|(raises?|cuts?|lifts?|lowers?) .{0,20}(guidance|outlook|forecast)|quarterly (results|revenue|profit)|lay(s|ing)? ?offs?|plung\w+|soars?|surges?|tumbl\w+|crash\w*|(launches|releases?|unveils?) .{0,25}(model|gpt|claude|gemini|grok|llama))\b/i;
+
 // Official lab blogs. These fill Lab & Model Releases and also feed Top Stories.
 export const LAB_FEEDS = [
   { id: 'openai', name: 'OpenAI', category: 'lab', type: 'rss', url: 'https://openai.com/news/rss.xml' },

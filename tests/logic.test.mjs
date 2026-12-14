@@ -20,6 +20,10 @@ import { choosePicks, streak } from '../src/core/progress.js';
 import { reportedSince, revenueGuide, score, trackRecord } from '../src/lib/guidance.js';
 import { describeMove } from '../src/lib/explain.js';
 import { COMPANIES, LABS } from '../config/companies.js';
+import { decodeTick } from '../providers/stream.js';
+import { applyTicks } from '../src/lib/ticks.js';
+import { isMajor, wireItems } from '../src/lib/breaking.js';
+import { newYork } from '../src/core/market.js';
 import { TOPICS } from '../config/topics.js';
 import { SETTINGS } from '../config/settings.js';
 
@@ -243,4 +247,54 @@ test('daily picks cover each track, mix levels and skip finished lessons', () =>
   const [first] = choosePicks(LESSONS, tracks, {}, [], 0);
   assert.ok(!choosePicks(LESSONS, tracks, { [first]: '2026-12-13' }, [], 0).includes(first));
   assert.equal(streak({ a: '2026-12-12', b: '2026-12-11', c: '2026-12-09' }, new Date(2026, 11, 13)), 2);
+});
+
+/** Writes a price record the way Yahoo's stream does. */
+function record({ symbol, price, time, hours, pct }) {
+  const varint = (n) => { const out = []; let v = BigInt(n); do { out.push(Number(v & 127n) | (v > 127n ? 128 : 0)); v >>= 7n; } while (v); return out; };
+  const float = (n) => [...new Uint8Array(new Float32Array([n]).buffer)];
+  return Buffer.from([10, symbol.length, ...Buffer.from(symbol), 21, ...float(price), 24, ...varint(time * 2), 56, hours, 69, ...float(pct)]).toString('base64');
+}
+
+test('streamed prices are decoded, and junk is ignored', () => {
+  const tick = decodeTick(record({ symbol: 'NVDA', price: 127.5, time: 1_797_000_000_000, hours: 1, pct: 1.5 }));
+  assert.deepEqual(tick, { symbol: 'NVDA', price: 127.5, time: 1_797_000_000_000, hours: 'regular', pct: 1.5 });
+  assert.equal(decodeTick(btoa('not a price')), null);
+});
+
+test('live prices update quotes, and after-hours prices stay separate', () => {
+  const quotes = { NVDA: { price: 100, prevClose: 98, time: 10, spark: [98, 99, 100] } };
+  const open = applyTicks(quotes, [{ symbol: 'NVDA', price: 102, time: 20, hours: 'regular', pct: 2 }]);
+  assert.equal(open.NVDA.price, 102);
+  assert.ok(Math.abs(open.NVDA.prevClose - 100) < 1e-9);
+  assert.deepEqual(open.NVDA.spark, [98, 99, 102]);
+  const late = applyTicks(open, [{ symbol: 'NVDA', price: 103, time: 30, hours: 'post', pct: 1 }]);
+  assert.equal(late.NVDA.price, 102);
+  assert.equal(late.NVDA.after.price, 103);
+  assert.equal(applyTicks(open, [{ symbol: 'NVDA', price: 1, time: 5, hours: 'regular', pct: 0 }, { symbol: 'ZZZ', price: 1, time: 99, hours: 'regular', pct: 0 }]), open);
+});
+
+test('big events are breaking news, ordinary ones are not', () => {
+  const story = (title, source = 'CNBC') => ({ title, source, url: `https://x.com/${title.length}`, ts: Date.now() - HOUR });
+  assert.ok(isMajor(story('Nvidia reinstates Jensen Huang as CEO after board review')));
+  assert.ok(isMajor(story('Anthropic to buy chip startup in $4 billion deal')));
+  assert.ok(!isMajor(story('What Nvidia engineers eat for lunch')));
+  assert.ok(!isMajor(story('Nvidia reinstates Jensen Huang as CEO after board review', 'Some Blog')));
+  assert.ok(!isMajor(story('Local bakery to buy rival')));
+  const filing = { form: '8-K', what: 'Leadership change', url: 'https://www.sec.gov/x', at: Date.now() - 60_000, major: true };
+  const items = wireItems([story('Nvidia unveils new AI chip'), story('Nvidia unveils new AI chip')], { companies: { NVDA: { filings: [filing] } } });
+  assert.deepEqual(items.map((i) => [i.ticker, i.major]), [['NVDA', true], ['NVDA', false]]);
+});
+
+test('the greeting follows New York time', () => {
+  const at = (time) => SETTINGS.greetings.filter((g) => g.from <= newYork(Date.parse(`2026-12-14T${time}:00-05:00`)).minutes).at(-1).text;
+  assert.deepEqual(['00:30', '07:00', '13:00', '16:30', '17:59', '18:00'].map(at),
+    ['Good evening', 'Good morning', 'Good afternoon', 'Good pre-evening', 'Good pre-evening', 'Good evening']);
+});
+
+test('lessons have their extra depth, and a bad current-event lesson is rejected', () => {
+  for (const l of [...LESSONS, WRITTEN.daily.lesson].filter(Boolean)) assert.ok(l.example && l.deeper && l.wrong, l.id);
+  const { lesson } = WRITTEN.daily;
+  if (!lesson) return;
+  for (const broken of [{ links: [] }, { date: 'soon' }, { tasks: [] }, { example: { title: 'x' } }]) assert.ok(problems('daily', { ...WRITTEN.daily, lesson: { ...lesson, ...broken } }).length);
 });

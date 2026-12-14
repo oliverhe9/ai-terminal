@@ -2,6 +2,7 @@
 import { answersFor, doneLessons, finish, picksFor, saveAnswer, streak } from '../../core/progress.js';
 import { loadLessons } from '../../core/written.js';
 import { extLink, h } from '../../lib/dom.js';
+import { shortDate } from '../../lib/explain.js';
 import { recentHeadlines } from '../desk.js';
 import { createBlock } from '../parts.js';
 import { go } from '../router.js';
@@ -50,26 +51,31 @@ function task(lesson, t, i) {
 
 /** Returns { el, close }. Without an id it opens the first of today's lessons. */
 export async function learnPage({ id }) {
-  const { LESSONS, TRACKS, LEVELS } = await loadLessons();
+  const { LESSONS, EVENT, TRACKS, LEVELS } = await loadLessons();
   const headlines = recentHeadlines();
   const picks = picksFor(LESSONS, Object.keys(TRACKS), headlines.map((i) => i.title));
-  const lesson = LESSONS.find((l) => l.id === (id ?? picks[0]));
+  const lesson = [...LESSONS, EVENT].find((l) => l && l.id === (id ?? EVENT?.id ?? picks[0])) ?? LESSONS[0];
   if (!lesson) return { el: h('p', { class: 'empty' }, 'The lessons could not be loaded.'), close() {} };
   const done = doneLessons();
+  const kind = (l) => (l === EVENT ? `Current event, ${shortDate(l.date)}` : LEVELS[l.level]);
 
   const days = streak();
-  const list = createBlock({ title: 'Lessons', note: `${Object.keys(done).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}` });
+  const list = createBlock({ title: 'Lessons', note: `${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}` });
   const row = (l) => h('button', { type: 'button', 'data-lesson': l.id, 'aria-current': l === lesson ? 'true' : null, onclick: () => go({ page: 'learn', id: l.id }) },
-    h('span', { class: 'mark' }, done[l.id] ? '✓' : ''), h('span', {}, l.title, h('small', {}, `${LEVELS[l.level]}, ${l.minutes} min`)));
+    h('span', { class: 'mark' }, done[l.id] ? '✓' : ''), h('span', {}, l.title, h('small', {}, `${kind(l)}, ${l.minutes} min`)));
   const section = (title, items) => [h('h3', { class: 'sub group' }, title), h('div', { class: 'lesson-list' }, items.map(row))];
-  list.draw(1, () => [...section('Today', picks.map((p) => LESSONS.find((l) => l.id === p))),
+  list.draw(1, () => [...(EVENT ? section('In the news', [EVENT]) : []), ...section('Today', picks.map((p) => LESSONS.find((l) => l.id === p))),
     ...Object.entries(TRACKS).flatMap(([track, name]) => section(name, LESSONS.filter((l) => l.track === track).sort((a, b) => a.level - b.level)))]);
 
   const related = headlines.filter((i) => lesson.news?.test(i.title)).slice(0, 3);
-  const reading = createBlock({ title: 'Read', note: `${LEVELS[lesson.level]}, ${lesson.minutes} min with exercises` });
+  const reading = createBlock({ title: 'Read', note: `${kind(lesson)}, ${lesson.minutes} min with exercises` });
   reading.draw(1, () => h('article', { class: 'reading' },
-    h('div', { class: 'lesson-meta' }, TRACKS[lesson.track]), h('h1', {}, lesson.title), h('p', { class: 'hook' }, lesson.hook),
+    h('div', { class: 'lesson-meta' }, TRACKS[lesson.track] ?? 'Current event'), h('h1', {}, lesson.title), h('p', { class: 'hook' }, lesson.hook),
+    lesson.happened && [h('h3', { class: 'sub' }, 'What happened'), h('p', {}, lesson.happened), h('p', { class: 'quiet' }, 'Sources: ', lesson.links.flatMap((l, i) => [i > 0 && '; ', extLink(l.url, { class: 'inline-link' }, l.title)])), h('h3', { class: 'sub' }, 'The lesson')],
     lesson.read.map((p) => h('p', {}, p)),
+    lesson.example && [h('h3', { class: 'sub' }, 'Worked example'), h('div', { class: 'example' }, h('b', {}, lesson.example.title), h('ol', {}, lesson.example.steps.map((s) => h('li', {}, s))))],
+    lesson.deeper && [h('h3', { class: 'sub' }, 'Go deeper'), lesson.deeper.map((p) => h('p', {}, p))],
+    lesson.wrong && [h('h3', { class: 'sub' }, 'What people get wrong'), h('p', {}, lesson.wrong)],
     h('h3', { class: 'sub' }, 'Vocabulary'), h('dl', { class: 'terms' }, lesson.terms.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))),
     related.length > 0 && [h('h3', { class: 'sub' }, 'In the news now'), h('ul', { class: 'points' }, related.map((i) => h('li', {}, extLink(i.url, { class: 'inline-link' }, i.title), ` ${i.source}`)))],
     h('div', { class: 'callout' }, h('b', {}, 'Say it in the room'), lesson.say),

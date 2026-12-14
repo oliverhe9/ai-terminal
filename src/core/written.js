@@ -12,10 +12,12 @@ async function load(name) {
 
 export const loadBriefs = async () => (await load('briefs'))?.companies ?? {};
 export const loadDaily = () => load('daily');
+const ready = (l) => ({ ...l, news: new RegExp(l.news, 'i') });
+/** The curriculum, and EVENT: the lesson on something that just happened, or null. */
 export async function loadLessons() {
-  const d = await load('lessons');
+  const [d, today] = await Promise.all([load('lessons'), loadDaily()]);
   return {
-    LESSONS: (d?.lessons ?? []).map((l) => ({ ...l, news: new RegExp(l.news, 'i') })), TRACKS: d?.tracks ?? {}, LEVELS: d?.levels ?? {},
+    LESSONS: (d?.lessons ?? []).map(ready), EVENT: today?.lesson ? ready(today.lesson) : null, TRACKS: d?.tracks ?? {}, LEVELS: d?.levels ?? {},
   };
 }
 /** Calls fn now and whenever GitHub has been read again. */

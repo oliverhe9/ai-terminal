@@ -3,7 +3,7 @@
 import './lib/dom-stub.mjs';
 import { readFileSync } from 'node:fs';
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../config/companies.js';
-import { LAB_FEEDS, NEWS_FEEDS } from '../config/sources.js';
+import { FAST_FEEDS, LAB_FEEDS, NEWS_FEEDS } from '../config/sources.js';
 import { timeAgo, formatPct, pctChange } from '../src/lib/format.js';
 import { CHART_RANGES, fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
 import { readFeed } from '../providers/feeds.js';
@@ -57,7 +57,7 @@ await check('Companies', () => {
 });
 await check('Manifest permissions', () => {
   const { host_permissions: hosts } = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url)));
-  const missing = [...NEWS_FEEDS, ...LAB_FEEDS].filter((f) => f.url && !hosts.includes(`${new URL(f.url).origin}/*`));
+  const missing = [...NEWS_FEEDS, ...FAST_FEEDS, ...LAB_FEEDS].filter((f) => f.url && !hosts.includes(`${new URL(f.url).origin}/*`));
   must(!missing.length, `no host permission for ${missing.map((f) => f.name).join(', ')}`);
   return `${hosts.length} hosts`;
 });
@@ -113,6 +113,9 @@ await check('New filings, whole watchlist', async () => {
 // Feeds are tested without their fallback, so a broken primary source still shows up.
 console.log('\nNews feeds');
 for (const f of NEWS_FEEDS) await check(f.name, async () => headline(await readFeed({ ...f, fallback: null }), 10));
+
+console.log('\nFast news feeds');
+for (const f of FAST_FEEDS) await check(f.id, async () => headline(await readFeed(f), 3));
 
 console.log('\nLab blogs');
 for (const f of LAB_FEEDS) {

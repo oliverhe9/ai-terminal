@@ -46,11 +46,16 @@ export function createWatchlist(root, onOpen) {
   const toggle = choice('Change over', PERIODS.map((p) => ({ id: p, label: PERIOD_LABELS[p] })), period, (p) => {
     period = p;
     setPref('period', p);
+    orderedAt = 0;
     draw();
   });
   root.replaceChildren(h('div', { class: 'side-head' }, h('h2', {}, 'Watchlist'), status, toggle), body);
 
+  let orderedAt = 0;
   function draw() {
+    // Live prices arrive every second. Rows swap places now and then, and never under the pointer.
+    const mayReorder = !orderedAt || (Date.now() - orderedAt > 15_000 && !body.matches(':hover'));
+    if (mayReorder && getState('quotes').data) orderedAt = Date.now();
     for (const seg of segments) {
       const quotes = new Map(seg.members.map((c) => [c.ticker, quoteFor(c.ticker, period)]));
       for (const [ticker, q] of quotes) {
@@ -73,7 +78,7 @@ export function createWatchlist(root, onOpen) {
       // Biggest loser first. Symbols without data go last.
       const rank = (t) => (Number.isFinite(quotes.get(t).pct) ? quotes.get(t).pct : Infinity);
       const order = seg.members.map((c) => c.ticker).sort((a, b) => rank(a) - rank(b) || 0);
-      if (order.some((t, i) => seg.list.children[i] !== rows.get(t).el)) {
+      if (mayReorder && order.some((t, i) => seg.list.children[i] !== rows.get(t).el)) {
         const focused = document.activeElement;
         seg.list.append(...order.map((t) => rows.get(t).el));
         if (seg.list.contains(focused)) focused.focus({ preventScroll: true });

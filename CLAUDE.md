@@ -26,6 +26,8 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - `fetch(prev)` gets the previous data, so multi-source providers keep old items for a source that failed and list it in `failed`. Throw only when nothing came back; that produces the "stale" badge.
 - Refresh runs only in visible tabs. Web Locks stop two tabs fetching the same thing; `storage.onChanged` shares the result.
 - Charts, company news, filings and looked-up quotes are defined on demand. They refresh only while a page uses `follow(key, fn)`, and are pruned after 3 days.
+- **Live prices:** `providers/stream.js` reads Yahoo's stream and `src/core/live.js` merges it into `quotes` once a second. Handlers of `quotes` therefore run every second: change text in place, and never reorder rows under the pointer.
+- **Breaking news:** `fetchWire` polls `FAST_FEEDS` every 45 s. `src/lib/breaking.js` builds the strip and decides what is major, from `MAJOR` in `config/sources.js`.
 - `createBlock` makes a panel and `tabbed` puts several in one frame (`src/ui/parts.js`). Page grids are in `css/layout.css`.
 - `src/ui/router.js` shows one page at a time and uses `history.pushState`, so Chrome's Back button works. The URL never changes.
 
@@ -35,6 +37,8 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - `src/lib/content.js` checks every copy before it is used, and `npm test` runs the same checks. A format change must land in `main` before the task writes it.
 - They are JSON because extensions may not run code from the internet.
 - **Every figure, reason and link must come from a source you read this session.** Leave out what you cannot support. If sources disagree, say so in the text.
+- `daily.json` may hold a `lesson` on a current event. It stays until it is replaced, and does not count toward the course.
+- A company note may hold `events`: dated news that matters beyond one quarter, such as a CEO change.
 - `covers` is the period end and `written` the date. The page flags a note once a later period is reported (`reportedSince`).
 - `beat` means above the guided range, `met` inside it, `missed` below it.
 - Lessons use facts that will last: no current prices or model names.
@@ -45,7 +49,9 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **SEC numbers** (`providers/filings.js`): companies use different tags for one line, so metrics list several. Revenue takes the largest, because power companies tag customer contracts apart from the total. Quarters missing from filings are worked out from year-to-date totals. Foreign filers have yearly data only.
 - **Releases** (`providers/release.js`): finds the EX-99 exhibit of each results 8-K and picks out highlights, guidance and a quote by rules. `src/lib/guidance.js` turns the wording into a revenue range and scores it. It skips full-year and single-segment figures. After changing either, compare results with the verdicts in `data/briefs.json`.
 - **SEC access:** `data.sec.gov` is open to scripts. `www.sec.gov` refuses scripts that give no contact address, but works from the extension.
-- **Chrome's footer** on the New Tab page cannot be removed by an extension.
+- **SEC pacing:** the SEC refuses clients above about 10 requests a second, so `http.js` spaces them with a lock shared by all tabs.
+- **Chart:** `src/ui/chart.js` calls `onPastEdge` when the reader zooms or drags past the oldest price, and the company page loads the next longer range.
+- **Chrome's footer** on the New Tab page cannot be removed by an extension. The user can right-click it to hide it.
 - **% change:** Yahoo's `chartPreviousClose` is the close before the *requested range*. 1D uses the 1D request; other periods use their own `base:*` resource against the live price.
 - **Recent listings:** for ranges that begin before a company listed, `chartPreviousClose` is its first trade. These are flagged `partial` / `sinceListing`.
 - **Yahoo `spark`** takes at most 20 symbols per request.

@@ -27,7 +27,9 @@ A new tab starts with the cursor in Chrome's own address bar, so you can search 
 
 Chrome's Back button, the **Home** button and the AI Terminal name also take you home.
 
-- **Learn AI** offers three lessons a day: one foundation and two a step harder, each with a reading and exercises. Your answers stay in this browser.
+- **Breaking news** stops the strip at the top and turns it red for 45 seconds. Hover over the strip to pause it, click a headline to open it.
+- **Price chart:** scroll to zoom out into longer ranges, drag to move, right-click and drag to measure the change between two dates. Esc clears the measurement.
+- **Learn AI** offers a lesson on a current event and three more a day: one foundation and two a step harder, each with a reading, a worked example and exercises. Your answers stay in this browser.
 - **STALE, updated 14m ago** means the last refresh failed, so you are seeing saved data. It retries by itself.
 - Words with a dotted underline show a definition when you point at them.
 
@@ -35,12 +37,14 @@ Chrome's Back button, the **Home** button and the AI Terminal name also take you
 
 | What | How often | Needs |
 |---|---|---|
-| Prices | 30 seconds in market hours, 5 minutes otherwise | An open tab |
-| News | 5 minutes (one company's news: 30) | An open tab |
-| New 10-K, 10-Q and 8-K filings, financials, balance sheet | 30 minutes | An open tab |
+| Prices | Streamed, drawn every second while trading, including before and after hours. Polling is the backup | An open tab |
+| CNBC, Bloomberg, WSJ and NYT headlines | 45 seconds | An open tab |
+| Other news, through Google News and publishers | 3 minutes (one company's news: 30) | An open tab |
+| New 10-K, 10-Q and 8-K filings | 5 minutes on trading days, 30 otherwise | An open tab |
+| Financials, balance sheet | 30 minutes | An open tab |
 | Earnings releases, revenue guidance and beat or miss | Within 30 minutes of filing, read by fixed rules | An open tab |
 | Lesson picks and terms in the news | Daily | Nothing |
-| Morning briefing, company notes, a new lesson on Sundays | About 7:15 am | Nothing: it runs in the cloud |
+| Morning briefing, company notes, the current-event lesson, a new course lesson on Sundays | About 7:15 am | Nothing: it runs in the cloud |
 
 Opening a tab refreshes anything that has expired.
 

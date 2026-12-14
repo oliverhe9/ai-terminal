@@ -11,6 +11,7 @@ import * as cache from './cache.js';
 
 const TICK = 5_000;
 const RETRY_BASE = 30_000;
+const RETRY_EMPTY = 4_000; // sooner when there is nothing to show yet
 const RETRY_MAX = 10 * 60_000;
 
 const resources = new Map();
@@ -77,6 +78,15 @@ function adopt(r, entry) {
   notify(r);
 }
 
+/** Changes data in this tab between refreshes, for live prices. */
+export function patch(key, change) {
+  const r = resources.get(key);
+  const data = r?.state.data && change(r.state.data);
+  if (!data || data === r.state.data) return;
+  r.state = { ...r.state, data };
+  notify(r);
+}
+
 const isFresh = (r) => r.state.fetchedAt > 0 && Date.now() - r.state.fetchedAt < r.ttl(r.state);
 
 async function run(r) {
@@ -96,7 +106,7 @@ async function run(r) {
       await cache.write(r.key, entry).catch((err) => console.warn(`[${r.key}] not cached: ${err.message}`));
     } catch (err) {
       r.failures += 1;
-      r.nextTry = Date.now() + Math.min(RETRY_BASE * 2 ** (r.failures - 1), RETRY_MAX);
+      r.nextTry = Date.now() + Math.min((r.state.fetchedAt ? RETRY_BASE : RETRY_EMPTY) * 2 ** (r.failures - 1), RETRY_MAX);
       r.state = { ...r.state, error: err.message || String(err), failedAt: Date.now() };
       notify(r);
     }

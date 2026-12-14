@@ -5,6 +5,7 @@ import { doneLessons, picksFor, streak } from '../core/progress.js';
 import { getState, subscribe } from '../core/scheduler.js';
 import { loadLessons, onWritten } from '../core/written.js';
 import { extLink, h } from '../lib/dom.js';
+import { shortDate } from '../lib/explain.js';
 import { createBlock } from './parts.js';
 import { go } from './router.js';
 
@@ -17,7 +18,7 @@ const AI_TERMS = GLOSSARY.filter((g) => g.ai).map((g) => ({
 
 /** Everything in the news feeds from the last five days, newest first. */
 export function recentHeadlines() {
-  const items = ['news', 'labPosts'].flatMap((k) => (getState(k).data ? mergeFeeds(getState(k).data, 5) : []));
+  const items = ['wire', 'news', 'labPosts'].flatMap((k) => (getState(k).data ? mergeFeeds(getState(k).data, 5) : []));
   return items.sort((a, b) => b.ts - a.ts);
 }
 
@@ -40,6 +41,7 @@ export function deskPanel(currentBriefing) {
     tools: h('button', { class: 'inline-link', type: 'button', onclick: () => go({ page: 'learn' }) }, 'All lessons'),
   });
   let LESSONS = [];
+  let EVENT = null;
   let TRACKS = {};
   let LEVELS = {};
   let daily = null;
@@ -51,8 +53,12 @@ export function deskPanel(currentBriefing) {
       .map((id) => LESSONS.find((l) => l.id === id))
       .map((l) => ({ id: l.id, done: Boolean(done[l.id]), news: headlines.find((i) => l.news?.test(i.title))?.title }));
     const days = streak();
-    block.setNote(`${Object.keys(done).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`);
-    block.draw([picks, decode(headlines), daily?.move], ([chosen, words]) => [
+    block.setNote(`${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`);
+    const event = EVENT && { id: EVENT.id, done: Boolean(done[EVENT.id]) };
+    block.draw([picks, decode(headlines), daily?.move, event], ([chosen, words]) => [
+      event && h('button', { class: `pickcard event${event.done ? ' done' : ''}`, type: 'button', 'data-lesson': EVENT.id, onclick: () => openLesson(EVENT.id) },
+        h('div', { class: 'meta' }, h('b', {}, 'Current event'), ` / ${shortDate(EVENT.date)} / ${EVENT.minutes} min, ${EVENT.tasks.length} exercises`),
+        h('h3', {}, EVENT.title), h('p', {}, EVENT.hook)),
       ...chosen.map((p) => {
         const l = LESSONS.find((x) => x.id === p.id);
         return h('button', { class: `pickcard${p.done ? ' done' : ''}`, type: 'button', 'data-lesson': l.id, onclick: () => openLesson(l.id) },
@@ -69,11 +75,10 @@ export function deskPanel(currentBriefing) {
     ]);
   }
   onWritten(async () => {
-    ([{ LESSONS, TRACKS, LEVELS }, daily] = await Promise.all([loadLessons(), currentBriefing()]));
+    ([{ LESSONS, EVENT, TRACKS, LEVELS }, daily] = await Promise.all([loadLessons(), currentBriefing()]));
     draw();
   });
-  subscribe('news', draw);
-  subscribe('labPosts', draw);
+  for (const key of ['wire', 'news', 'labPosts']) subscribe(key, draw);
   addEventListener('lesson-done', draw);
   return block.el;
 }

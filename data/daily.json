@@ -1,6 +1,21 @@
 {
-  "updated": "2026-12-13T18:00:00-05:00",
+  "updated": "2026-12-13T23:38:11-05:00",
   "items": [
+    {
+      "headline": "NVIDIA files its delayed 10-Q and discloses control weaknesses and probes",
+      "what": "The December 9 filing follows Jensen Huang’s resignation and his reinstatement as CEO on November 23. It reports material weaknesses in internal controls and investigations by the SEC, DOJ, Commerce and several states. NVIDIA found no misstatement of earlier financials. Huang’s salary is cut to $1.",
+      "why": "The reported numbers stand for now, but the governance discount may not close until the special committee reports. NVIDIA says export-control fines are reasonably possible and could be material. The stock was 44% below its October record when it filed.",
+      "links": [
+        {
+          "title": "CNBC: the filing",
+          "url": "https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html"
+        },
+        {
+          "title": "NBC News: pay and probes",
+          "url": "https://www.nbcnews.com/business/corporations/nvidia-cuts-jensen-huangs-salary-1-acknowledges-probes-rcna613779"
+        }
+      ]
+    },
     {
       "headline": "Nscale pauses Anthropic’s West Virginia campus over financing",
       "what": "Construction is on hold until full project financing closes, which Nscale expects in Q1 2027. Anthropic had planned to spend up to $45B on NVIDIA capacity there. Nscale also has about $2.54B of equipment lease commitments with Dell’s finance arm.",
@@ -54,5 +69,104 @@
       ]
     }
   ],
-  "move": "Pick one AI startup you like and work out who supplies its compute and how that supplier is funded. After the Nscale news, “what happens to us if our cloud provider has a financing problem?” is a question founders are asking too."
+  "move": "Pick one AI startup you like and work out who supplies its compute and how that supplier is funded. After the Nscale news, “what happens to us if our cloud provider has a financing problem?” is a question founders are asking too.",
+  "lesson": {
+    "id": "event-2026-12-13",
+    "date": "2026-12-13",
+    "title": "How an AI data center gets paid for, and what breaks",
+    "minutes": 16,
+    "hook": "A $69 billion campus meant for Anthropic is on hold. Nothing was wrong with the technology. The money was not closed.",
+    "news": "nscale|neocloud|data cent(er|re).{0,40}(financ|debt|lease|pause|hold)|coreweave|nebius",
+    "happened": "Nscale paused construction of its Monarch campus in West Virginia until project financing closes, which it expects in the first quarter of 2027. The plan is for 8 gigawatts in time, starting with about 1.4. Anthropic, due to take roughly a third of that first phase, had planned to spend up to $45 billion on NVIDIA chips hosted there. Dell, whose finance arm leases equipment to Nscale, closed down almost 9% on Friday.",
+    "read": [
+      "An AI lab needs computing it cannot afford to buy up front. So a chain forms. The lab signs a long contract with a cloud company. The cloud company takes that contract to lenders and borrows against it. With the loan, it pays for land, power, buildings and, above all, chips. The promise of future payments is what gets the thing built.",
+      "A neocloud such as Nscale or CoreWeave is a cloud company that focuses on AI chips. Unlike Microsoft or Google, it has no large, profitable business to pay for construction. It depends on outside money arriving on time, again and again, which makes it fast in good times and fragile when lenders hesitate.",
+      "Lenders look at three things. Who is the customer, and will they still be paying in year five? What are the chips worth if the customer leaves? And who steps in if something goes wrong? Often that last answer has been NVIDIA, which has invested in customers or stood behind their deals. TechCrunch reports that its commitments of this kind topped $40 billion this year, and that its latest filing says some partners have had delays raising capital.",
+      "When the backstop looks less certain, projects stop in order of weakness. A company that builds from its own cash flow carries on. One that needs a loan to close first has to wait, even with a famous customer signed up. That is what happened here: a signed customer is not the same as a funded project."
+    ],
+    "example": {
+      "title": "Why one late loan stops everything",
+      "steps": [
+        "Take a simple made-up project: $10 billion to build, 80% of it borrowed. The owner needs $8 billion from lenders and $2 billion of its own.",
+        "The customer has agreed to pay $2.6 billion a year for five years, so $13 billion in total. On paper that covers the cost, with $3 billion left for interest and running costs.",
+        "At 9% interest on $8 billion, the first year’s interest is $720 million. Power and staff cost another $300 million.",
+        "Over five years that can use up the whole margin. The profit depends on what the chips still earn in years six and seven, which nobody knows.",
+        "So lenders ask for more: more of the owner’s money, a stronger guarantee, or a higher rate. Each one takes months to agree, while the site stands still."
+      ]
+    },
+    "deeper": [
+      "Follow the risk to the suppliers. Reuters reports that Nscale’s equipment leases with Dell’s finance arm carry about $2.54 billion of rent over their first terms. When a supplier lends to its customer, a sale today depends on the customer’s health tomorrow. Look for growing financing receivables and lease commitments in the notes to the accounts.",
+      "Follow the demand as well. The lab still needs the computing, so it does not vanish. It moves to whoever can build without waiting for a loan. An analyst quoted by Reuters expects this project to end up with one of the largest cloud companies. Tight credit can therefore make the strong stronger, with no change in how much AI is used."
+    ],
+    "wrong": "That a paused data center means demand for AI is falling. Here the customer was signed and the funding was not. Always ask which of the two is missing.",
+    "terms": [
+      [
+        "Neocloud",
+        "a newer cloud company built mainly to rent out AI chips, such as CoreWeave, Nscale or Nebius"
+      ],
+      [
+        "Offtake contract",
+        "the customer’s long-term promise to pay, which lenders treat as the main security"
+      ],
+      [
+        "Backstop",
+        "a promise by a stronger party to step in if the borrower or customer cannot pay"
+      ],
+      [
+        "Compute commitment",
+        "the amount a lab agrees to spend on computing over several years"
+      ]
+    ],
+    "tasks": [
+      {
+        "type": "number",
+        "ask": "In the worked example, the owner borrows $8 billion at 9%. Lenders now want 12%. How many millions more is the first year’s interest?",
+        "answer": 240,
+        "unit": "million dollars",
+        "tolerance": 2,
+        "how": "$8B × 12% = $960M, against $720M at 9%. The difference is $240M a year, out of a margin that was already thin."
+      },
+      {
+        "type": "pick",
+        "ask": "Which company is hurt least, at first, when lenders pull back?",
+        "options": [
+          "A neocloud with one large customer",
+          "A server maker that leases equipment to neoclouds",
+          "A cloud giant that builds from its own cash flow",
+          "A lab that has not yet secured its computing"
+        ],
+        "right": 2,
+        "why": "It does not need a loan to keep building, and may pick up customers whose supplier has stalled."
+      },
+      {
+        "type": "pick",
+        "ask": "A headline says “Lab signs $30 billion compute deal with new cloud.” What is the best first question?",
+        "options": [
+          "Which chips will they use?",
+          "Is the financing closed, and who guarantees it?",
+          "How many people will it employ?",
+          "What will the campus look like?"
+        ],
+        "right": 1,
+        "why": "An announced deal becomes real when the money and the power connection are in place."
+      },
+      {
+        "type": "write",
+        "ask": "You are interviewing at a startup that runs on a neocloud. Ask one good question about this, and say why you are asking.",
+        "model": "“How long would it take us to move to another provider if ours ran into trouble, and have we tried it?” It shows that I know where our computing comes from and that the risk is financial as well as technical. A good answer mentions a second provider, code that is not tied to one cloud, and a contract that lets us leave."
+      }
+    ],
+    "say": "“Is that capacity contracted, financed or actually running? Those are three different things.”",
+    "edge": "Reading a lease commitment or a debt covenant is finance work, and most AI teams have nobody who does it. Offer to write a one-page risk note on the company’s own computing suppliers.",
+    "links": [
+      {
+        "title": "TechCrunch, December 10",
+        "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/"
+      },
+      {
+        "title": "Reuters via The Star, December 12",
+        "url": "https://www.thestar.com.my/tech/tech-news/2026/12/12/dell-shares-slide-as-nscale-financing-woes-put-ai-data-center-project-on-hold"
+      }
+    ]
+  }
 }

@@ -8,10 +8,12 @@ export const SETTINGS = {
     quotesClosed: 5 * MIN,    // pre-market, after-hours, nights, weekends
     baselines: 1 * HOUR,      // 5D / 1M / YTD reference prices
     session: 1 * HOUR,        // today's trading hours from Yahoo
-    news: 5 * MIN,
+    wire: 45_000,             // fast feeds: CNBC, Bloomberg, WSJ, NYT
+    news: 3 * MIN,
     companyNews: 30 * MIN,
     filings: 30 * MIN,        // one company's SEC numbers, filings and releases
-    filingWatch: 30 * MIN,    // new filings across the whole watchlist
+    filingWatch: 5 * MIN,     // new filings across the whole watchlist, on trading days
+    filingWatchClosed: 30 * MIN,
     community: 10 * MIN,
     papers: 3 * HOUR,
     written: 15 * MIN,        // briefing, company notes and lessons
@@ -31,9 +33,13 @@ export const SETTINGS = {
   // Where the cloud task saves the written content. Its branch is separate from the code.
   contentUrl: 'https://raw.githubusercontent.com/oliverhe9/ai-terminal/refs/heads/claude/daily-update/data/',
 
-  clocks: [
-    { label: 'TOR', zone: 'America/Toronto' },
-    { label: 'NYC', zone: 'America/New_York' },
+  secSpacing: 130,           // pause between SEC requests, which allows about 10 a second
+
+  // The typed greeting. Times are New York and Toronto time, as minutes after midnight.
+  name: 'Oliver',
+  greetings: [
+    { from: 0, text: 'Good evening' }, { from: 5 * 60, text: 'Good morning' }, { from: 12 * 60, text: 'Good afternoon' },
+    { from: 16 * 60 + 30, text: 'Good pre-evening' }, { from: 18 * 60, text: 'Good evening' },
   ],
 
   // NYSE calendar. Extend it once a year: https://www.nyse.com/markets/hours-calendars

@@ -4,7 +4,7 @@ import { COMPANIES, INDICES, LABS } from '../config/companies.js';
 import { define, getState } from './core/scheduler.js';
 import { marketStatus, newYork } from './core/market.js';
 import { fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
-import { fetchCompanyNews, fetchNews } from '../providers/news.js';
+import { fetchCompanyNews, fetchNews, fetchWire } from '../providers/news.js';
 import { fetchLabHeadlines, fetchLabNews, fetchLabPosts } from '../providers/labs.js';
 import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
 import { fetchReleases } from '../providers/release.js';
@@ -34,11 +34,12 @@ export function defineAll() {
   for (const p of PERIODS.slice(1)) {
     define({ key: `base:${p}`, ttl: baselineTtl, fetch: (prev) => fetchBaselines(symbols, p, prev) });
   }
+  define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });
   define({ key: 'labPosts', ttl: T.news, fetch: fetchLabPosts });
   define({ key: 'labNews', ttl: T.companyNews, fetch: fetchLabHeadlines });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
-  define({ key: 'watch', ttl: T.filingWatch, fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
+  define({ key: 'watch', ttl: () => (currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch), fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
   define({ key: 'written', ttl: T.written, fetch: fetchWritten });
   define({ key: 'discuss', ttl: T.community, fetch: fetchDiscussions });
 }

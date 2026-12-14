@@ -1,4 +1,4 @@
-import { BACKUP_OUTLETS, NEWS_FEEDS } from '../config/sources.js';
+import { BACKUP_OUTLETS, FAST_FEEDS, NEWS_FEEDS, ON_TOPIC } from '../config/sources.js';
 import { pooled } from '../src/core/http.js';
 import { dedupe } from '../src/lib/dedupe.js';
 import { trustOf } from '../src/lib/rank.js';
@@ -7,6 +7,13 @@ import { searchNews } from './google-news.js';
 
 /** Industry news feeds: { feeds: { id: items }, failed }. */
 export const fetchNews = (prev) => readFeeds(NEWS_FEEDS, prev);
+
+/** The quickest feeds, limited to our subjects. Same shape as fetchNews. */
+export async function fetchWire(prev) {
+  const data = await readFeeds(FAST_FEEDS, prev);
+  for (const [id, items] of Object.entries(data.feeds)) data.feeds[id] = items.filter((i) => i.title.search(ON_TOPIC) >= 0);
+  return data;
+}
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const mentions = (company) => company.match ?? new RegExp(`\\b${escape(company.name)}`, 'i');

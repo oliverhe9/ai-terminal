@@ -41,7 +41,9 @@ export async function fetchQuotes(symbols, prev) {
   const out = {};
   for (const s of symbols) {
     const q = raw[s];
-    if (q?.points.length) {
+    if (q?.points.length && prev?.[s]?.time > q.points.at(-1)[0]) {
+      out[s] = prev[s]; // the live stream is ahead
+    } else if (q?.points.length) {
       out[s] = { price: q.points.at(-1)[1], prevClose: q.base, spark: thin(q.points.map((p) => p[1])), time: q.points.at(-1)[0] };
     } else if (prev?.[s]) {
       out[s] = prev[s];
@@ -83,7 +85,7 @@ async function chart(symbol, range, interval) {
 
 export const CHART_RANGES = {
   '1D': ['1d', '5m'], '5D': ['5d', '15m'], '1M': ['1mo', '1d'], '6M': ['6mo', '1d'],
-  YTD: ['ytd', '1d'], '1Y': ['1y', '1d'], '5Y': ['5y', '1wk'],
+  YTD: ['ytd', '1d'], '1Y': ['1y', '1d'], '5Y': ['5y', '1wk'], MAX: ['max', '1mo'],
 };
 
 /**

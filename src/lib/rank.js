@@ -11,7 +11,7 @@ export const isClickbait = (title) => CLICKBAIT.test(title);
  * Counts: how reliable the outlet is, how many outlets carried it, how recent it is,
  * and whether it explains things or assumes technical knowledge.
  */
-export function readScore(item, now = Date.now(), halfLifeHours = 45) {
+export function readScore(item, now = Date.now(), halfLifeHours = 18) {
   const trust = item.category === 'lab' ? 1 : trustOf(item.source);
   let score = trust * 2 + Math.min(item.also?.length ?? 0, 4) * 1.5;
   if (EXPLAINER.test(item.title)) score += 2;
