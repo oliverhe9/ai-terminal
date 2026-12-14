@@ -1,6 +1,6 @@
 {
   "name": "ai-terminal",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "AI industry dashboard for Chrome's New Tab page. No build step and no dependencies to install.",
   "type": "module",

@@ -7,6 +7,7 @@ import { newYork } from '../../core/market.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState, subscribe } from '../../core/scheduler.js';
 import { loadDaily, onWritten } from '../../core/written.js';
+import { wireItems } from '../../lib/breaking.js';
 import { classify, compileTopics } from '../../lib/classify.js';
 import { dedupe } from '../../lib/dedupe.js';
 import { extLink, h } from '../../lib/dom.js';
@@ -15,12 +16,14 @@ import { direction, formatCount, formatPct } from '../../lib/format.js';
 import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
 import { deskPanel } from '../desk.js';
-import { choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
+import { choice, createBlock, expandable, flash, story, tabbed, timeline } from '../parts.js';
 import { go } from '../router.js';
 
 const PERIODS = [{ id: '1D', label: '1D' }, { id: '5D', label: '1W' }, { id: '1M', label: '1M' }];
 const LOOKBACK_DAYS = { '1D': 4, '5D': 8, '1M': 32 };
 const PER_SIDE = 5;
+const TOP_STORIES = 40;
+const BREAKING_FOR = 2 * 3_600_000;
 const BRIEFING_MAX_AGE = 60 * 3_600_000; // a Friday note should not still be up on Monday
 
 const topics = compileTopics(TOPICS);
@@ -38,7 +41,7 @@ function groupNote(company, pct, period) {
   const segment = SEGMENTS.find((s) => s.id === company.segment);
   const group = segmentMove(segment.id, period, company.ticker);
   const together = Number.isFinite(group) && Math.sign(group) === Math.sign(pct) && Math.abs(group) >= 0.5;
-  return together ? `No single catalyst in coverage. ${segment.name} peers ${formatPct(group)}` : 'No clear catalyst in coverage';
+  return together ? `No single catalyst. Peers ${formatPct(group)}` : 'No clear catalyst';
 }
 
 function moversPanel() {
@@ -156,12 +159,17 @@ function newsPanel() {
     title: 'Top news',
     tools: choice('Topic', [{ id: 'all', label: 'All' }, ...TOPICS], topic, (id) => { topic = id; draw(); }),
   });
-  const latest = createBlock({ title: 'Latest' });
+  const latest = createBlock({ title: 'All news' });
   function draw() {
-    const shown = stories.filter((s) => topic === 'all' || s.topics.includes(topic)).slice(0, 60);
-    top.draw([topic, shown], () => (shown.length ? expandable(shown, (s) => story(s), 30) : empty('Nothing recent on this topic.')));
-    const byTime = [...stories].sort((a, b) => b.ts - a.ts).slice(0, 80);
-    latest.draw(byTime, () => expandable(byTime, (s) => story(s), 40));
+    const today = newYork(Date.now()).date; // the day headings change at midnight
+    const breaking = wireItems(stories, getState('watch').data).filter((i) => i.major && Date.now() - i.ts < BREAKING_FOR).slice(0, 3);
+    const urgent = new Set(breaking.map((i) => i.url));
+    // The ranking picks the stories. They are then shown newest first.
+    const shown = stories.filter((s) => !urgent.has(s.url) && (topic === 'all' || s.topics.includes(topic))).slice(0, TOP_STORIES);
+    top.draw([topic, shown, breaking, today], () => [
+      breaking.length > 0 && h('div', { class: 'breaking' }, h('h3', { class: 'day' }, 'Breaking'), breaking.map((i) => story(i))),
+      shown.length ? timeline(shown) : empty('Nothing recent on this topic.')]);
+    latest.draw([stories, today], () => timeline(stories));
   }
   function load() {
     const states = ['wire', 'news', 'labPosts'].map(getState);
@@ -172,7 +180,7 @@ function newsPanel() {
     stories = rankStories(dedupe(merged)).map((s) => ({ ...s, topics: classify(s.title, topics, DEFAULT_TOPIC[s.category]) }));
     draw();
   }
-  for (const key of ['wire', 'news', 'labPosts']) subscribe(key, load);
+  for (const key of ['wire', 'news', 'labPosts', 'watch']) subscribe(key, load);
   return tabbed([top, briefingBlock(), latest, calendarBlock()], { area: 'news', label: 'News' }).el;
 }
 
@@ -209,7 +217,7 @@ function labsPanel() {
     const rows = LABS.flatMap((lab) => (state.data.labs[lab.id] ?? []).filter((i) => trustOf(i.source) > 0).slice(0, 3).map((item) => ({ id: lab.id, name: lab.name, ticker: lab.ticker, item })))
       .sort((a, b) => b.item.ts - a.item.ts).slice(0, 24);
     const chip = (r) => h('span', { class: 'chip', title: `Open ${r.name}`, onclick: (e) => { e.preventDefault(); openLab(r); } }, r.name);
-    block.draw(rows, () => rows.map((r) => story(r.item, { extra: chip(r) })));
+    block.draw([rows, newYork(Date.now()).date], () => timeline(rows.map((r) => ({ ...r.item, lab: r })), (item) => ({ extra: chip(item.lab) })));
   });
   return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
 }

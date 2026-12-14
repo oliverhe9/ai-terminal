@@ -57,20 +57,20 @@ export function deskPanel(currentBriefing) {
     const event = EVENT && { id: EVENT.id, done: Boolean(done[EVENT.id]) };
     block.draw([picks, decode(headlines), daily?.move, event], ([chosen, words]) => [
       event && h('button', { class: `pickcard event${event.done ? ' done' : ''}`, type: 'button', 'data-lesson': EVENT.id, onclick: () => openLesson(EVENT.id) },
-        h('div', { class: 'meta' }, h('b', {}, 'Current event'), ` / ${shortDate(EVENT.date)} / ${EVENT.minutes} min, ${EVENT.tasks.length} exercises`),
+        h('div', { class: 'meta' }, h('b', {}, `Current event, ${shortDate(EVENT.date)}`), h('span', {}, `${EVENT.minutes} min`)),
         h('h3', {}, EVENT.title), h('p', {}, EVENT.hook)),
       ...chosen.map((p) => {
         const l = LESSONS.find((x) => x.id === p.id);
         return h('button', { class: `pickcard${p.done ? ' done' : ''}`, type: 'button', 'data-lesson': l.id, onclick: () => openLesson(l.id) },
-          h('div', { class: 'meta' }, h('b', {}, LEVELS[l.level]), ` / ${TRACKS[l.track]} / ${l.minutes} min, ${l.tasks.length} exercises`),
+          h('div', { class: 'meta' }, `${TRACKS[l.track]}, ${LEVELS[l.level].toLowerCase()}`, h('span', {}, `${l.minutes} min`)),
           h('h3', {}, l.title), h('p', {}, l.hook),
           p.news && h('p', { class: 'why' }, 'In the news: ', p.news));
       }),
       words.length > 0 && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Terms in recent headlines'),
-        words.map((w) => h('div', { class: 'decode' },
-          h('p', {}, h('strong', {}, w.term, '. '), `${w.means} `, w.why && h('span', { class: 'quiet' }, `${w.why} `),
-            w.lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => openLesson(w.lesson) }, 'Lesson')),
-          extLink(w.url, { class: 'quiet decode-link' }, `${w.title} (${w.source})`)))),
+        words.map((w) => h('details', { class: 'decode' },
+          h('summary', {}, h('strong', {}, w.term), h('span', {}, w.means)),
+          h('div', {}, w.why && h('p', {}, w.why), h('p', {}, 'Seen in: ', extLink(w.url, { class: 'inline-link' }, w.title), ` (${w.source})`),
+            w.lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => openLesson(w.lesson) }, 'Open the lesson'))))),
       daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
     ]);
   }

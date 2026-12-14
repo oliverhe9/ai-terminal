@@ -2,7 +2,7 @@
 html, body { height: 100%; }
 body {
   display: grid;
-  grid-template: 34px 23px minmax(0, 1fr) / var(--side) minmax(0, 1fr);
+  grid-template: 34px minmax(0, 1fr) / var(--side) minmax(0, 1fr);
   gap: var(--gap);
   background: var(--bg);
   color: var(--ink);
@@ -52,7 +52,7 @@ body {
 .with-head { grid-template-rows: auto minmax(0, 1fr); }
 
 @media (max-width: 1500px) {
-  :root { --side: 262px; --body: 12px; }
+  :root { --side: 274px; --body: 12.5px; }
   .indices .extra, .indices .clock { display: none; }
   .home { grid-template: "movers desk" auto "news desk" minmax(0, 1fr) "labs desk" minmax(0, .8fr) / minmax(0, 1.1fr) minmax(0, 1fr); min-height: 900px; }
   .company { height: auto; grid-template: "head head" auto "analysis price" 330px "analysis numbers" 400px "guide more" 400px / minmax(0, 1fr) minmax(0, 1.1fr); }
