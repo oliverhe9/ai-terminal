@@ -2,9 +2,9 @@
 // so the "new" markers stay put until you have been away for `gap` milliseconds.
 
 export function nextVisit(saved, now, gap) {
-  if (!saved) return { lastActive: now, newSince: now }; // first run: nothing is "new" yet
+  if (!saved) return { lastActive: now, newSince: now, first: true }; // nothing is "new" yet
   if (now - saved.lastActive > gap) return { lastActive: now, newSince: saved.lastActive };
-  return { lastActive: now, newSince: saved.newSince };
+  return { lastActive: now, newSince: saved.newSince, first: saved.first };
 }
 
 const KEY = 'visit';
@@ -26,5 +26,8 @@ export function startVisit(gap) {
 const DAY = 86_400_000;
 
 /** Some sources give only a date, so those items count until the end of that day. */
-export const isNew = (item) => Boolean(item?.ts) && item.ts + (item.dateOnly ? DAY : 0) > visit.newSince;
+export function isNew(item) {
+  if (!item?.ts || (item.dateOnly && visit.first)) return false;
+  return item.ts + (item.dateOnly ? DAY : 0) > visit.newSince;
+}
 export const countNew = (items) => items.filter(isNew).length;

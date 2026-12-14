@@ -1,0 +1,41 @@
+/* Every color, size and spacing value lives here. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0d10;
+  --panel: #0f1216;
+  --panel-head: #13171c;
+  --hover: #1a1f26;
+  --border: #222831;
+  --border-strong: #343c48;
+
+  --text: #d7dce2;
+  --text-strong: #f3f5f7;
+  --text-dim: #8b95a3;
+  --text-faint: #697382;
+
+  --accent: #ff9f1c;
+  --accent-dim: #b8731a;
+  --accent-bg: #ff9f1c1f;
+  --up: #22c55e;
+  --down: #ef4444;
+  --flat: #8b95a3;
+  --warn: #eab308;
+
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, ui-monospace, monospace;
+  --size-xs: 10.5px;
+  --size-sm: 11.5px;
+  --size-md: 12.5px;
+  --size-lg: 15px;
+  --size-xl: 26px;
+
+  --row: 25px;
+  --watch-row: 24px;
+  --panel-title: 26px;
+  --topbar: 52px;
+  --watchlist-width: 320px;
+  --gap: 6px;
+  --pad: 8px;
+  --radius: 2px;
+}

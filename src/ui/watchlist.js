@@ -1,0 +1,102 @@
+import { COMPANIES, SEGMENTS } from '../../config/companies.js';
+import { SETTINGS } from '../../config/settings.js';
+import { getPref, setPref } from '../core/prefs.js';
+import { getState, subscribe } from '../core/scheduler.js';
+import { PERIODS, quoteFor } from '../resources.js';
+import { h } from '../lib/dom.js';
+import { direction, formatPct, formatPrice } from '../lib/format.js';
+import { choice, flash, renderStatus, sparkline } from './parts.js';
+
+export function createWatchlist(root, onOpen) {
+  let period = PERIODS.includes(getPref('period')) ? getPref('period') : '1D';
+  const collapsed = new Set(getPref('collapsed', []));
+  const status = h('span', { class: 'status' });
+
+  const rows = new Map(COMPANIES.map((c) => {
+    const cells = {
+      spark: h('span'), px: h('span', { class: 'px' }, '—'), pct: h('span', { class: 'pct flat' }, '—'),
+    };
+    const el = h('button', { class: 'stock', type: 'button', 'data-ticker': c.ticker, title: `${c.name}: ${c.about}`, onclick: () => onOpen(c.ticker) },
+      h('span', { class: 'sym' }, c.ticker), h('span', { class: 'name' }, c.name), cells.spark, cells.px, cells.pct);
+    return [c.ticker, { ...cells, el, last: NaN }];
+  }));
+
+  const segments = SEGMENTS.map((s) => {
+    const members = COMPANIES.filter((c) => c.segment === s.id);
+    const avg = h('span', { class: 'avg flat' }, '—');
+    const list = h('div', {}, members.map((c) => rows.get(c.ticker).el));
+    const head = h('button', {
+      class: 'segment-head', type: 'button', title: 'Show or hide this segment',
+      onclick: () => {
+        collapsed.has(s.id) ? collapsed.delete(s.id) : collapsed.add(s.id);
+        setPref('collapsed', [...collapsed]);
+        sync();
+      },
+    }, s.name, avg);
+    const sync = () => {
+      list.hidden = collapsed.has(s.id);
+      head.setAttribute('aria-expanded', String(!list.hidden));
+    };
+    sync();
+    return { members, avg, list, el: h('div', { class: 'segment' }, head, list) };
+  });
+
+  const body = h('div', { class: 'panel-body' }, segments.map((s) => s.el));
+  const toggle = choice('seg', 'Period', PERIODS.map((p) => ({ id: p, label: p })), period, (p) => {
+    period = p;
+    setPref('period', p);
+    draw();
+  });
+  root.replaceChildren(h('section', { class: 'panel' },
+    h('div', { class: 'panel-head' }, h('h2', {}, 'Watchlist'), h('span', { class: 'spacer' }), status, toggle), body));
+
+  function draw() {
+    for (const seg of segments) {
+      const quotes = new Map(seg.members.map((c) => [c.ticker, quoteFor(c.ticker, period)]));
+      for (const [ticker, q] of quotes) {
+        const row = rows.get(ticker);
+        const dir = direction(q.pct);
+        row.px.textContent = formatPrice(q.price);
+        row.pct.textContent = formatPct(q.pct);
+        row.pct.className = `pct ${dir}${q.partial ? ' partial' : ''}`;
+        row.pct.title = q.partial ? 'Listed during this period: change since its first trade' : '';
+        row.pct.style.setProperty('--tint', Number.isFinite(q.pct) ? Math.round(6 + 34 * Math.min(1, Math.abs(q.pct) / SETTINGS.tintFullAt[period])) : 0);
+        row.spark.className = dir;
+        row.spark.replaceChildren(sparkline(q.spark));
+        flash(row.px, row.last, q.price);
+        row.last = q.price;
+      }
+      const known = [...quotes.values()].map((q) => q.pct).filter(Number.isFinite);
+      const avg = known.length ? known.reduce((a, b) => a + b, 0) / known.length : NaN;
+      seg.avg.textContent = formatPct(avg);
+      seg.avg.className = `avg ${direction(avg)}`;
+
+      // Biggest loser first. Symbols without data go last.
+      const rank = (t) => (Number.isFinite(quotes.get(t).pct) ? quotes.get(t).pct : Infinity);
+      const order = seg.members.map((c) => c.ticker).sort((a, b) => rank(a) - rank(b) || 0);
+      if (order.some((t, i) => seg.list.children[i] !== rows.get(t).el)) {
+        const focused = document.activeElement;
+        seg.list.append(...order.map((t) => rows.get(t).el));
+        if (seg.list.contains(focused)) focused.focus({ preventScroll: true });
+      }
+    }
+    const states = [getState('quotes')];
+    if (period !== '1D') states.push(getState(`base:${period}`));
+    renderStatus(status, ...states);
+  }
+
+  // Up and Down move between visible rows. Enter opens one, as for any button.
+  body.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const visible = [...body.querySelectorAll('button')].filter((b) => b.offsetParent);
+    const next = visible[visible.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (next) { e.preventDefault(); next.focus(); }
+  });
+
+  subscribe('quotes', draw);
+  for (const p of PERIODS.slice(1)) subscribe(`base:${p}`, () => p === period && draw());
+
+  return {
+    select: (ticker) => rows.forEach((r, t) => r.el.classList.toggle('selected', t === ticker)),
+  };
+}

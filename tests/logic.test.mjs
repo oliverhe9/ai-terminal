@@ -79,7 +79,7 @@ test('market status uses Yahoo hours only when they are for today', () => {
 
 test('a visit only ends after the gap', () => {
   const gap = 30 * 60_000;
-  assert.deepEqual(nextVisit(null, 1000, gap), { lastActive: 1000, newSince: 1000 });
+  assert.deepEqual(nextVisit(null, 1000, gap), { lastActive: 1000, newSince: 1000, first: true });
   assert.equal(nextVisit({ lastActive: 5000, newSince: 100 }, 5000 + gap, gap).newSince, 100);
   assert.equal(nextVisit({ lastActive: 5000, newSince: 100 }, 5001 + gap, gap).newSince, 5000);
 });
