@@ -6,7 +6,7 @@ import { mergeFeeds } from '../../../providers/feeds.js';
 import { newYork } from '../../core/market.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState, subscribe } from '../../core/scheduler.js';
-import { loadDaily } from '../../core/written.js';
+import { loadDaily, onWritten } from '../../core/written.js';
 import { classify, compileTopics } from '../../lib/classify.js';
 import { dedupe } from '../../lib/dedupe.js';
 import { extLink, h } from '../../lib/dom.js';
@@ -112,21 +112,29 @@ function filingsPanel() {
     const due = all.filter(([, c]) => c.next).map(([ticker, c]) => ({ ticker, next: c.next })).sort((a, b) => a.next.localeCompare(b.next));
     calendar.draw(due, () => [empty('Estimates, from the date each company reported a year earlier.'),
       ...due.map(({ ticker, next }) => h('button', { class: 'filing own', type: 'button', onclick: () => go({ page: 'company', id: ticker }) },
-        h('span', { class: 'time' }, `~${shortDate(next)}`), h('span', { class: 'tick' }, ticker), h('span', { class: 'what' }, COMPANIES.find((c) => c.ticker === ticker)?.name)))]);
+        h('span', { class: 'time' }, Date.parse(next) < Date.now() ? 'Due' : `~${shortDate(next)}`), h('span', { class: 'tick' }, ticker), h('span', { class: 'what' }, COMPANIES.find((c) => c.ticker === ticker)?.name)))]);
   });
   return tabbed([latest, calendar], { area: 'filings' }).el;
 }
 
-/** Written each day by the scheduled task, so it is shown only while it is current. */
-function briefingBlock(daily) {
+/** Today's briefing, or null once it is too old to be useful. */
+export async function currentBriefing() {
+  const daily = await loadDaily();
+  return daily && Date.now() - Date.parse(daily.updated) < BRIEFING_MAX_AGE ? daily : null;
+}
+
+function briefingBlock() {
   const block = createBlock({ title: 'Briefing' });
-  block.draw(1, () => daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
+  onWritten(async () => {
+    const daily = await currentBriefing();
+    block.draw([daily], () => (daily ? daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
     h('p', {}, h('b', {}, 'Read-through'), i.why),
-    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)])))));
+    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)])))) : empty('No briefing in the last 60 hours.')));
+  });
   return block;
 }
 
-function newsPanel(daily) {
+function newsPanel() {
   let topic = 'all';
   let stories = [];
   const top = createBlock({
@@ -151,7 +159,7 @@ function newsPanel(daily) {
   }
   subscribe('news', load);
   subscribe('labPosts', load);
-  return tabbed([top, ...(daily ? [briefingBlock(daily)] : []), latest], { area: 'news', label: 'News' }).el;
+  return tabbed([top, briefingBlock(), latest], { area: 'news', label: 'News' }).el;
 }
 
 /** Opens the stock page for labs that are listed, or a news page for private ones. */
@@ -192,8 +200,6 @@ function labsPanel() {
   return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
 }
 
-export async function todayPage() {
-  const daily = await loadDaily();
-  const current = daily && Date.now() - Date.parse(daily.written) < BRIEFING_MAX_AGE ? daily : null;
-  return h('div', { class: 'grid home' }, moversPanel(), filingsPanel(), newsPanel(current), labsPanel(), deskPanel(current));
+export function todayPage() {
+  return h('div', { class: 'grid home' }, moversPanel(), filingsPanel(), newsPanel(), labsPanel(), deskPanel(currentBriefing));
 }

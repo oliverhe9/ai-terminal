@@ -1,6 +1,6 @@
 // Definitions. `also` holds other spellings. Entries marked `ai` are underlined on company pages,
 // listed in the Library and used to decode headlines on the home page; `why` says why it matters
-// and `lesson` links to data/lessons.js. The rest only appear in search.
+// and `lesson` links to data/lessons.json. The rest only appear in search.
 const ai = (term, means, why, lesson, also) => ({ term, means, why, lesson, also, ai: true });
 
 export const GLOSSARY = [

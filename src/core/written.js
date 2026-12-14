@@ -1,10 +1,22 @@
-// Loads the files in data/. They are rewritten by a scheduled task, so a bad edit must
-// never take the page down: the part that needs it is left out instead.
-const load = (name, get, fallback) => import(`../../data/${name}.js`).then(get).catch((err) => {
-  console.error(`[data/${name}.js]`, err);
-  return fallback;
-});
+// The briefing, company notes and lessons: whichever copy is newer, GitHub's or the one in data/.
+// If neither can be used, the part of the page that needs it is left out.
+import { readPackaged } from '../../providers/written.js';
+import { newest } from '../lib/content.js';
+import { getState, subscribe } from './scheduler.js';
 
-export const loadBriefs = () => load('briefs', (m) => m.BRIEFS, {});
-export const loadDaily = () => load('daily', (m) => m.DAILY, null);
-export const loadLessons = () => load('lessons', (m) => m, { LESSONS: [], TRACKS: {}, LEVELS: {} });
+const packaged = {};
+async function load(name) {
+  packaged[name] ??= readPackaged(name).catch((err) => { console.error(`[data/${name}.json]`, err); return null; });
+  return newest(name, [await packaged[name], getState('written').data?.[name]]);
+}
+
+export const loadBriefs = async () => (await load('briefs'))?.companies ?? {};
+export const loadDaily = () => load('daily');
+export async function loadLessons() {
+  const d = await load('lessons');
+  return {
+    LESSONS: (d?.lessons ?? []).map((l) => ({ ...l, news: new RegExp(l.news, 'i') })), TRACKS: d?.tracks ?? {}, LEVELS: d?.levels ?? {},
+  };
+}
+/** Calls fn now and whenever GitHub has been read again. */
+export const onWritten = (fn) => subscribe('written', fn);

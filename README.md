@@ -40,11 +40,13 @@ Chrome's Back button, the **Home** button and the AI Terminal name also take you
 | New 10-K, 10-Q and 8-K filings, financials, balance sheet | 30 minutes | An open tab |
 | Earnings releases, revenue guidance and beat or miss | Within 30 minutes of filing, read by fixed rules | An open tab |
 | Lesson picks and terms in the news | Daily | Nothing |
-| Morning briefing, company notes, a new lesson on Sundays | About 7:15 am | The Claude app |
+| Morning briefing, company notes, a new lesson on Sundays | About 7:15 am | Nothing: it runs in the cloud |
 
 Opening a tab refreshes anything that has expired.
 
-The last row is a scheduled task in the Claude desktop app named **AI Terminal: daily update**. It follows `docs/daily-update.md`, changes only files in `data/`, runs the tests and commits locally. It runs while the app is open and the computer is awake; if not, it runs the next time the app opens. It uses your existing Claude plan. Pause it or run it now under **Scheduled** in the app's sidebar. Changes show in the next new tab without reloading the extension.
+The last row is a cloud scheduled task in Claude named **AI Terminal: daily update**. It follows `docs/daily-update.md` and saves the result to this repository's `claude/daily-update` branch. The extension checks that branch every 15 minutes, so your computer can be off when the task runs. It uses your existing Claude plan. Pause it, run it or read its log at [claude.ai/code/routines](https://claude.ai/code/routines).
+
+Every update is checked before it is shown. If one is broken or GitHub is down, the page keeps the last good copy.
 
 Without the task, everything else keeps working. The briefing disappears after 60 hours, and a company page says when its note is older than its results.
 
@@ -64,12 +66,14 @@ $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs NVDA AMD
 | `config/glossary.js` | AI terms, why they matter and the lesson for each |
 | `config/learn.js` | The Library's reading list |
 | `config/settings.js` | Refresh times and market holidays (listed through 2028) |
-| `data/briefs.js` | Company notes |
-| `data/daily.js` | The morning briefing |
-| `data/lessons.js` | The AI lessons and exercises |
+| `data/briefs.json` | Company notes |
+| `data/daily.json` | The morning briefing |
+| `data/lessons.json` | The AI lessons and exercises |
 | `css/tokens.css` | Every color, font and spacing value |
 
-**Add a company:** add a line to `COMPANIES` with its Yahoo Finance ticker and a segment id, and a summary in `data/briefs.js`.
+**Add a company:** add a line to `COMPANIES` with its Yahoo Finance ticker and a segment id, and a note in `data/briefs.json`.
+
+**Edit a file in `data/`?** Set its `updated` to the current time, because the page shows the newest copy.
 
 **Add a feed:** add a line to `NEWS_FEEDS` or `LAB_FEEDS`. If the site is new, also add it to `host_permissions` in `manifest.json`, or Chrome will block it.
 

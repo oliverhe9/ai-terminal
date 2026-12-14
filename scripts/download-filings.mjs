@@ -1,5 +1,5 @@
 // Downloads recent SEC filings for every watchlist company as plain text into .filings/
-// (not committed). Used when writing or refreshing the summaries in data/briefs.js.
+// (not committed). Used when writing or refreshing the summaries in data/briefs.json.
 //
 // The SEC asks automated tools to give a contact address, so set one first:
 //   PowerShell:  $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs

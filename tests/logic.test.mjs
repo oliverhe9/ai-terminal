@@ -12,9 +12,8 @@ import { parseAnthropicPage } from '../providers/feeds.js';
 import { fetchBaselines, fetchQuotes, thin } from '../providers/stocks.js';
 import { buildFinancials, nextResults, splitPeriods } from '../providers/filings.js';
 import { explainMove, rankStories } from '../src/lib/rank.js';
-import { BRIEFS } from '../data/briefs.js';
-import { DAILY } from '../data/daily.js';
-import { LESSONS, LEVELS, TRACKS } from '../data/lessons.js';
+import { readFileSync } from 'node:fs';
+import { newest, problems } from '../src/lib/content.js';
 import { GLOSSARY } from '../config/glossary.js';
 import { readRelease } from '../providers/release.js';
 import { choosePicks, streak } from '../src/core/progress.js';
@@ -24,6 +23,10 @@ import { COMPANIES, LABS } from '../config/companies.js';
 import { TOPICS } from '../config/topics.js';
 import { SETTINGS } from '../config/settings.js';
 
+const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
+const WRITTEN = { daily: read('daily'), briefs: read('briefs'), lessons: read('lessons') };
+const BRIEFS = WRITTEN.briefs.companies;
+const { tracks: TRACKS, lessons: LESSONS } = WRITTEN.lessons;
 const HOUR = 3_600_000;
 const story = (title, source, hoursAgo = 0, url = `https://${source}.com/${hoursAgo}`) => ({ title, source, url, ts: 1e12 - hoursAgo * HOUR });
 
@@ -158,21 +161,29 @@ test('a price drop is explained by a fitting, trusted headline', () => {
   assert.match(best.title, /slide/);
 });
 
-test('company summaries are complete and point to real companies', () => {
+test('written content is complete', () => {
+  for (const [name, data] of Object.entries(WRITTEN)) assert.deepEqual(problems(name, data), [], name);
   const ids = new Set([...COMPANIES.map((c) => c.ticker), ...LABS.map((l) => l.id)]);
   assert.deepEqual(COMPANIES.map((c) => c.ticker).filter((t) => !BRIEFS[t]), []);
   for (const [ticker, b] of Object.entries(BRIEFS)) {
     assert.ok(ids.has(ticker), ticker);
-    for (const key of ['quarter', 'covers', 'written', 'source', 'business']) assert.ok(b[key], `${ticker} ${key}`);
-    for (const key of ['summary', 'drivers', 'meaning', 'watch', 'related', 'changes']) assert.ok(b[key]?.length, `${ticker} ${key}`);
-    assert.ok(b.covers < b.written, ticker);
-    for (const r of b.related) assert.ok(ids.has(r.id) && r.id !== ticker, `${ticker} -> ${r.id}`);
-    assert.ok(b.guidance.next || b.guidance.note, ticker);
-    for (const p of b.guidance.past ?? []) {
-      assert.ok(['beat', 'met', 'missed'].includes(p.result) && p.said && p.actual && p.why, `${ticker} ${p.period}`);
-      for (const l of p.links ?? []) assert.match(l.url, /^https:/);
-    }
+    for (const r of b.related) assert.ok(ids.has(r.id), `${ticker} -> ${r.id}`);
   }
+  for (const g of GLOSSARY) if (g.lesson) assert.ok(LESSONS.some((l) => l.id === g.lesson), `${g.term} links to ${g.lesson}`);
+});
+
+test('a broken or older update never replaces good content', () => {
+  const good = WRITTEN.daily;
+  const later = (changes) => ({ ...structuredClone(good), updated: '2099-01-01T07:00:00-05:00', ...changes });
+  assert.equal(newest('daily', [good, later()]).updated, later().updated);
+  assert.equal(newest('daily', [good, later({ items: [] })]), good);
+  assert.equal(newest('daily', [good, later({ items: 'oops' })]), good);
+  const unsafe = later();
+  unsafe.items[0].links[0].url = 'javascript:alert(1)';
+  assert.equal(newest('daily', [good, unsafe]), good);
+  assert.equal(newest('daily', [good, null, undefined]), good);
+  assert.equal(newest('daily', [null]), null);
+  assert.ok(problems('lessons', { ...WRITTEN.lessons, lessons: [{ ...LESSONS[0], news: '(' }] }).length);
 });
 
 test('revenue guidance is read from the ways companies word it', () => {
@@ -222,22 +233,6 @@ test('move summaries separate the sector from the company', () => {
   assert.match(describeMove({ name: 'X', pct: -8, group: 0.5, groupName: 'Semis', market: 1 }), /idiosyncratic/);
 });
 
-test('lessons are complete and gradable', () => {
-  const ids = LESSONS.map((l) => l.id);
-  assert.equal(new Set(ids).size, ids.length);
-  for (const l of LESSONS) {
-    assert.ok(TRACKS[l.track] && LEVELS[l.level] && l.minutes > 0 && l.title && l.hook && l.say && l.edge && l.news instanceof RegExp, l.id);
-    assert.ok(l.read.length >= 3 && l.terms.length >= 3 && l.tasks.length >= 3, l.id);
-    for (const t of l.tasks) {
-      assert.ok(t.ask, l.id);
-      if (t.type === 'number') assert.ok(Number.isFinite(t.answer) && t.unit && t.how, l.id);
-      else if (t.type === 'pick') assert.ok(t.options[t.right] && t.why, l.id);
-      else assert.ok(t.type === 'write' && t.model, l.id);
-    }
-  }
-  for (const g of GLOSSARY) if (g.lesson) assert.ok(ids.includes(g.lesson), `${g.term} links to ${g.lesson}`);
-});
-
 test('daily picks cover each track, mix levels and skip finished lessons', () => {
   const tracks = Object.keys(TRACKS);
   for (let day = 0; day < 30; day++) {
@@ -248,13 +243,4 @@ test('daily picks cover each track, mix levels and skip finished lessons', () =>
   const [first] = choosePicks(LESSONS, tracks, {}, [], 0);
   assert.ok(!choosePicks(LESSONS, tracks, { [first]: '2026-12-13' }, [], 0).includes(first));
   assert.equal(streak({ a: '2026-12-12', b: '2026-12-11', c: '2026-12-09' }, new Date(2026, 11, 13)), 2);
-});
-
-test('the daily briefing is complete', () => {
-  assert.ok(Number.isFinite(Date.parse(DAILY.written)) && DAILY.move);
-  assert.ok(DAILY.items.length >= 3 && DAILY.items.length <= 6);
-  for (const i of DAILY.items) {
-    assert.ok(i.headline && i.what && i.why && i.links.length, i.headline);
-    for (const l of i.links) assert.ok(l.title && safeUrl(l.url), i.headline);
-  }
 });

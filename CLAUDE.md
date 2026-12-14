@@ -13,7 +13,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **Only `providers/` fetches**, through `src/core/http.js`. UI code reads resources from the scheduler.
 - **Feed text is untrusted.** Build elements with `h()` from `src/lib/dom.js`; never use `innerHTML`. Pass links through `safeUrl`.
 - **No keys in files.** `API_KEYS_STORAGE_KEY` in `config/settings.js` reserves the storage slot for a future options page.
-- **Finance language is professional** (guide, y/y, bps, RPO, capex, FCF): never explain it. **AI and software terms are explained**, through `config/glossary.js` and `data/lessons.js`.
+- **Finance language is professional** (guide, y/y, bps, RPO, capex, FCF): never explain it. **AI and software terms are explained**, through `config/glossary.js` and `data/lessons.json`.
 - **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills or gradients. The watchlist must show every company without scrolling.
 - **Never take focus on load.** The address bar must stay empty with the cursor in it. No web search in the page.
 - Content and tuning go in `config/`; colors and sizes go in `css/tokens.css`.
@@ -30,7 +30,10 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - `src/ui/router.js` shows one page at a time and uses `history.pushState`, so Chrome's Back button works. The URL never changes.
 
 ## Written content (`data/`)
-- A scheduled task in the Claude app rewrites these daily, following `docs/daily-update.md`. Pages load them through `src/core/written.js`, so a broken file hides one part and not the page. `npm test` checks the formats.
+- A cloud scheduled task rewrites these daily, following `docs/daily-update.md`, and pushes them to the branch `claude/daily-update`. `main` holds the code and an older copy that ships with the extension.
+- `providers/written.js` reads that branch, and `src/core/written.js` shows whichever copy has the later `updated`. After editing a file in `data/` by hand, set `updated`.
+- `src/lib/content.js` checks every copy before it is used, and `npm test` runs the same checks. A format change must land in `main` before the task writes it.
+- They are JSON because extensions may not run code from the internet.
 - **Every figure, reason and link must come from a source you read this session.** Leave out what you cannot support. If sources disagree, say so in the text.
 - `covers` is the period end and `written` the date. The page flags a note once a later period is reported (`reportedSince`).
 - `beat` means above the guided range, `met` inside it, `missed` below it.
@@ -40,7 +43,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 ## Decisions worth knowing
 - **Article ranking** (`src/lib/rank.js`): company news counts only from outlets in `OUTLET_TRUST`. `BACKUP_OUTLETS` are used when a company has fewer than 8 stories.
 - **SEC numbers** (`providers/filings.js`): companies use different tags for one line, so metrics list several. Revenue takes the largest, because power companies tag customer contracts apart from the total. Quarters missing from filings are worked out from year-to-date totals. Foreign filers have yearly data only.
-- **Releases** (`providers/release.js`): finds the EX-99 exhibit of each results 8-K and picks out highlights, guidance and a quote by rules. `src/lib/guidance.js` turns the wording into a revenue range and scores it. It skips full-year and single-segment figures. After changing either, compare results with the verdicts in `data/briefs.js`.
+- **Releases** (`providers/release.js`): finds the EX-99 exhibit of each results 8-K and picks out highlights, guidance and a quote by rules. `src/lib/guidance.js` turns the wording into a revenue range and scores it. It skips full-year and single-segment figures. After changing either, compare results with the verdicts in `data/briefs.json`.
 - **SEC access:** `data.sec.gov` is open to scripts. `www.sec.gov` refuses scripts that give no contact address, but works from the extension.
 - **Chrome's footer** on the New Tab page cannot be removed by an extension.
 - **% change:** Yahoo's `chartPreviousClose` is the close before the *requested range*. 1D uses the 1D request; other periods use their own `base:*` resource against the live price.

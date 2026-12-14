@@ -8,6 +8,7 @@ import { fetchCompanyNews, fetchNews } from '../providers/news.js';
 import { fetchLabHeadlines, fetchLabNews, fetchLabPosts } from '../providers/labs.js';
 import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
 import { fetchReleases } from '../providers/release.js';
+import { fetchWritten } from '../providers/written.js';
 import { fetchPapers } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
 import { pctChange } from './lib/format.js';
@@ -38,6 +39,7 @@ export function defineAll() {
   define({ key: 'labNews', ttl: T.companyNews, fetch: fetchLabHeadlines });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
   define({ key: 'watch', ttl: T.filingWatch, fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
+  define({ key: 'written', ttl: T.written, fetch: fetchWritten });
   define({ key: 'discuss', ttl: T.community, fetch: fetchDiscussions });
 }
 

@@ -90,7 +90,7 @@ function relatedBlock(company, brief) {
 
 const points = (title, items, explain) => items?.length > 0 && [h('h3', { class: 'sub' }, title), h('ul', { class: 'points' }, items.map((t) => h('li', {}, explain(t))))];
 
-/** A company's page. Returns { el, close }. `brief` comes from data/briefs.js, if there is one. */
+/** A company's page. Returns { el, close }. `brief` comes from data/briefs.json, if there is one. */
 export function companyPage({ id: ticker }, brief) {
   const company = companyFor(ticker);
   if (!company) return { el: h('div', {}, backButton(), empty('That company is not loaded. Search for it again.')), close() {} };

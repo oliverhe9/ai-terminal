@@ -3,7 +3,7 @@ import { GLOSSARY } from '../../config/glossary.js';
 import { mergeFeeds } from '../../providers/feeds.js';
 import { doneLessons, picksFor, streak } from '../core/progress.js';
 import { getState, subscribe } from '../core/scheduler.js';
-import { loadLessons } from '../core/written.js';
+import { loadLessons, onWritten } from '../core/written.js';
 import { extLink, h } from '../lib/dom.js';
 import { createBlock } from './parts.js';
 import { go } from './router.js';
@@ -34,39 +34,46 @@ function decode(headlines, count = 5) {
     }).slice(0, count);
 }
 
-export function deskPanel(daily) {
+export function deskPanel(currentBriefing) {
   const block = createBlock({
     title: 'Learn AI', area: 'desk',
     tools: h('button', { class: 'inline-link', type: 'button', onclick: () => go({ page: 'learn' }) }, 'All lessons'),
   });
-  loadLessons().then(({ LESSONS, TRACKS, LEVELS }) => {
-    function draw() {
-      const headlines = recentHeadlines();
-      const done = doneLessons();
-      const picks = picksFor(LESSONS, Object.keys(TRACKS), headlines.map((i) => i.title))
-        .map((id) => LESSONS.find((l) => l.id === id))
-        .map((l) => ({ id: l.id, done: Boolean(done[l.id]), news: headlines.find((i) => l.news?.test(i.title))?.title }));
-      const days = streak();
-      block.setNote(`${Object.keys(done).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`);
-      block.draw([picks, decode(headlines)], ([chosen, words]) => [
-        ...chosen.map((p) => {
-          const l = LESSONS.find((x) => x.id === p.id);
-          return h('button', { class: `pickcard${p.done ? ' done' : ''}`, type: 'button', 'data-lesson': l.id, onclick: () => openLesson(l.id) },
-            h('div', { class: 'meta' }, h('b', {}, LEVELS[l.level]), ` / ${TRACKS[l.track]} / ${l.minutes} min, ${l.tasks.length} exercises`),
-            h('h3', {}, l.title), h('p', {}, l.hook),
-            p.news && h('p', { class: 'why' }, 'In the news: ', p.news));
-        }),
-        words.length > 0 && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Terms in recent headlines'),
-          words.map((w) => h('div', { class: 'decode' },
-            h('p', {}, h('strong', {}, w.term, '. '), `${w.means} `, w.why && h('span', { class: 'quiet' }, `${w.why} `),
-              w.lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => openLesson(w.lesson) }, 'Lesson')),
-            extLink(w.url, { class: 'quiet decode-link' }, `${w.title} (${w.source})`)))),
-        daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
-      ]);
-    }
-    subscribe('news', draw);
-    subscribe('labPosts', draw);
-    addEventListener('lesson-done', draw);
+  let LESSONS = [];
+  let TRACKS = {};
+  let LEVELS = {};
+  let daily = null;
+  function draw() {
+    if (!LESSONS.length) return;
+    const headlines = recentHeadlines();
+    const done = doneLessons();
+    const picks = picksFor(LESSONS, Object.keys(TRACKS), headlines.map((i) => i.title))
+      .map((id) => LESSONS.find((l) => l.id === id))
+      .map((l) => ({ id: l.id, done: Boolean(done[l.id]), news: headlines.find((i) => l.news?.test(i.title))?.title }));
+    const days = streak();
+    block.setNote(`${Object.keys(done).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`);
+    block.draw([picks, decode(headlines), daily?.move], ([chosen, words]) => [
+      ...chosen.map((p) => {
+        const l = LESSONS.find((x) => x.id === p.id);
+        return h('button', { class: `pickcard${p.done ? ' done' : ''}`, type: 'button', 'data-lesson': l.id, onclick: () => openLesson(l.id) },
+          h('div', { class: 'meta' }, h('b', {}, LEVELS[l.level]), ` / ${TRACKS[l.track]} / ${l.minutes} min, ${l.tasks.length} exercises`),
+          h('h3', {}, l.title), h('p', {}, l.hook),
+          p.news && h('p', { class: 'why' }, 'In the news: ', p.news));
+      }),
+      words.length > 0 && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Terms in recent headlines'),
+        words.map((w) => h('div', { class: 'decode' },
+          h('p', {}, h('strong', {}, w.term, '. '), `${w.means} `, w.why && h('span', { class: 'quiet' }, `${w.why} `),
+            w.lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => openLesson(w.lesson) }, 'Lesson')),
+          extLink(w.url, { class: 'quiet decode-link' }, `${w.title} (${w.source})`)))),
+      daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
+    ]);
+  }
+  onWritten(async () => {
+    ([{ LESSONS, TRACKS, LEVELS }, daily] = await Promise.all([loadLessons(), currentBriefing()]));
+    draw();
   });
+  subscribe('news', draw);
+  subscribe('labPosts', draw);
+  addEventListener('lesson-done', draw);
   return block.el;
 }

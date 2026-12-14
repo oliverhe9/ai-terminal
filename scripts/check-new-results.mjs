@@ -1,10 +1,11 @@
-// Lists watchlist companies that have reported a later period than their note in data/briefs.js covers.
+// Lists watchlist companies that have reported a later period than their note in data/briefs.json covers.
 // Uses only data.sec.gov. The daily task runs this first, so quiet days cost almost nothing.
 import { COMPANIES } from '../config/companies.js';
-import { BRIEFS } from '../data/briefs.js';
+import { readFileSync } from 'node:fs';
 import { listFilings } from '../providers/filings.js';
 import { reportedSince } from '../src/lib/guidance.js';
 
+const BRIEFS = JSON.parse(readFileSync(new URL('../data/briefs.json', import.meta.url))).companies;
 const out = { due: [], failed: [] };
 for (const { ticker, cik } of COMPANIES) {
   try {

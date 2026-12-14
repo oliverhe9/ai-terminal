@@ -14,6 +14,7 @@ export const SETTINGS = {
     filingWatch: 30 * MIN,    // new filings across the whole watchlist
     community: 10 * MIN,
     papers: 3 * HOUR,
+    written: 15 * MIN,        // briefing, company notes and lessons
     longCharts: 1 * HOUR,     // detail charts longer than 1D
   },
 
@@ -26,6 +27,9 @@ export const SETTINGS = {
 
   fetchTimeout: 8_000,       // one slow source holds its panel back at most this long
   slowFetchTimeout: 15_000,  // for arXiv, which often takes several seconds
+
+  // Where the cloud task saves the written content. Its branch is separate from the code.
+  contentUrl: 'https://raw.githubusercontent.com/oliverhe9/ai-terminal/refs/heads/claude/daily-update/data/',
 
   clocks: [
     { label: 'TOR', zone: 'America/Toronto' },
