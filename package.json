@@ -7,5 +7,13 @@
   "scripts": {
     "check": "node scripts/check-sources.mjs",
     "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "lighthouse": "^13.8.0",
+    "puppeteer-core": "^26.1.0"
   }
 }

@@ -2,7 +2,7 @@
 
 Read `SWARM_AUDIT_PROMPT.md` first. All work is on the branch `launch-polish`.
 
-**Current step:** 1, map and test setup. Started 14 December 2026, 5:05 PM Toronto.
+**Current step:** 2, audits running in parallel while the browser tests are written.
 **Restart:** scheduled task `resume-ai-terminal-launch-polish`, 6:45 PM.
 
 ## Done
@@ -10,10 +10,13 @@ Read `SWARM_AUDIT_PROMPT.md` first. All work is on the branch `launch-polish`.
 - Store version: welcome note, followed companies, Filings tab on Home, opens on install, toolbar button, local times, dated briefing that never goes blank, finance glossary, search jumps to the glossary term, labs page without empty sections.
 
 ## Next
-1. `npm run verify`: puppeteer, axe, lighthouse, lint, mocked failures.
-2. `docs/PROJECT_MAP.md`, then the 10 audits.
+1. `npm run verify`: harness (`tests/e2e/harness.mjs`, `mocks.mjs`) works; tests, axe and Lighthouse still to write.
+2. Audits: results go under "Audit results" below. Spawn again any that is missing there.
 3. Offline: TradingView's frame shows Chrome's grey dinosaur page; show a message instead.
 4. Listing text: rewrite without the brand list; web search through `chrome.search`; light theme; hide and reorder.
 
 ## Decisions
 - "The product" here is the store version. The personal version keeps the owner's own choices where the two differ.
+
+## Audit results
+(none yet)
