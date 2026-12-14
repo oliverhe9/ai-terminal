@@ -99,7 +99,7 @@ Install and open a new tab. No account is needed. Content loads within about 10 
 ```
 
 ## Before you press Submit
-1. TradingView has confirmed in writing that its widgets may be shown in this extension. See `I_MUST_DO_MANUALLY.md`.
+1. TradingView: you decided on 14 December 2026 to launch without waiting for its answer. If it objects, turn the widgets off (`widgets` in `store/config/edition.js`) and send an update.
 2. Twelve Data has confirmed in writing that its free plan may be used this way. See `I_MUST_DO_MANUALLY.md`.
 3. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
 4. You have loaded `dist/store` yourself and used it for a day.

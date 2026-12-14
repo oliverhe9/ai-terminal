@@ -3,7 +3,7 @@
 14 December 2026, branch `launch-audit`. This is not legal advice.
 
 ## Result
-The store version is technically ready. Five things stand between it and launch: TradingView's answer about its widgets, Twelve Data's about the optional key, a lawyer's view on the source terms, a public contact address, and the privacy, terms and help pages being online.
+The store version is technically ready. Four things stand between it and launch: Twelve Data's answer about the optional key, a lawyer's view on the source terms, a public contact address, and the privacy, terms and help pages being online.
 
 There are now two versions from one codebase. Your personal version keeps everything. The store version is built by `scripts/build-store.mjs`, which replaces some files with those in `store/`.
 
@@ -24,7 +24,7 @@ There are now two versions from one codebase. Your personal version keeps everyt
 | | Issue | What was done | Status |
 |---|---|---|---|
 | 🔴 | Your version's Google News searches, about 80 an hour, very likely led Google to block your network from Google Search | Google removed from both versions. `src/core/http.js` refuses Google addresses and a test checks it. Any site that says "too many requests" is left alone for 30 minutes | Fixed |
-| 🟠 | TradingView's widgets are free, but its terms do not mention browser extensions, and do not allow commercial use without an agreement | Logo and credit kept; one setting turns them off | **Open: ask TradingView** |
+| 🟠 | TradingView's widgets are free, but its terms do not mention browser extensions, and do not allow commercial use without an agreement | Logo and credit kept; one setting turns them off | **Accepted by you on 14 December 2026.** Remove the widgets if TradingView objects |
 | 🟠 | It is unclear whether Twelve Data's free plan covers a published extension that uses each person's own key | Built, off until a user adds a key | **Open: ask Twelve Data** |
 | 🔴 | Yahoo and Google News terms do not allow public use | Left out of the store version (`store/`) | Fixed there |
 | 🔴 | FT, WSJ, Bloomberg, NYT, CNBC, Globe, The Verge, Ars Technica: feed terms could not be confirmed. MIT Technology Review, Anthropic's site and Hugging Face: terms restrict reuse or automated reading | Left out of the store version | Fixed there |

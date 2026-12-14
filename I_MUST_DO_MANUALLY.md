@@ -4,7 +4,7 @@ In order. Items 1 to 8 come before you submit.
 
 ## Before launch
 1. **Decide whether the store version is worth launching as it is.** Load `dist/store` (Chrome → `chrome://extensions` → Load unpacked) and use it for a day. Company pages and the Prices tab show TradingView's prices, 15 minutes late. To also see prices in the watchlist, create a free Basic account at [twelvedata.com](https://twelvedata.com/pricing) and paste your key in Settings. Never give your key to anyone or put it in a file.
-2. **Ask TradingView about its widgets.** They are free, but the rules do not mention browser extensions. Send this through their contact form or support, from your own account:
+2. **Ask TradingView about its widgets (optional).** You decided on 14 December 2026 to launch without waiting for an answer. Asking is still worthwhile. They are free, but the rules do not mention browser extensions. Send this through their contact form or support, from your own account:
    > Subject: Using your free widgets in a free Chrome extension
    >
    > Hi, I'm an individual developer in Canada. I'm about to publish a free Chrome extension, AI Terminal, that helps people follow and learn about the AI industry. It has no ads, accounts or paid features.
