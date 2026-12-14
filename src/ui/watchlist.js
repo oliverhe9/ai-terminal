@@ -6,7 +6,7 @@ import { h } from '../lib/dom.js';
 import { direction, formatPct, formatPrice } from '../lib/format.js';
 import { choice, flash, renderStatus, sparkline } from './parts.js';
 
-const PERIOD_LABELS = { '1D': 'Day', '5D': 'Week', '1M': 'Month', YTD: 'This year' };
+const PERIOD_LABELS = { '1D': '1D', '5D': '1W', '1M': '1M', YTD: 'YTD' };
 
 export function createWatchlist(root, onOpen) {
   let period = PERIODS.includes(getPref('period')) ? getPref('period') : '1D';
@@ -15,10 +15,10 @@ export function createWatchlist(root, onOpen) {
 
   const rows = new Map(COMPANIES.map((c) => {
     const cells = {
-      spark: h('span'), px: h('span', { class: 'px' }, '—'), pct: h('span', { class: 'pct flat' }, '—'),
+      spark: h('span', { class: 'sparkcell' }), px: h('span', { class: 'px' }, '—'), pct: h('span', { class: 'pct flat' }, '—'),
     };
     const el = h('button', { class: 'stock', type: 'button', 'data-ticker': c.ticker, title: `${c.ticker}: ${c.about}`, onclick: () => onOpen(c.ticker) },
-      h('span', { class: 'name' }, c.name), cells.spark, cells.px, cells.pct);
+      h('span', { class: 'tick' }, c.ticker), h('span', { class: 'name' }, c.name), cells.spark, cells.px, cells.pct);
     return [c.ticker, { ...cells, el, last: NaN }];
   }));
 
@@ -48,7 +48,7 @@ export function createWatchlist(root, onOpen) {
     setPref('period', p);
     draw();
   });
-  root.replaceChildren(h('div', { class: 'side-head' }, toggle, status), body);
+  root.replaceChildren(h('div', { class: 'side-head' }, h('h2', {}, 'Watchlist'), status, toggle), body);
 
   function draw() {
     for (const seg of segments) {
@@ -60,7 +60,7 @@ export function createWatchlist(root, onOpen) {
         row.pct.textContent = formatPct(q.pct);
         row.pct.className = `pct ${dir}`;
         row.pct.title = q.partial ? 'Listed during this period: change since its first trade' : '';
-        row.spark.className = dir;
+        row.spark.className = `sparkcell ${dir}`;
         row.spark.replaceChildren(sparkline(q.spark));
         flash(row.px, row.last, q.price);
         row.last = q.price;

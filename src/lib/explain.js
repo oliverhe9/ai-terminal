@@ -1,23 +1,22 @@
 // Writes plain sentences from numbers. No network and no AI.
 import { formatPct } from './format.js';
 
-const one = (n) => Math.abs(n).toFixed(1);
-const verb = (n) => (n > 0 ? 'rose' : 'fell');
-
-/** Says whether a move looks like company news or a wider trend. */
-export function describeMove({ name, pct, group, groupName, market, when }) {
+/** Splits a move into what the market, the group and the company itself did. */
+export function describeMove({ name, pct, group, groupName, market }) {
   if (!Number.isFinite(pct)) return '';
-  if (Math.abs(pct) < 1) return `${name} barely moved ${when} (${formatPct(pct)}).`;
-  const start = `${name} ${verb(pct)} ${one(pct)}% ${when}.`;
-  if (!Number.isFinite(group)) {
-    return Number.isFinite(market) ? `${start} The Nasdaq-100 ${verb(market)} ${one(market)}%.` : start;
+  const parts = [`${name} ${formatPct(pct)}`];
+  if (Number.isFinite(group)) parts.push(`${groupName} peers ${formatPct(group)}`);
+  if (Number.isFinite(market)) parts.push(`QQQ ${formatPct(market)}`);
+  const peers = Number.isFinite(group) ? group : market;
+  let read = '';
+  if (Math.abs(pct) < 1) read = 'No meaningful move.';
+  else if (Number.isFinite(peers)) {
+    const same = Math.sign(peers) === Math.sign(pct);
+    if (same && Math.abs(peers) >= Math.abs(pct) * 0.6) read = 'Sector move, little that is stock-specific.';
+    else if (same && Math.abs(peers) >= Math.abs(pct) * 0.3) read = 'Part sector, part idiosyncratic.';
+    else read = `Mostly idiosyncratic: ${formatPct(pct - peers)} relative to peers.`;
   }
-  const others = `Other companies in “${groupName}” ${verb(group)} ${one(group)}% on average`;
-  const sameWay = Math.sign(group) === Math.sign(pct);
-  if (sameWay && Math.abs(group) >= Math.abs(pct) * 0.6) return `${start} ${others}, so this looks like the whole group moving more than news about ${name}.`;
-  if (sameWay && Math.abs(group) >= Math.abs(pct) * 0.3) return `${start} ${others}. So part of this is the group, and part is about ${name} itself.`;
-  if (sameWay) return `${start} ${others}, much less. That usually means there is news about ${name} itself.`;
-  return `${start} ${others}, the opposite direction. That usually means there is news about ${name} itself.`;
+  return `${parts.join(' vs. ')}. ${read}`.trim();
 }
 
 const SYMBOLS = { USD: '$', EUR: '€', TWD: 'NT$', CAD: 'C$', GBP: '£', JPY: '¥' };
@@ -49,21 +48,28 @@ export function comparison({ period, rows }) {
   return { latest, previous: rows.at(-2) ?? null, yearAgo: period === 'quarter' ? yearAgo : null };
 }
 
-/** Two or three sentences on the latest results. */
-export function describeResults(name, fin) {
+const signed = (n, digits = 0) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(digits)}`;
+
+/** The latest quarter in the usual shorthand. */
+export function describeResults(fin) {
   const { latest, previous, yearAgo } = comparison(fin);
   const $ = (n) => money(n, fin.currency);
-  const out = [];
-  const base = yearAgo ?? previous;
-  const g = growth(latest.revenue, base?.revenue);
-  const change = Math.abs(g) < 0.5 ? 'about the same as' : `${g > 0 ? 'up' : 'down'} ${Math.abs(g).toFixed(0)}% from`;
-  out.push(`${name} took in ${$(latest.revenue)} in the ${fin.period} that ended ${longDate(latest.end)}${Number.isFinite(g) ? `, ${change} ${fin.period === 'quarter' && !yearAgo ? 'the quarter before' : 'a year earlier'}` : ''}.`);
-  if (yearAgo && previous) {
-    const before = growth(previous.revenue, fin.rows.find((r) => Math.abs(Date.parse(r.end) - Date.parse(previous.end) + 364 * 86_400_000) < 25 * 86_400_000)?.revenue);
-    if (Number.isFinite(before) && Math.abs(before - g) >= 5) out.push(`Growth is ${g > before ? 'speeding up' : 'slowing down'}: it was ${before.toFixed(0)}% the quarter before.`);
-  }
-  const keep = share(latest.netIncome, latest.revenue);
-  if (latest.netIncome < 0) out.push(`It lost ${$(-latest.netIncome)} after all costs.`);
-  else if (Number.isFinite(keep)) out.push(`It kept ${$(latest.netIncome)} as profit, or about ${keep.toFixed(0)} cents of every dollar it sold.`);
+  const yearly = fin.period === 'year';
+  const yoy = growth(latest.revenue, (yearly ? previous : yearAgo)?.revenue);
+  const qoq = yearly ? NaN : growth(latest.revenue, previous?.revenue);
+  const yearBefore = previous && fin.rows.find((r) => Math.abs(Date.parse(r.end) - Date.parse(previous.end) + 364 * 86_400_000) < 25 * 86_400_000);
+  const was = yearly ? NaN : growth(previous?.revenue, yearBefore?.revenue);
+  const moves = [Number.isFinite(yoy) && `${signed(yoy)}% y/y`, Number.isFinite(qoq) && `${signed(qoq)}% q/q`].filter(Boolean).join(', ');
+  const trend = Number.isFinite(was) && Number.isFinite(yoy) && Math.abs(yoy - was) >= 3 ? ` Growth ${yoy > was ? 'accelerated' : 'decelerated'} from ${signed(was)}% y/y.` : '';
+  const out = [`Revenue ${$(latest.revenue)}${moves ? ` (${moves})` : ''}.${trend}`];
+  const margin = share(latest.operatingIncome, latest.revenue);
+  const base = yearly ? previous : yearAgo;
+  const before = share(base?.operatingIncome, base?.revenue);
+  if (Number.isFinite(margin)) out.push(`Operating margin ${margin.toFixed(1)}%${Number.isFinite(before) ? `, ${signed((margin - before) * 100)} bps y/y` : ''}.`);
+  if (Number.isFinite(latest.cashFlow) && Number.isFinite(latest.capex)) out.push(`FCF ${$(latest.cashFlow - latest.capex)} on ${$(latest.capex)} of capex.`);
   return out.join(' ');
 }
+
+const dayMonth = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** "Dec 9" */
+export const shortDate = (iso) => dayMonth.format(Date.parse(iso));

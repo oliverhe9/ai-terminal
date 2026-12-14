@@ -6,7 +6,8 @@ import { marketStatus, newYork } from './core/market.js';
 import { fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
 import { fetchCompanyNews, fetchNews } from '../providers/news.js';
 import { fetchLabHeadlines, fetchLabNews, fetchLabPosts } from '../providers/labs.js';
-import { fetchFilings } from '../providers/filings.js';
+import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
+import { fetchReleases } from '../providers/release.js';
 import { fetchPapers } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
 import { pctChange } from './lib/format.js';
@@ -36,11 +37,12 @@ export function defineAll() {
   define({ key: 'labPosts', ttl: T.news, fetch: fetchLabPosts });
   define({ key: 'labNews', ttl: T.companyNews, fetch: fetchLabHeadlines });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
+  define({ key: 'watch', ttl: T.filingWatch, fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
   define({ key: 'discuss', ttl: T.community, fetch: fetchDiscussions });
 }
 
 // Defined only when a detail view opens. Pruned from storage after a few days.
-export const ON_DEMAND = ['chart:', 'company:', 'lab:', 'filings:', 'quote:'];
+export const ON_DEMAND = ['chart:', 'company:', 'lab:', 'filings:', 'releases:', 'quote:'];
 
 // Stocks outside the watchlist, opened from search.
 const visitors = new Map();
@@ -56,6 +58,12 @@ export const quoteKey = (ticker) => (visitors.has(ticker) ? `quote:${ticker}` : 
 export function defineFilings(ticker) {
   const key = `filings:${ticker}`;
   define({ key, onDemand: true, ttl: T.filings, fetch: () => fetchFilings(companyFor(ticker)) });
+  return key;
+}
+
+export function defineReleases(ticker, cik) {
+  const key = `releases:${ticker}`;
+  define({ key, onDemand: true, ttl: T.filings, fetch: (prev) => fetchReleases(cik, prev) });
   return key;
 }
 

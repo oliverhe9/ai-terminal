@@ -1,42 +1,44 @@
+// A company's page: one screen of panels covering the move, the quarter, guidance, filings and news.
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../../../config/companies.js';
 import { CHART_RANGES } from '../../../providers/stocks.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState } from '../../core/scheduler.js';
 import { h, extLink } from '../../lib/dom.js';
-import { describeMove, describeResults, longDate } from '../../lib/explain.js';
+import { describeMove, describeResults, longDate, shortDate } from '../../lib/explain.js';
 import { direction, formatPct, formatPrice, pctChange } from '../../lib/format.js';
+import { reportedSince, trackRecord } from '../../lib/guidance.js';
 import { explainMove, rankStories } from '../../lib/rank.js';
-import { companyFor, defineChart, defineCompanyNews, defineFilings, defineLabNews, quoteFor, quoteKey, segmentMove } from '../../resources.js';
+import { companyFor, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
 import { createExplainer } from '../glossary.js';
-import { choice, createBlock, expandable, flash, renderStatus, story } from '../parts.js';
+import { choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
 import { go, goHome } from '../router.js';
-import { changesBlock, forecastCheck, guidanceBlock, resultsTable, revenueBars } from './results.js';
-
-const SECTIONS = [['overview', 'Overview'], ['results', 'Results and guidance'], ['news', 'News'], ['filings', 'SEC filings']];
-const OVER = { '1D': 'in the last session', '5D': 'in a week', '1M': 'in a month', '6M': 'in six months', YTD: 'this year', '1Y': 'in a year', '5Y': 'in five years' };
-const MAX_BRIEF_AGE = 120 * 86_400_000;
-const ABOUT_RESULTS = /earnings|results|forecast|guidance|outlook|quarter|revenue|profit|estimates/i;
+import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trackTable, varianceNotes, writtenTable } from './results.js';
 
 const empty = (text) => h('p', { class: 'empty' }, text);
-export const backButton = () => h('button', { class: 'back', type: 'button', onclick: goHome }, '← Back to home');
+export const backButton = () => h('button', { class: 'back', type: 'button', onclick: goHome }, '← Home');
 
 /** Remembers everything a page follows, so closing the page stops all of it. */
 function createPage() {
   const closers = [];
+  let open = true;
   return {
-    follow: (key, fn) => closers.push(follow(key, fn)),
+    follow: (key, fn) => { if (open) closers.push(follow(key, fn)); },
     onClose: (fn) => closers.push(fn),
-    close: () => closers.forEach((fn) => fn()),
+    close: () => { open = false; closers.forEach((fn) => fn()); },
   };
 }
 
-function priceBlock(ticker, page, onMeta) {
+function pricePanel(ticker, page) {
   const names = Object.keys(CHART_RANGES);
   let range = names.includes(getPref('range')) ? getPref('range') : '1M';
-  const note = h('span');
   const canvas = h('div', { class: 'chart' });
   const message = h('div', { class: 'chart-message' }, 'Loading chart');
-  const status = h('span', { class: 'status' });
+  const facts = h('div', { class: 'facts' });
+  const block = createBlock({
+    title: 'Price', area: 'price-panel',
+    tools: choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { range = r; setPref('range', r); show(); }),
+  });
+  block.draw(1, () => h('div', { class: 'chart-fill' }, h('div', { class: 'chart-box' }, canvas, message), facts));
   let chart = null;
   let open = true;
   let stop = () => {};
@@ -49,184 +51,205 @@ function priceBlock(ticker, page, onMeta) {
     chart ??= priceChart(canvas);
     let fitted = false;
     stop = follow(defineChart(ticker, range), (state) => {
-      renderStatus(status, state);
+      block.setStatus(state);
       canvas.style.visibility = state.data ? '' : 'hidden';
       message.hidden = Boolean(state.data);
       message.textContent = state.error ? 'Chart not available right now' : 'Loading chart';
-      if (!state.data) { note.textContent = ''; return; }
+      if (!state.data) return;
       const { points, base, sinceListing, meta } = state.data;
       chart.draw(state.data, !fitted);
       fitted = true;
       const pct = pctChange(points.at(-1).value, base);
-      note.textContent = `${formatPct(pct)} ${sinceListing ? 'since it listed' : `${OVER[wanted] ?? wanted}`}`;
-      note.className = direction(pct);
-      onMeta(meta);
+      const fact = (label, value, tone) => h('div', { class: tone }, h('span', {}, label), value);
+      const fromHigh = pctChange(points.at(-1).value, meta.yearHigh);
+      facts.replaceChildren(
+        fact(sinceListing ? 'Since listing' : wanted, formatPct(pct), direction(pct)),
+        fact('Day range', `${formatPrice(meta.dayLow)}–${formatPrice(meta.dayHigh)}`),
+        fact('52-week range', `${formatPrice(meta.yearLow)}–${formatPrice(meta.yearHigh)}`),
+        fact('vs. 52-week high', formatPct(fromHigh), direction(fromHigh)));
     });
   }
   page.onClose(() => { open = false; stop(); chart?.destroy(); });
   show();
-  return h('section', { 'aria-label': 'Price chart' }, h('div', { class: 'head' }, h('h2', {}, 'Price'), note, status),
-    h('div', { class: 'chart-box' }, canvas, message),
-    choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { range = r; setPref('range', r); show(); }));
+  return block.el;
 }
 
 /** Companies it deals with or competes against. */
 function relatedBlock(company, brief) {
-  const links = brief?.related ?? COMPANIES.filter((c) => company.segment && c.segment === company.segment && c !== company).slice(0, 5).map((c) => ({ id: c.ticker, how: c.about }));
-  const block = createBlock({ title: 'How it connects' });
+  const links = brief?.related ?? COMPANIES.filter((c) => company.segment && c.segment === company.segment && c !== company).slice(0, 6).map((c) => ({ id: c.ticker, how: c.about }));
+  const block = createBlock({ title: 'Related' });
   block.draw(1, () => (links.length ? links.map(({ id, how }) => {
     const stock = companyFor(id);
     const lab = LABS.find((l) => l.id === id);
-    const to = stock ? { page: 'company', id } : { page: 'lab', id };
-    return h('button', { class: 'related', type: 'button', onclick: () => go(to) }, h('b', {}, stock?.name ?? lab?.name ?? id), h('span', {}, how));
-  }) : empty('No links recorded for this company.')));
-  return block.el;
+    const { pct } = quoteFor(id, '1D');
+    return h('button', { class: 'related', type: 'button', onclick: () => go(stock ? { page: 'company', id } : { page: 'lab', id }) },
+      h('span', { class: 'tick' }, stock ? id : lab?.name ?? id), h('span', { class: 'how' }, how), h('span', { class: `num ${direction(pct)}` }, stock ? formatPct(pct) : 'private'));
+  }) : empty('No related companies recorded.')));
+  return block;
 }
 
-const points = (title, items, explain) => items?.length > 0 && h('div', {}, h('h3', { class: 'sub' }, title), h('ul', { class: 'points' }, items.map((t) => h('li', {}, explain(t)))));
+const points = (title, items, explain) => items?.length > 0 && [h('h3', { class: 'sub' }, title), h('ul', { class: 'points' }, items.map((t) => h('li', {}, explain(t))))];
 
 /** A company's page. Returns { el, close }. `brief` comes from data/briefs.js, if there is one. */
 export function companyPage({ id: ticker }, brief) {
   const company = companyFor(ticker);
-  if (!company) return { el: h('div', { class: 'view' }, backButton(), empty('That company is not loaded. Search for it again.')), close() {} };
+  if (!company) return { el: h('div', {}, backButton(), empty('That company is not loaded. Search for it again.')), close() {} };
   const explain = createExplainer();
   const page = createPage();
   const segment = SEGMENTS.find((s) => s.id === company.segment);
   const newsKey = defineCompanyNews(ticker);
+  let sec = null; // numbers and filings, once loaded
+  let releases = [];
 
   const price = h('span', { class: 'price' });
   const change = h('span', { class: 'chg' });
-  const heading = h('div', {}, backButton(),
-    h('div', { class: 'company-name' }, h('h1', {}, company.name), h('span', { class: 'quiet' }, ticker), price, change),
-    h('p', { class: 'about' }, explain(brief?.business ?? company.about)));
+  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), price, change,
+    h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about));
 
-  const panes = Object.fromEntries(SECTIONS.map(([id]) => [id, h('div', { role: 'tabpanel' })]));
-  const tabs = SECTIONS.map(([id, label]) => h('button', { type: 'button', role: 'tab', 'data-id': id, onclick: () => pick(id) }, label));
-  function pick(id) {
-    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.id === id));
-    for (const [key, el] of Object.entries(panes)) el.hidden = key !== id;
-  }
-  pick('overview');
-
-  // Why it moved
-  const why = createBlock({ title: 'Why it moved', waiting: 'Looking for the story…' });
+  // ---- Analysis: today's move, the quarter from the filings, then the written note
+  const analysis = createBlock({ title: 'Analysis', area: 'analysis' });
   let last = NaN;
-  function drawMove() {
+  function drawAnalysis() {
     const q = quoteFor(ticker, '1D');
     price.textContent = formatPrice(q.price);
-    change.textContent = Number.isFinite(q.pct) ? `${formatPct(q.pct)} last session` : '';
+    change.textContent = formatPct(q.pct);
     change.className = `chg ${direction(q.pct)}`;
     flash(price, last, q.price);
     last = q.price;
     const news = getState(newsKey);
-    why.setStatus(news);
-    const sentence = describeMove({
-      name: company.name, pct: q.pct, when: 'in the last session',
-      group: company.segment ? segmentMove(company.segment, '1D', ticker) : NaN, groupName: segment?.name,
-      market: quoteFor(INDICES[0].ticker, '1D').pct,
+    analysis.setStatus(news);
+    const move = describeMove({
+      name: ticker, pct: q.pct, group: company.segment ? segmentMove(company.segment, '1D', ticker) : NaN, groupName: segment?.name, market: quoteFor(INDICES[0].ticker, '1D').pct,
     });
-    const best = news.data ? explainMove(news.data, q.pct).slice(0, 3) : null;
-    if (!sentence && !best) return;
-    why.draw([sentence, best], () => [
-      sentence && h('p', { class: 'prose', style: 'margin:14px 0 6px' }, sentence),
-      ...(best ?? []).map((a) => story(a, { summary: false })),
-      best?.length === 0 && empty('No recent headline explains this move. The articles further down may still help.'),
-    ]);
+    const why = news.data ? explainMove(news.data, q.pct).slice(0, 3) : null;
+    const fin = sec?.financials;
+    const newer = newerResults();
+    analysis.draw([move, why, fin?.rows.at(-1), newer, releases[0]?.id], () => h('div', { class: 'pad' },
+      h('h3', { class: 'sub' }, 'Last session'), h('p', { class: 'prose' }, move),
+      why?.length > 0 && h('div', { class: 'bleed' }, why.map((a) => story(a))),
+      fin && [h('h3', { class: 'sub' }, `${fin.period === 'year' ? 'Fiscal year' : 'Quarter'} to ${longDate(fin.rows.at(-1).end)}`), h('p', { class: 'prose' }, describeResults(fin))],
+      newer && h('p', { class: 'flag' }, 'New results are out. The figures and release on this page are current; the written note below covers the quarter before and is due for a refresh.'),
+      newer && releases[0]?.highlights.length > 0 && points('From the new release', releases[0].highlights.slice(0, 5), (t) => t),
+      brief && [
+        h('h3', { class: 'sub' }, newer ? `Previous note, ${brief.quarter}` : 'Takeaways'), brief.summary.map((t) => h('p', { class: 'prose' }, explain(t))),
+        points('Drivers', brief.drivers, explain), points('Implications', brief.meaning, explain), points('Watch', brief.watch, explain),
+        h('p', { class: 'foot' }, `Written ${longDate(brief.written)} from ${brief.basis ?? 'the results release, SEC data and press reports'}. `, brief.source && extLink(brief.source, { class: 'inline-link' }, 'Source release'))]));
   }
 
-  // The last quarter, written from the filings
-  const stale = h('p', { class: 'flag', hidden: true });
-  const quarter = brief && createBlock({ title: 'The last quarter in short', note: brief.quarter });
-  quarter?.draw(1, () => [stale,
-    ...brief.summary.map((t, i) => h('p', { class: 'prose', style: i ? '' : 'margin-top:14px' }, explain(t))),
-    forecastCheck(brief.guidance, () => pick('results')),
-    points('What drove it', brief.drivers, explain), points('What it means', brief.meaning, explain), points('What to watch', brief.watch, explain),
-    h('p', { class: 'by', style: 'margin-top:12px' }, `Written ${longDate(brief.written)} from ${brief.basis ?? 'its results release, SEC data and press reports'}. `, brief.source && extLink(brief.source, { class: 'inline-link' }, 'Read the original'))]);
-
-  /** Summaries are written by hand, so say so when they no longer match the latest report. */
-  function checkAge(newestPeriod, filings) {
-    const results = filings.find((f) => f.results && f.filed > brief.written);
-    const old = Date.now() - Date.parse(brief.written) > MAX_BRIEF_AGE;
-    if (newestPeriod <= brief.covers && !results && !old) return;
-    stale.hidden = false;
-    stale.textContent = newestPeriod > brief.covers || results
-      ? 'It has reported new results since this was written, so this summary and the forecast table are out of date. “The numbers” under Results and guidance come straight from the SEC and are current.'
-      : 'This was written more than four months ago, so treat it as background.';
+  /** True when the company has reported a later period than its note covers. */
+  function newerResults() {
+    if (!brief || !sec) return false;
+    return Boolean(reportedSince(brief.covers, sec.filings)) || (sec.financials?.rows.at(-1).end ?? '') > brief.covers;
   }
 
-  // News
-  const reading = createBlock({ title: 'Best to read first' });
-  const recent = createBlock({ title: 'Everything recent', note: 'Newest first, trusted outlets only' });
-  const coverage = createBlock({ title: 'Reporting on its results' });
+  // ---- Numbers, guidance, releases
+  const financials = createBlock({ title: 'Financials' });
+  const balance = createBlock({ title: 'Balance sheet' });
+  const guidance = createBlock({ title: 'Guide vs. actual' });
+  const release = createBlock({ title: 'Latest release' });
+  const changes = createBlock({ title: 'What changed' });
+
+  function drawNumbers(state) {
+    for (const b of [financials, balance]) b.setStatus(state);
+    if (!state.data) return;
+    const { financials: fin, latestReport } = state.data;
+    financials.draw([fin, latestReport], () => (fin ? [
+      revenueBars(fin),
+      latestReport?.period > fin.rows.at(-1).end && h('p', { class: 'empty' }, `The report for ${longDate(latestReport.period)} is out; the SEC has not published its data yet. `, extLink(latestReport.url, { class: 'inline-link' }, 'Open it')),
+      resultsTable(fin),
+      fin.period === 'year' && empty('Foreign filer: the SEC publishes structured data for annual reports only.')]
+      : empty('No structured financial data on file with the SEC yet.')));
+    balance.draw(fin?.balance ?? [], (rows) => (rows.length ? [balanceTable(rows, fin.currency),
+      empty('RPO and deferred revenue lead reported revenue. Inventory growing faster than sales can signal slower demand or a product ramp.')] : empty('No balance sheet data in structured form.')));
+    if (brief?.changes) changes.draw(1, () => changesList(brief.changes, explain));
+  }
+
+  function drawGuidance(state) {
+    guidance.setStatus(state);
+    release.setStatus(state);
+    const rows = sec?.financials?.period === 'quarter' && sec.financials.currency === 'USD' ? sec.financials.rows : [];
+    const record = rows.length ? trackRecord(releases, rows) : [];
+    const past = brief?.guidance?.past ?? [];
+    const newer = newerResults();
+    const loaded = Boolean(state.data || state.error);
+    guidance.draw([record, newer, releases[0]?.id, loaded], () => {
+      const outlook = releases[0]?.guidance.filter((l) => l.length > 25).slice(0, 5) ?? [];
+      const parts = [
+        !newer && brief?.guidance?.next && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, `Guide for ${brief.guidance.next.period}`), h('p', { class: 'prose' }, explain(brief.guidance.next.said))),
+        !newer && brief?.guidance?.note && h('div', { class: 'pad' }, h('p', { class: 'prose' }, explain(brief.guidance.note))),
+        newer && outlook.length > 0 && h('div', { class: 'pad' }, points('New guide, from the release', outlook, (t) => t)),
+        record.length > 0 && trackTable(record),
+        !record.length && past.length > 0 && writtenTable(past, explain),
+        past.length > 0 && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'What drove the variance'), varianceNotes(past, explain)),
+      ].filter(Boolean);
+      return parts.length ? parts : empty(loaded ? 'No quarterly guidance found in its releases.' : 'Reading its releases…');
+    });
+    if (state.data) {
+      release.draw(releases[0] ?? null, (r) => (r && (r.highlights.length || r.guidance.length) ? releaseView(r)
+        : r ? h('p', { class: 'empty' }, 'This release could not be read automatically. ', extLink(r.url, { class: 'inline-link' }, 'Open it on sec.gov'))
+          : empty('No earnings release on file with the SEC in a readable form. The Filings tab has every report.')));
+    }
+    drawAnalysis();
+  }
+
+  // ---- News and filings
+  const news = createBlock({ title: 'News' });
+  const filings = createBlock({ title: 'Filings' });
   const drawNews = (state) => {
-    drawMove();
-    for (const b of [reading, recent, coverage]) b.setStatus(state);
+    drawAnalysis();
+    news.setStatus(state);
     if (!state.data) return;
-    const shown = new Set(explainMove(state.data, quoteFor(ticker, '1D').pct).slice(0, 3).map((i) => i.url));
-    const top = rankStories(state.data.filter((i) => !shown.has(i.url)), { perOutlet: 2 }).slice(0, 6);
-    reading.draw(top, () => (top.length ? top.map((s) => story(s)) : empty('Nothing stands out right now.')));
-    recent.draw(state.data, () => (state.data.length ? expandable(state.data, (s) => story(s), 25) : empty('No recent articles from trusted outlets.')));
-    const results = state.data.filter((i) => ABOUT_RESULTS.test(i.title)).slice(0, 8);
-    coverage.draw(results, () => (results.length ? results.map((s) => story(s)) : empty('No recent articles about its results.')));
+    const best = rankStories(state.data, { perOutlet: 2 }).slice(0, 4);
+    const rest = state.data.filter((i) => !best.includes(i));
+    news.draw(state.data, () => (state.data.length ? [best.length > 0 && h('h3', { class: 'sub group' }, 'Most relevant'), ...best.map((s) => story(s)),
+      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty('No recent articles from trusted outlets.')));
   };
-
-  // Results and filings
-  const numbers = createBlock({ title: 'The numbers', note: 'From its SEC filings' });
-  const filings = createBlock({ title: 'Filings', note: 'Opens on sec.gov' });
+  let following = false;
   const drawFilings = (state) => {
-    numbers.setStatus(state);
     filings.setStatus(state);
-    if (!state.data) return;
-    const { financials: fin, filings: all, latestReport } = state.data;
-    const newestNumbers = fin?.rows.at(-1).end ?? '';
-    numbers.draw([fin, latestReport], () => (fin ? [
-      h('p', { class: 'prose', style: 'margin-top:14px' }, describeResults(company.name, fin)),
-      fin.period === 'year' && h('p', { class: 'flag' }, 'This company is based outside the US, so the SEC only publishes its yearly numbers in this form.'),
-      latestReport?.period > newestNumbers && h('p', { class: 'flag' }, `A newer report (to ${longDate(latestReport.period)}) is out, but its numbers are not in the SEC’s data yet. `, extLink(latestReport.url, { class: 'inline-link' }, 'Open the report')),
-      revenueBars(fin), resultsTable(fin, explain)]
-      : empty('The SEC has no numbers for this company in a form the app can read.')));
-    filings.draw(all, () => (all.length ? expandable(all, (f) => extLink(f.url, { class: 'filing' }, h('span', { class: 'quiet' }, longDate(f.filed)), h('span', {}, f.form), h('span', {}, f.what)), 22) : empty('No filings found.')));
-    if (brief) checkAge([latestReport?.period ?? '', newestNumbers].sort().at(-1), all);
+    if (state.data) {
+      sec = state.data;
+      const row = (f) => extLink(f.url, { class: `filing own${f.results || /^(10|20)-/.test(f.form) ? ' key' : ''}` }, h('span', { class: 'time' }, `${shortDate(f.filed)} ’${f.filed.slice(2, 4)}`), h('span', { class: 'form' }, f.form), h('span', { class: 'what' }, f.what));
+      const report = (form) => sec.filings.find((f) => f.form === form);
+      const newest = [report('10-Q'), report('10-K'), report('20-F'), sec.filings.find((f) => f.results)].filter(Boolean).sort((a, b) => b.filed.localeCompare(a.filed));
+      filings.draw(sec.filings, () => (sec.filings.length ? [h('h3', { class: 'sub group' }, 'Latest reports'), newest.map(row), h('h3', { class: 'sub group' }, 'All filings'), ...expandable(sec.filings, row, 24)] : empty('No filings found.')));
+      if (!following) { // the releases need the company's SEC number, which comes with the filings
+        following = true;
+        page.follow(defineReleases(ticker, sec.cik), (s) => { releases = s.data ?? []; drawGuidance(s); });
+      }
+    }
+    drawNumbers(state);
+    drawGuidance(following ? getState(`releases:${ticker}`) : state);
   };
 
-  // Side column
-  const facts = h('div');
-  const priceEl = priceBlock(ticker, page, (meta) => {
-    const rows = [['Last session', `${formatPrice(meta.dayLow)} to ${formatPrice(meta.dayHigh)}`], ['Past year', `${formatPrice(meta.yearLow)} to ${formatPrice(meta.yearHigh)}`], ['Group', segment?.name]].filter((r) => r[1]);
-    facts.replaceChildren(h('table', { class: 'facts' }, h('tbody', {}, rows.map(([a, b]) => h('tr', {}, h('td', {}, a), h('td', {}, b))))));
-  });
-
-  panes.overview.append(h('div', { class: 'company-top' },
-    h('div', {}, why.el, quarter?.el, reading.el),
-    h('div', { class: 'company-side' }, priceEl, facts, relatedBlock(company, brief))));
-  panes.results.append(...[brief?.guidance && guidanceBlock(brief.guidance, explain), brief?.changes && changesBlock(brief.changes, explain), numbers.el, coverage.el].filter(Boolean));
-  panes.news.append(recent.el);
-  panes.filings.append(h('p', { class: 'prose', style: 'margin-bottom:16px' }, 'The 10-K is the full yearly report and the 10-Q is the quarterly one. An 8-K announces something that could not wait, such as results.'), filings.el);
-
-  page.follow(quoteKey(ticker), drawMove);
+  const el = h('div', { class: 'grid company' }, head, analysis.el,
+    tabbed([financials, balance], { area: 'numbers' }).el,
+    tabbed([guidance, release, ...(brief?.changes ? [changes] : [])], { area: 'guide' }).el,
+    pricePanel(ticker, page),
+    tabbed([news, filings, relatedBlock(company, brief)], { area: 'more-panel' }).el);
+  page.follow(quoteKey(ticker), drawAnalysis);
   page.follow(newsKey, drawNews);
   page.follow(defineFilings(ticker), drawFilings);
-  return { el: h('div', { class: 'view' }, heading, h('div', { class: 'sections', role: 'tablist' }, tabs), Object.values(panes)), close: page.close };
+  return { el, close: page.close };
 }
 
 /** A private lab's page: news only. */
 export function labPage({ id }) {
   const lab = LABS.find((l) => l.id === id);
   const page = createPage();
-  const best = createBlock({ title: 'Best to read first' });
-  const recent = createBlock({ title: 'Everything recent', note: 'Newest first, trusted outlets only' });
+  const best = createBlock({ title: 'Most relevant' });
+  const recent = createBlock({ title: 'Newest first' });
   page.follow(defineLabNews(id), (state) => {
     best.setStatus(state);
     recent.setStatus(state);
     if (!state.data) return;
-    const top = rankStories(state.data, { perOutlet: 2 }).slice(0, 6);
+    const top = rankStories(state.data, { perOutlet: 2 }).slice(0, 20);
     best.draw(top, () => (top.length ? top.map((s) => story(s)) : empty('Nothing stands out right now.')));
-    recent.draw(state.data, () => (state.data.length ? expandable(state.data, (s) => story(s), 25) : empty('No recent articles from trusted outlets.')));
+    recent.draw(state.data, () => (state.data.length ? expandable(state.data, (s) => story(s), 40) : empty('No recent articles from trusted outlets.')));
   });
   return {
-    el: h('div', { class: 'view' }, backButton(), h('div', { class: 'company-name' }, h('h1', {}, lab.name)),
-      h('p', { class: 'about', style: 'margin-bottom:28px' }, `${lab.about ?? ''} It is a private company with no stock, so this page is news only.`.trim()),
-      h('div', { class: 'halves' }, best.el, recent.el)),
+    el: h('div', { class: 'grid with-head' }, h('div', { class: 'company-head' }, backButton(), h('h1', {}, lab.name), h('span', { class: 'about' }, `${lab.about ?? ''} Private company, so news only.`.trim())),
+      h('div', { class: 'grid pair' }, best.el, recent.el)),
     close: page.close,
   };
 }

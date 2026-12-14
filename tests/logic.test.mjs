@@ -10,9 +10,16 @@ import { plainText, safeUrl } from '../src/lib/text.js';
 import { parseFeed } from '../src/lib/rss.js';
 import { parseAnthropicPage } from '../providers/feeds.js';
 import { fetchBaselines, fetchQuotes, thin } from '../providers/stocks.js';
-import { buildFinancials, splitPeriods } from '../providers/filings.js';
+import { buildFinancials, nextResults, splitPeriods } from '../providers/filings.js';
 import { explainMove, rankStories } from '../src/lib/rank.js';
 import { BRIEFS } from '../data/briefs.js';
+import { DAILY } from '../data/daily.js';
+import { LESSONS, LEVELS, TRACKS } from '../data/lessons.js';
+import { GLOSSARY } from '../config/glossary.js';
+import { readRelease } from '../providers/release.js';
+import { choosePicks, streak } from '../src/core/progress.js';
+import { reportedSince, revenueGuide, score, trackRecord } from '../src/lib/guidance.js';
+import { describeMove } from '../src/lib/explain.js';
 import { COMPANIES, LABS } from '../config/companies.js';
 import { TOPICS } from '../config/topics.js';
 import { SETTINGS } from '../config/settings.js';
@@ -165,5 +172,89 @@ test('company summaries are complete and point to real companies', () => {
       assert.ok(['beat', 'met', 'missed'].includes(p.result) && p.said && p.actual && p.why, `${ticker} ${p.period}`);
       for (const l of p.links ?? []) assert.match(l.url, /^https:/);
     }
+  }
+});
+
+test('revenue guidance is read from the ways companies word it', () => {
+  const read = (lines, last) => revenueGuide([lines].flat(), last)?.map((n) => Math.round(n / 1e6));
+  assert.deepEqual(read('Revenue is expected to be $130.0 billion, plus or minus 3%.', 115.8e9), [126100, 133900]);
+  assert.deepEqual(read('AMD expects revenue to be approximately $13.0 billion, plus or minus $300 million.', 11e9), [12700, 13300]);
+  assert.deepEqual(read('Revenue of $3.9 - $4.0 billion;', 3.6e9), [3900, 4000]);
+  assert.deepEqual(read('First quarter revenue guidance of approximately $38.7 billion', 35e9), [38700, 38700]);
+  assert.deepEqual(read(['(in billions, except percentages)', 'Revenue', '$ 56.3'], 54.9e9), [56300, 56300]);
+  assert.equal(read('Full year revenue of $46.25 billion to $46.4 billion', 11.6e9), undefined, 'a full-year figure is not the next quarter');
+  assert.equal(read('Product revenue of $1,719 million to $1,724 million', 1.7e9), undefined, 'one segment is not the total');
+  assert.equal(read('Revenue grew 97% to $35.4 billion.', 34e9), undefined, 'results are not guidance');
+});
+
+test('guidance is scored against what was then reported', () => {
+  assert.deepEqual([score([10, 11], 12), score([10, 11], 10.5), score([10, 11], 9), score([100, 100], 100.5)], ['beat', 'met', 'missed', 'met']);
+  const rows = [{ end: '2026-06-30', revenue: 10e9 }, { end: '2026-09-30', revenue: 13e9 }];
+  const release = (filed, text) => ({ filed, url: 'https://x.com', title: '', highlights: [], guidance: [text] });
+  const [next, last] = trackRecord([release('2026-11-01', 'We expect revenue of $14 billion to $15 billion'), release('2026-08-01', 'We expect revenue of $11 billion to $12 billion')], rows);
+  assert.equal(next.result, null);
+  assert.equal(last.result, 'beat');
+  // Before the SEC publishes its data, the new quarter comes from the release.
+  const early = trackRecord([{ ...release('2027-02-01', 'We expect revenue of $16 billion to $17 billion'), highlights: ['Revenue was $14.5 billion, up 45%'] }, release('2026-11-01', 'We expect revenue of $14 billion to $15 billion')], rows);
+  assert.equal(early[1].actual, 14.5e9);
+  assert.equal(early[1].result, 'met');
+});
+
+test('an earnings release is split into highlights, guidance and quote', () => {
+  const r = readRelease(['Acme Reports Third Quarter Results', 'SAN JOSE, Calif., Nov 1 - Acme today reported results.', 'Revenue was $3.2 billion, up 20% from a year ago, driven by data center.',
+    '“Demand was strong across every product line this quarter and we are investing to meet it,” said Pat Lee, CEO of Acme Corporation.', 'Business Outlook', 'Revenue is expected to be $3.5 billion, plus or minus 2%.', 'Conference Call', 'Dial 555 at 5pm for $0.'].join('\n'));
+  assert.match(r.title, /Acme Reports/);
+  assert.deepEqual(r.guidance, ['Revenue is expected to be $3.5 billion, plus or minus 2%.']);
+  assert.match(r.highlights[0], /3\.2 billion/);
+  assert.match(r.quote, /Pat Lee/);
+});
+
+test('new results and the next report date are noticed', () => {
+  const f = (form, filed, period, results = false) => ({ form, filed, period, results });
+  const filings = [f('8-K', '2026-11-18', '2026-11-18', true), f('10-Q', '2026-08-27', '2026-07-26'), f('8-K', '2026-02-25', '2026-02-25', true)];
+  assert.equal(reportedSince('2026-10-25', filings), null);
+  assert.equal(reportedSince('2026-07-26', filings).filed, '2026-11-18');
+  assert.equal(nextResults(filings, Date.parse('2026-12-13')), '2027-02-24');
+});
+
+test('move summaries separate the sector from the company', () => {
+  assert.match(describeMove({ name: 'X', pct: 5, group: 4, groupName: 'Semis', market: 1 }), /Sector move/);
+  assert.match(describeMove({ name: 'X', pct: -8, group: 0.5, groupName: 'Semis', market: 1 }), /idiosyncratic/);
+});
+
+test('lessons are complete and gradable', () => {
+  const ids = LESSONS.map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const l of LESSONS) {
+    assert.ok(TRACKS[l.track] && LEVELS[l.level] && l.minutes > 0 && l.title && l.hook && l.say && l.edge && l.news instanceof RegExp, l.id);
+    assert.ok(l.read.length >= 3 && l.terms.length >= 3 && l.tasks.length >= 3, l.id);
+    for (const t of l.tasks) {
+      assert.ok(t.ask, l.id);
+      if (t.type === 'number') assert.ok(Number.isFinite(t.answer) && t.unit && t.how, l.id);
+      else if (t.type === 'pick') assert.ok(t.options[t.right] && t.why, l.id);
+      else assert.ok(t.type === 'write' && t.model, l.id);
+    }
+  }
+  for (const g of GLOSSARY) if (g.lesson) assert.ok(ids.includes(g.lesson), `${g.term} links to ${g.lesson}`);
+});
+
+test('daily picks cover each track, mix levels and skip finished lessons', () => {
+  const tracks = Object.keys(TRACKS);
+  for (let day = 0; day < 30; day++) {
+    const picks = choosePicks(LESSONS, tracks, {}, [], day).map((id) => LESSONS.find((l) => l.id === id));
+    assert.deepEqual(picks.map((p) => p.track), tracks);
+    assert.equal(picks.filter((p) => p.level === 1).length, 1);
+  }
+  const [first] = choosePicks(LESSONS, tracks, {}, [], 0);
+  assert.ok(!choosePicks(LESSONS, tracks, { [first]: '2026-12-13' }, [], 0).includes(first));
+  assert.equal(streak({ a: '2026-12-12', b: '2026-12-11', c: '2026-12-09' }, new Date(2026, 11, 13)), 2);
+});
+
+test('the daily briefing is complete', () => {
+  assert.ok(Number.isFinite(Date.parse(DAILY.written)) && DAILY.move);
+  assert.ok(DAILY.items.length >= 3 && DAILY.items.length <= 6);
+  for (const i of DAILY.items) {
+    assert.ok(i.headline && i.what && i.why && i.links.length, i.headline);
+    for (const l of i.links) assert.ok(l.title && safeUrl(l.url), i.headline);
   }
 });

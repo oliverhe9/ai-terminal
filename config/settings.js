@@ -4,15 +4,16 @@ const HOUR = 60 * MIN;
 
 export const SETTINGS = {
   refresh: {
-    quotesOpen: 1 * MIN,      // during regular market hours
-    quotesClosed: 15 * MIN,   // pre-market, after-hours, nights, weekends
+    quotesOpen: 30_000,       // during regular market hours
+    quotesClosed: 5 * MIN,    // pre-market, after-hours, nights, weekends
     baselines: 1 * HOUR,      // 5D / 1M / YTD reference prices
     session: 1 * HOUR,        // today's trading hours from Yahoo
-    news: 10 * MIN,
+    news: 5 * MIN,
     companyNews: 30 * MIN,
-    filings: 6 * HOUR,        // SEC numbers and filings
+    filings: 30 * MIN,        // one company's SEC numbers, filings and releases
+    filingWatch: 30 * MIN,    // new filings across the whole watchlist
     community: 10 * MIN,
-    papers: 6 * HOUR,
+    papers: 3 * HOUR,
     longCharts: 1 * HOUR,     // detail charts longer than 1D
   },
 

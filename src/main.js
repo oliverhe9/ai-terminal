@@ -11,17 +11,19 @@ import { createWatchlist } from './ui/watchlist.js';
 import { todayPage } from './ui/pages/today.js';
 import { labsPage } from './ui/pages/labs.js';
 import { learnPage } from './ui/pages/learn.js';
+import { libraryPage } from './ui/pages/library.js';
+import { loadBriefs } from './core/written.js';
 
 /** Runs one part of the page. If it breaks, the rest still works. */
-function attempt(name, fn) {
+async function attempt(name, fn) {
   try {
-    return fn();
+    return await fn();
   } catch (err) {
     console.error(`[${name}]`, err);
     return null;
   }
 }
-const broken = () => h('div', { class: 'view' }, h('p', { class: 'empty' }, 'This page could not be shown. Reload the tab to try again.'));
+const broken = () => h('div', {}, h('p', { class: 'empty' }, 'This page could not be shown. Reload the tab to try again.'));
 
 startVisit(SETTINGS.visitGap);
 // One read brings back everything, so the first draw already has the last known data.
@@ -29,13 +31,13 @@ await loadCache();
 defineAll();
 
 const page = document.getElementById('page');
-const watchlist = attempt('watchlist', () => createWatchlist(document.getElementById('watchlist'), (id) => go({ page: 'company', id })));
+const watchlist = await attempt('watchlist', () => createWatchlist(document.getElementById('watchlist'), (id) => go({ page: 'company', id })));
 attempt('search', setupSearch);
 attempt('indices', setupIndices);
 attempt('masthead', setupMasthead);
 
 // These are built once and kept, so going back is instant and keeps your place.
-const KEPT = { today: todayPage, labs: labsPage, learn: learnPage };
+const KEPT = { today: todayPage, labs: labsPage, library: libraryPage };
 const built = {};
 const scroll = {};
 let open = { page: null, close() {} };
@@ -47,25 +49,27 @@ onNavigate(async (at) => {
   open = opening;
   watchlist?.select(at.page === 'company' ? at.id : null);
   if (at.page in KEPT) {
-    built[at.page] ??= attempt(at.page, KEPT[at.page]) ?? broken();
+    built[at.page] ??= await attempt(at.page, KEPT[at.page]) ?? broken();
+    if (open !== opening) return;
     page.replaceChildren(built[at.page]);
     page.scrollTop = scroll[at.page] ?? 0;
     refreshAges();
     return;
   }
   // Company pages are loaded when first needed, which keeps a new tab fast.
-  const [{ companyPage, labPage }, { searchPage }, { BRIEFS }] = await Promise.all([
-    import('./ui/pages/company.js'), import('./ui/pages/search.js'), import('../data/briefs.js'),
+  const [{ companyPage, labPage }, { searchPage }, briefs] = await Promise.all([
+    import('./ui/pages/company.js'), import('./ui/pages/search.js'), loadBriefs(),
   ]);
   if (open !== opening) return; // moved on while loading
   if (at.name) addVisitor(at.id, at.name);
-  const build = { company: () => companyPage(at, BRIEFS[at.id]), lab: () => labPage(at), search: () => searchPage(at) }[at.page];
-  const view = attempt(at.page, build) ?? { el: broken(), close() {} };
+  const build = { company: () => companyPage(at, briefs[at.id]), lab: () => labPage(at), search: () => searchPage(at), learn: () => learnPage(at) }[at.page];
+  const view = await attempt(at.page, build) ?? { el: broken(), close() {} };
+  if (open !== opening) { view.close(); return; }
   opening.close = view.close;
   page.replaceChildren(view.el);
   page.scrollTop = 0;
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') goHome(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.matches('input, textarea')) goHome(); });
 performance.mark('drawn');
 
 start();

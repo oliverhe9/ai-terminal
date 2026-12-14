@@ -7,7 +7,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 export function priceChart(el) {
   const chart = createChart(el, {
     autoSize: true,
-    layout: { background: { type: ColorType.Solid, color: css('--bg') }, textColor: css('--ink-3'), fontFamily: css('--sans'), fontSize: 11 },
+    layout: { background: { type: ColorType.Solid, color: css('--panel') }, textColor: css('--ink-3'), fontFamily: css('--mono'), fontSize: 10 },
     grid: { vertLines: { color: css('--raised') }, horzLines: { color: css('--raised') } },
     crosshair: { mode: CrosshairMode.Magnet, vertLine: { color: css('--line-strong'), labelBackgroundColor: css('--line-strong') }, horzLine: { color: css('--line-strong'), labelBackgroundColor: css('--line-strong') } },
     rightPriceScale: { borderColor: css('--line') },

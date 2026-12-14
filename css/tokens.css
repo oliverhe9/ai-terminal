@@ -2,28 +2,34 @@
 :root {
   color-scheme: dark;
 
-  --bg: #181a1b;
-  --raised: #202324;
-  --hover: #25292a;
-  --line: #313637;
-  --line-strong: #555b5b;
+  --bg: #050607;        /* gaps between panels */
+  --panel: #0e1012;
+  --bar: #171a1d;       /* panel title bars */
+  --raised: #1b1f23;
+  --hover: #20262b;
+  --line: #23282d;
+  --line-strong: #3a4249;
 
-  --ink: #ebe8e1;
-  --ink-2: #b9b8b1;
-  --ink-3: #8d8f8a;
+  --ink: #e6e8ea;
+  --ink-2: #a9b1b8;
+  --ink-3: #737d86;
 
-  --mark: #e6c36a;   /* new items, the current selection */
-  --up: #74bd8b;
-  --down: #e58274;
+  --mark: #f5a524;      /* selection, tickers, new items */
+  --link: #6cb2f7;
+  --up: #3fc17b;
+  --down: #f2605a;
+  --up-bg: #11301f;
+  --down-bg: #3a1716;
 
-  --serif: "Sitka Text", Charter, "Iowan Old Style", Georgia, serif;
-  --serif-display: "Sitka Heading", Charter, "Iowan Old Style", Georgia, serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
   --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
 
-  --small: 12px;
-  --body: 13.5px;
-  --read: 15px;
+  --tiny: 10.5px;
+  --small: 11.5px;
+  --body: 12.5px;
+  --read: 14px;
 
-  --gutter: 28px;
-  --side: 318px;
+  --gap: 3px;
+  --pad: 9px;
+  --side: 322px;
 }

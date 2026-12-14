@@ -1,6 +1,6 @@
 # AI Terminal
 
-A Chrome extension that turns the New Tab page into a plain-English guide to the AI industry: what moved today and why, the few articles worth reading, and how each company is doing against what it promised.
+A Chrome extension that turns the New Tab page into a terminal for the AI industry: prices, movers, SEC filings, guidance against actuals, news, and a daily AI course for someone without a technical background.
 
 Plain HTML, CSS and JavaScript. No build step, no API keys, nothing to install.
 
@@ -25,24 +25,34 @@ A new tab starts with the cursor in Chrome's own address bar, so you can search 
 | `↑` `↓` `Enter` | Move through the company list and open one |
 | `Esc` | Go back to the home page |
 
-Chrome's Back button, the **Back to home** button and the AI Terminal name also take you home.
+Chrome's Back button, the **Home** button and the AI Terminal name also take you home.
 
-**Company pages** have four tabs: an overview, results and guidance, news, and SEC filings. Words with a dotted underline show a definition when you point at them.
+- **Learn AI** offers three lessons a day: one foundation and two a step harder, each with a reading and exercises. Your answers stay in this browser.
+- **STALE, updated 14m ago** means the last refresh failed, so you are seeing saved data. It retries by itself.
+- Words with a dotted underline show a definition when you point at them.
 
-- **Out of date, last updated 14m ago**: the last refresh failed, so you are seeing saved data. It retries by itself.
-- **`*` before a % change**: the company listed during that period, so the change is since its first trade.
+## What updates by itself
 
-## Company summaries
+| What | How often | Needs |
+|---|---|---|
+| Prices | 30 seconds in market hours, 5 minutes otherwise | An open tab |
+| News | 5 minutes (one company's news: 30) | An open tab |
+| New 10-K, 10-Q and 8-K filings, financials, balance sheet | 30 minutes | An open tab |
+| Earnings releases, revenue guidance and beat or miss | Within 30 minutes of filing, read by fixed rules | An open tab |
+| Lesson picks and terms in the news | Daily | Nothing |
+| Morning briefing, company notes, a new lesson on Sundays | About 7:15 am | The Claude app |
 
-Prices, headlines and SEC numbers update on their own. The written summaries and the forecast table do not: they live in `data/briefs.js` and were written on 13 December 2026 from earnings releases, SEC data and press reports. When a company reports again, its page says the summary is out of date.
+Opening a tab refreshes anything that has expired.
 
-To refresh them, open this folder in Claude Code and ask, for example, "refresh the NVDA and AMD briefs". To give it the full text of the filings first, run this with your own email address, which the SEC asks automated tools to provide:
+The last row is a scheduled task in the Claude desktop app named **AI Terminal: daily update**. It follows `docs/daily-update.md`, changes only files in `data/`, runs the tests and commits locally. It runs while the app is open and the computer is awake; if not, it runs the next time the app opens. It uses your existing Claude plan. Pause it or run it now under **Scheduled** in the app's sidebar. Changes show in the next new tab without reloading the extension.
+
+Without the task, everything else keeps working. The briefing disappears after 60 hours, and a company page says when its note is older than its results.
+
+To give Claude the full text of filings, run this with your own email address, which the SEC asks automated tools to provide. The files go in `.filings/`, which is not committed.
 
 ```
 $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs NVDA AMD
 ```
-
-The files go in `.filings/`, which is not committed.
 
 ## Edit the content
 
@@ -51,10 +61,12 @@ The files go in `.filings/`, which is not committed.
 | `config/companies.js` | Companies, their groups, the top-bar indices, AI labs |
 | `config/sources.js` | News feeds, which outlets are trusted, wording to filter out |
 | `config/topics.js` | Topic filters and the keywords behind them |
-| `config/glossary.js` | Definitions |
-| `config/learn.js` | The Learn page's reading list |
+| `config/glossary.js` | AI terms, why they matter and the lesson for each |
+| `config/learn.js` | The Library's reading list |
 | `config/settings.js` | Refresh times and market holidays (listed through 2028) |
-| `data/briefs.js` | Company summaries, forecasts and what changed |
+| `data/briefs.js` | Company notes |
+| `data/daily.js` | The morning briefing |
+| `data/lessons.js` | The AI lessons and exercises |
 | `css/tokens.css` | Every color, font and spacing value |
 
 **Add a company:** add a line to `COMPANIES` with its Yahoo Finance ticker and a segment id, and a summary in `data/briefs.js`.
@@ -79,4 +91,4 @@ With [Node](https://nodejs.org) 20 or newer, `node scripts/check-sources.mjs` ca
 
 Requests go straight from your browser to these sites, without cookies. The extension has no server and collects nothing. It is for learning, not investment advice.
 
-TSMC and ASML are based outside the US, so the SEC only has yearly numbers for them in a form the app can read. Anthropic has none yet.
+TSMC and ASML are based outside the US, so the SEC only has yearly numbers for them in a form the app can read, and their releases cannot be scored automatically. Microsoft, Alphabet and a few others give no quarterly revenue guidance in their releases, so those pages use the written notes. Next earnings dates are estimates based on last year.

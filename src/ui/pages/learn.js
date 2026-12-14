@@ -1,34 +1,93 @@
-import { GLOSSARY } from '../../../config/glossary.js';
-import { LEARN } from '../../../config/learn.js';
-import { subscribe } from '../../core/scheduler.js';
+// The curriculum: choose a lesson on the left, read it in the middle, work through it on the right.
+import { answersFor, doneLessons, finish, picksFor, saveAnswer, streak } from '../../core/progress.js';
+import { loadLessons } from '../../core/written.js';
 import { extLink, h } from '../../lib/dom.js';
-import { formatCount } from '../../lib/format.js';
-import { createBlock, expandable, story } from '../parts.js';
+import { recentHeadlines } from '../desk.js';
+import { createBlock } from '../parts.js';
+import { go } from '../router.js';
 
-export function learnPage() {
-  const start = createBlock({ title: 'Start here' });
-  start.draw(1, () => LEARN.flatMap((g) => [h('h3', { class: 'sub' }, g.group),
-    ...g.items.map((i) => extLink(i.url, { class: 'story' }, h('div', { class: 'headline' }, i.title), h('div', { class: 'by' }, i.note)))]));
+const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 
-  const words = createBlock({ title: 'Words you will run into' });
-  words.draw(1, () => h('dl', { class: 'glossary' }, GLOSSARY.flatMap((g) => [h('dt', {}, g.term), h('dd', {}, g.means)])));
+/** One exercise. Answers are kept, so a lesson can be finished later. */
+function task(lesson, t, i) {
+  const saved = answersFor(lesson.id)[i];
+  const feedback = h('div', { class: 'feedback', hidden: true });
+  const tell = (right, ...children) => {
+    feedback.hidden = false;
+    feedback.replaceChildren(...(right === null ? [] : [h('b', { class: right ? 'up' : 'down' }, right ? 'Correct.' : 'Not quite.')]), ...children);
+  };
+  let answer;
+  if (t.type === 'number') {
+    const input = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': 'Your answer', autocomplete: 'off' });
+    input.value = saved ?? '';
+    const check = () => {
+      const given = parseFloat(input.value.replace(/[$,%\s]/g, '').replace('−', '-'));
+      if (!Number.isFinite(given)) { tell(null, 'Enter a number first.'); return; }
+      saveAnswer(lesson.id, i, input.value);
+      const right = Math.abs(given - t.answer) <= Math.abs(t.answer) * t.tolerance / 100 + 1e-9;
+      tell(right, right ? t.how : `It is ${fmt(t.answer)} ${t.unit}. ${t.how}`);
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+    answer = h('div', {}, input, ` ${t.unit}`, h('button', { class: 'go alt', type: 'button', onclick: check }, 'Check'));
+    if (saved) check();
+  } else if (t.type === 'pick') {
+    const buttons = t.options.map((o, n) => h('button', { class: 'option', type: 'button', onclick: () => choose(n) }, o));
+    const choose = (n) => {
+      saveAnswer(lesson.id, i, n);
+      buttons.forEach((b, k) => { b.className = `option${k === t.right ? ' right' : k === n ? ' wrong' : ''}`; });
+      tell(n === t.right, t.why);
+    };
+    answer = h('div', {}, buttons);
+    if (Number.isInteger(saved)) choose(saved);
+  } else {
+    const box = h('textarea', { placeholder: 'Write your answer first, then compare.', 'aria-label': 'Your answer' });
+    box.value = saved ?? '';
+    box.addEventListener('input', () => saveAnswer(lesson.id, i, box.value));
+    answer = h('div', {}, box, h('button', { class: 'go alt', type: 'button', onclick: () => tell(null, h('div', { class: 'model-answer' }, t.model)) }, 'Show a strong answer'));
+  }
+  return h('div', { class: 'task' }, h('div', { class: 'q' }, h('b', {}, String(i + 1)), h('span', {}, t.ask)), h('div', { class: 'a' }, answer, feedback));
+}
 
-  const talk = createBlock({ title: 'What engineers are talking about', note: 'Hacker News, last 24 hours' });
-  subscribe('discuss', (state) => {
-    talk.setStatus(state);
-    if (!state.data) return;
-    const row = (s) => h('div', { class: 'story' },
-      extLink(s.url, {}, h('div', { class: 'headline' }, s.title)),
-      h('div', { class: 'by' }, `${formatCount(s.points)} points · `, extLink(s.discussion, { class: 'inline-link' }, `${formatCount(s.comments)} comments`)));
-    talk.draw(state.data, () => (state.data.length ? expandable(state.data, row, 8) : h('p', { class: 'empty' }, 'Nothing about AI in the last day.')));
-  });
+/** Returns { el, close }. Without an id it opens the first of today's lessons. */
+export async function learnPage({ id }) {
+  const { LESSONS, TRACKS, LEVELS } = await loadLessons();
+  const headlines = recentHeadlines();
+  const picks = picksFor(LESSONS, Object.keys(TRACKS), headlines.map((i) => i.title));
+  const lesson = LESSONS.find((l) => l.id === (id ?? picks[0]));
+  if (!lesson) return { el: h('p', { class: 'empty' }, 'The lessons could not be loaded.'), close() {} };
+  const done = doneLessons();
 
-  const papers = createBlock({ title: 'New research papers', note: 'Technical' });
-  subscribe('papers', (state) => {
-    papers.setStatus(state);
-    if (!state.data) return;
-    const items = [...(state.data.hf ?? []).map((p) => ({ ...p, source: 'Hugging Face daily papers' })), ...(state.data.arxiv ?? []).map((p) => ({ ...p, source: 'arXiv' }))];
-    papers.draw(items, () => expandable(items, (p) => story(p, { summary: false }), 5));
-  });
-  return h('div', { class: 'view halves' }, h('div', {}, start.el, talk.el, papers.el), words.el);
+  const days = streak();
+  const list = createBlock({ title: 'Lessons', note: `${Object.keys(done).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}` });
+  const row = (l) => h('button', { type: 'button', 'data-lesson': l.id, 'aria-current': l === lesson ? 'true' : null, onclick: () => go({ page: 'learn', id: l.id }) },
+    h('span', { class: 'mark' }, done[l.id] ? '✓' : ''), h('span', {}, l.title, h('small', {}, `${LEVELS[l.level]}, ${l.minutes} min`)));
+  const section = (title, items) => [h('h3', { class: 'sub group' }, title), h('div', { class: 'lesson-list' }, items.map(row))];
+  list.draw(1, () => [...section('Today', picks.map((p) => LESSONS.find((l) => l.id === p))),
+    ...Object.entries(TRACKS).flatMap(([track, name]) => section(name, LESSONS.filter((l) => l.track === track).sort((a, b) => a.level - b.level)))]);
+
+  const related = headlines.filter((i) => lesson.news?.test(i.title)).slice(0, 3);
+  const reading = createBlock({ title: 'Read', note: `${LEVELS[lesson.level]}, ${lesson.minutes} min with exercises` });
+  reading.draw(1, () => h('article', { class: 'reading' },
+    h('div', { class: 'lesson-meta' }, TRACKS[lesson.track]), h('h1', {}, lesson.title), h('p', { class: 'hook' }, lesson.hook),
+    lesson.read.map((p) => h('p', {}, p)),
+    h('h3', { class: 'sub' }, 'Vocabulary'), h('dl', { class: 'terms' }, lesson.terms.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))),
+    related.length > 0 && [h('h3', { class: 'sub' }, 'In the news now'), h('ul', { class: 'points' }, related.map((i) => h('li', {}, extLink(i.url, { class: 'inline-link' }, i.title), ` ${i.source}`)))],
+    h('div', { class: 'callout' }, h('b', {}, 'Say it in the room'), lesson.say),
+    h('div', { class: 'callout' }, h('b', {}, 'Your edge without code'), lesson.edge)));
+
+  const work = createBlock({ title: 'Exercises', note: `${lesson.tasks.length} to do` });
+  const next = LESSONS.find((l) => picks.includes(l.id) && l !== lesson && !done[l.id]) ?? LESSONS.find((l) => l !== lesson && !done[l.id]);
+  const nextLink = () => (next ? h('button', { class: 'inline-link', type: 'button', onclick: () => go({ page: 'learn', id: next.id }) }, `Next: ${next.title}`) : 'That was the last one.');
+  const complete = h('button', {
+    class: 'go', type: 'button',
+    onclick: () => {
+      finish(lesson.id);
+      dispatchEvent(new Event('lesson-done'));
+      complete.replaceWith(h('p', {}, h('strong', { class: 'up' }, 'Done. '), nextLink()));
+    },
+  }, 'Mark lesson done');
+  const ending = done[lesson.id] ? h('p', {}, h('strong', { class: 'up' }, 'Already done. '), nextLink()) : complete;
+  work.draw(1, () => [...lesson.tasks.map((t, i) => task(lesson, t, i)), h('div', { class: 'task' }, h('div', { class: 'a' }, ending))]);
+
+  return { el: h('div', { class: 'grid lesson-page' }, list.el, reading.el, work.el), close() {} };
 }

@@ -2,10 +2,11 @@
 html, body { height: 100%; }
 body {
   display: grid;
-  grid-template: auto minmax(0, 1fr) / var(--side) minmax(0, 1fr);
+  grid-template: 34px minmax(0, 1fr) / var(--side) minmax(0, 1fr);
+  gap: var(--gap);
   background: var(--bg);
   color: var(--ink);
-  font: var(--body)/1.45 var(--sans);
+  font: var(--body)/1.42 var(--sans);
   font-variant-numeric: tabular-nums;
   overflow: hidden;
 }
@@ -13,39 +14,52 @@ body {
 
 .masthead {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: calc(var(--side) - 20px) auto minmax(180px, 420px) minmax(0, 1fr);
-  align-items: center;
-  gap: 0 var(--gutter);
-  height: 58px;
-  padding: 0 24px 0 20px;
+  display: flex; align-items: stretch; gap: 18px;
+  padding: 0 10px;
+  background: var(--bar);
   border-bottom: 1px solid var(--line);
 }
-.side { min-height: 0; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
-.side-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 20px; }
-.page { min-width: 0; min-height: 0; overflow-y: auto; scroll-behavior: auto; }
-.view { max-width: 1500px; padding: 24px var(--gutter) 60px; }
+.side { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); margin: 0 0 var(--gap) var(--gap); }
+.page { min-width: 0; min-height: 0; overflow: auto; margin: 0 var(--gap) var(--gap) 0; }
 
-/* Today */
-.today { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 34px 44px; }
-.today > .wide { grid-column: 1 / -1; }
-.mover-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
+/* Panels fill the window and scroll inside themselves. */
+.grid { display: grid; gap: var(--gap); height: 100%; }
+.grid > * { min-width: 0; min-height: 0; }
+.stack { display: grid; gap: var(--gap); min-height: 0; }
 
-/* Labs and Learn */
-.halves { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 48px; align-items: start; }
+.home {
+  grid-template: "movers filings desk" 47fr "news labs desk" 53fr / minmax(0, 1.22fr) minmax(0, .92fr) minmax(0, 1fr);
+}
+.home > .movers { grid-area: movers; }
+.home > .filings { grid-area: filings; }
+.home > .news { grid-area: news; }
+.home > .labs { grid-area: labs; }
+.home > .desk { grid-area: desk; }
 
-/* Company page */
-.company-top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px 48px; align-items: start; }
-.company-side { display: grid; gap: 28px; }
+.company {
+  grid-template: "head head head" auto "analysis numbers price" 1fr "analysis guide more" 1fr / minmax(0, 1fr) minmax(0, 1.14fr) minmax(0, .92fr);
+}
+.company > .company-head { grid-area: head; }
+.company > .analysis { grid-area: analysis; }
+.company > .numbers { grid-area: numbers; }
+.company > .guide { grid-area: guide; }
+.company > .price-panel { grid-area: price; }
+.company > .more-panel { grid-area: more; }
+
+.lesson-page { grid-template: minmax(0, 1fr) / 300px minmax(0, 1fr) minmax(0, 1.05fr); }
+.thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+.library { grid-template: 1fr 1fr / repeat(3, minmax(0, 1fr)); }
+.library > :first-child, .library > :nth-child(2) { grid-row: span 2; }
+.with-head { grid-template-rows: auto minmax(0, 1fr); }
 
 @media (max-width: 1500px) {
-  :root { --side: 296px; --gutter: 24px; }
+  :root { --side: 262px; --body: 12px; }
   .indices .extra { display: none; }
-  .masthead { grid-template-columns: calc(var(--side) - 20px) auto minmax(150px, 300px) minmax(0, 1fr); }
-  .company-top { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px 34px; }
-  .today { gap: 30px 34px; }
-  .mover-cols { gap: 0 32px; }
+  .home { grid-template: "movers desk" 1fr "news desk" 1.1fr "filings labs" .9fr / minmax(0, 1.1fr) minmax(0, 1fr); min-height: 860px; }
+  .company { height: auto; grid-template: "head head" auto "analysis price" 330px "analysis numbers" 400px "guide more" 400px / minmax(0, 1fr) minmax(0, 1.1fr); }
+  .lesson-page { grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1.05fr); }
 }
-@media (max-width: 1150px) {
-  .today, .halves, .company-top { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1050px) {
+  .grid.home, .grid.company, .grid.lesson-page, .grid.thirds, .grid.library { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .grid > .panel { max-height: 560px; }
 }

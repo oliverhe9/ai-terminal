@@ -9,11 +9,11 @@
 //   search   optional Google News search (default: the name in quotes)
 
 export const SEGMENTS = [
-  { id: 'semis', name: 'Chips', plural: 'Chip stocks' },
-  { id: 'cloud', name: 'Big cloud companies', plural: 'The big cloud companies' },
-  { id: 'infra', name: 'Data centers and power', plural: 'Data center and power stocks' },
-  { id: 'software', name: 'AI software', plural: 'Software stocks' },
-  { id: 'frontier', name: 'Everything else', plural: 'The rest of the list' },
+  { id: 'frontier', name: 'Frontier AI', plural: 'Frontier AI names' },
+  { id: 'semis', name: 'Semis', plural: 'Semis' },
+  { id: 'cloud', name: 'Cloud', plural: 'Cloud' },
+  { id: 'infra', name: 'Infra and power', plural: 'Infra and power' },
+  { id: 'software', name: 'Software', plural: 'Software' },
 ];
 
 export const COMPANIES = [
@@ -48,7 +48,7 @@ export const COMPANIES = [
   { ticker: 'DDOG', cik: 1561550, name: 'Datadog', segment: 'software', about: 'Monitoring for cloud applications and AI workloads.' },
 
   { ticker: 'TSLA', cik: 1318605, name: 'Tesla', segment: 'frontier', about: 'Electric vehicles, self-driving software and the Optimus humanoid robot.' },
-  { ticker: 'IBM', cik: 51143, name: 'IBM', segment: 'frontier', about: 'Enterprise software, consulting, watsonx AI and quantum computing.' },
+  { ticker: 'IBM', cik: 51143, name: 'IBM', segment: 'software', about: 'Enterprise software, consulting, watsonx AI and quantum computing.' },
   { ticker: 'ANT', cik: 2130357, name: 'Anthropic', segment: 'frontier', about: 'AI lab that develops the Claude models. Listed on Nasdaq in November 2026.' },
   { ticker: 'SPCX', cik: 1181412, name: 'SpaceX / xAI', segment: 'frontier', search: 'SpaceX OR xAI', match: /spacex|\bxAI\b|\bGrok\b/i, about: 'Rockets and Starlink, plus xAI and its Grok models. Listed on Nasdaq in June 2026.' },
   // Also public and worth considering:
@@ -57,10 +57,10 @@ export const COMPANIES = [
 
 // Shown in the top bar.
 export const INDICES = [
-  { ticker: 'QQQ', label: 'Nasdaq-100', about: '100 large, mostly tech companies (the QQQ fund)' },
-  { ticker: 'SPY', label: 'S&P 500', about: 'The 500 largest US companies (the SPY fund)' },
-  { ticker: 'SMH', label: 'Chip stocks', about: 'Chip companies as a group (the SMH fund)' },
-  { ticker: '^VIX', label: 'Fear index', neutral: true, about: 'The VIX. Higher means investors expect bigger swings; under 20 is calm' },
+  { ticker: 'QQQ', label: 'QQQ', about: '100 large, mostly tech companies (the QQQ fund)' },
+  { ticker: 'SPY', label: 'SPY', about: 'The 500 largest US companies (the SPY fund)' },
+  { ticker: 'SMH', label: 'SMH', about: 'Chip companies as a group (the SMH fund)' },
+  { ticker: '^VIX', label: 'VIX', neutral: true, about: 'CBOE volatility index' },
 ];
 
 // The AI labs page. A lab with a `ticker` opens that company's stock page;

@@ -6,7 +6,7 @@ import { h } from '../lib/dom.js';
 import { direction, formatPct, formatPrice } from '../lib/format.js';
 import { go, goHome, onNavigate } from './router.js';
 
-const TABS = [{ page: 'today', label: 'Today' }, { page: 'labs', label: 'AI labs' }, { page: 'learn', label: 'Learn' }];
+const TABS = [{ page: 'today', label: 'Home' }, { page: 'learn', label: 'Learn AI' }, { page: 'labs', label: 'AI labs' }, { page: 'library', label: 'Library' }];
 
 export function setupMasthead() {
   document.getElementById('brand').addEventListener('click', goHome);
@@ -34,8 +34,8 @@ export function setupIndices() {
   setInterval(drawStatus, 5000);
   subscribe('quotes', () => cells.forEach(({ ix, el, pct }) => {
     const q = quoteFor(ix.ticker, '1D');
-    pct.textContent = ix.neutral ? formatPrice(q.price) : formatPct(q.pct);
+    pct.textContent = `${formatPrice(q.price)} ${formatPct(q.pct)}`;
     pct.className = ix.neutral ? '' : direction(q.pct);
-    el.title = `${ix.about}: ${formatPrice(q.price)}`;
+    el.title = ix.about;
   }));
 }

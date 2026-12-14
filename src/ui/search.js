@@ -26,7 +26,7 @@ const starts = (text, q) => text.toLowerCase().startsWith(q) || text.toLowerCase
 function localMatches(q) {
   const words = q.split(/\s+/);
   const all = (text) => words.every((w) => text.toLowerCase().includes(w));
-  const wholeWords = (text) => words.every((w) => new RegExp(`(^|\\W)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\  const rank = (c)')}(s|['’]s)?(\\W|$)`, 'i').test(text));
+  const wholeWords = (text) => words.every((w) => new RegExp(`(^|\\W)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(s|['’]s)?(\\W|$)`, 'i').test(text));
   const rank = (c) => (c.ticker.toLowerCase() === q ? 0 : starts(c.name, q) || starts(c.ticker, q) ? 1 : 2);
   return {
     companies: COMPANIES.filter((c) => c.ticker.toLowerCase().startsWith(q) || starts(c.name, q) || (q.length > 3 && all(c.about))).sort((a, b) => rank(a) - rank(b)).slice(0, 5),
@@ -40,7 +40,7 @@ function localMatches(q) {
 export function setupSearch() {
   const root = document.getElementById('find');
   const input = h('input', {
-    type: 'text', placeholder: 'Find a company, stock or article', 'aria-label': 'Search companies, stocks and articles', autocomplete: 'off', spellcheck: 'false',
+    type: 'text', placeholder: 'Ticker, company, article or term', 'aria-label': 'Search companies, stocks and articles', autocomplete: 'off', spellcheck: 'false',
     role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'results',
   });
   const list = h('div', { class: 'results', id: 'results', role: 'listbox', hidden: true });
@@ -79,7 +79,7 @@ export function setupSearch() {
         go({ page: 'company', id: s.ticker, name: s.name });
       }, h('b', {}, s.ticker), h('span', { class: 'grow' }, s.name), h('span', { class: 'quiet' }, s.exchange)))),
       ...group('Articles', found.articles.map((a) => hit(() => open(a.url, '_blank', 'noopener'), h('span', { class: 'grow' }, a.title), h('span', { class: 'quiet' }, a.source)))),
-      ...group('What it means', found.terms.map((g) => hit(() => go({ page: 'learn' }), h('span', { class: 'grow' }, h('strong', {}, g.term), `: ${g.means}`)))),
+      ...group('Glossary', found.terms.map((g) => hit(() => go({ page: 'library' }), h('span', { class: 'grow' }, h('strong', {}, g.term), `: ${g.means}`)))),
       ...group('Learn', found.reading.map((r) => hit(() => open(r.url, '_blank', 'noopener'), h('span', { class: 'grow' }, r.title), h('span', { class: 'quiet' }, r.note)))),
       ...group('News', [hit(() => go({ page: 'search', id: input.dataset.q }), h('span', { class: 'grow' }, `Search trusted news for “${input.dataset.q}”`))]),
     );

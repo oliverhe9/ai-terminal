@@ -8,7 +8,7 @@ import { timeAgo, formatPct, pctChange } from '../src/lib/format.js';
 import { CHART_RANGES, fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
 import { readFeed } from '../providers/feeds.js';
 import { fetchCompanyNews } from '../providers/news.js';
-import { fetchFilings } from '../providers/filings.js';
+import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
 import { searchStocks } from '../providers/search.js';
 import { fetchLabNews } from '../providers/labs.js';
 import { PAPER_SOURCES } from '../providers/papers.js';
@@ -102,6 +102,13 @@ for (const c of COMPANIES) {
     return `${filings.length} filings, ${last ? `${financials.period} to ${last.end}, revenue ${(last.revenue / 1e9).toFixed(2)}B ${financials.currency}` : 'no numbers published yet'}`;
   });
 }
+
+await check('New filings, whole watchlist', async () => {
+  const watch = await fetchFilingWatch(COMPANIES);
+  must(!watch.failed.length, `failed: ${watch.failed.join(', ')}`);
+  const next = Object.entries(watch.companies).filter(([, c]) => c.next).sort((a, b) => a[1].next.localeCompare(b[1].next))[0];
+  return `${Object.values(watch.companies).flatMap((c) => c.filings).length} filings in 45 days, next report about ${next?.[0]} ${next?.[1].next}`;
+});
 
 // Feeds are tested without their fallback, so a broken primary source still shows up.
 console.log('\nNews feeds');

@@ -9,5 +9,5 @@ export function searchPage({ id: text }) {
   searchArticles(text)
     .then((items) => block.draw(items, () => (items.length ? expandable(items, (i) => story(i), 25) : h('p', { class: 'empty' }, 'Nothing found. Try fewer or different words.'))))
     .catch(() => block.draw('failed', () => h('p', { class: 'empty' }, 'The search did not go through. Check your connection and try again.')));
-  return { el: h('div', { class: 'view' }, h('div', { style: 'margin-bottom:22px' }, backButton()), block.el), close() {} };
+  return { el: h('div', { class: 'grid with-head' }, h('div', { class: 'company-head' }, backButton()), block.el), close() {} };
 }

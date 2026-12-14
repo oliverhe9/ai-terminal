@@ -1,93 +1,108 @@
-// The "Results and guidance" section of a company page.
+// Tables for a company page: financials, guidance against actuals, and balance sheet changes.
 import { extLink, h } from '../../lib/dom.js';
-import { comparison, growth, longDate, money, monthOf, share, symbolOf } from '../../lib/explain.js';
+import { comparison, growth, longDate, money, monthOf, share, shortDate, symbolOf } from '../../lib/explain.js';
 import { direction } from '../../lib/format.js';
-import { createBlock } from '../parts.js';
 
-// label, field, explanation, kind
+// label, kind, value
 const METRICS = [
-  ['Revenue', 'revenue', 'Everything customers paid'],
-  ['Gross margin', 'grossProfit', 'Share of sales left after making the product', 'share'],
-  ['Operating income', 'operatingIncome', 'Profit from running the business'],
-  ['Net income', 'netIncome', 'Final profit after all costs and taxes'],
-  ['EPS', 'eps', 'Profit per share', 'eps'],
-  ['Research', 'research', 'Spent on developing products', 'spending'],
-  ['Capex', 'capex', 'Spent on buildings, chips and equipment', 'spending'],
+  ['Revenue', 'money', (r) => r.revenue],
+  ['Gross margin', 'share', (r) => share(r.grossProfit, r.revenue)],
+  ['R&D', 'spending', (r) => r.research],
+  ['Operating income', 'money', (r) => r.operatingIncome],
+  ['Operating margin', 'share', (r) => share(r.operatingIncome, r.revenue)],
+  ['Net income', 'money', (r) => r.netIncome],
+  ['Diluted EPS', 'eps', (r) => r.eps],
+  ['Operating cash flow', 'money', (r) => r.cashFlow],
+  ['Capex', 'spending', (r) => r.capex],
+  ['Free cash flow', 'money', (r) => r.cashFlow - r.capex],
 ];
+const quarterName = (iso) => monthOf(iso).replace(' 20', ' ’');
+const dash = () => h('td', { class: 'num quiet' }, '—');
 
-export function resultsTable(fin, explain) {
+/** "+21%", "+140 bps", or "n/m" when the base is not positive. */
+function changeCell(now, then, kind) {
+  if (!Number.isFinite(now) || !Number.isFinite(then)) return dash();
+  const tone = kind === 'spending' ? '' : direction(now - then); // more spending is neither good nor bad
+  const sign = now >= then ? '+' : '−';
+  if (kind === 'share') return h('td', { class: `num ${tone}` }, `${sign}${Math.round(Math.abs(now - then) * 100)} bps`);
+  if (then <= 0 || now < 0) return h('td', { class: 'num quiet', title: 'Not meaningful: the base or the result is negative' }, 'n/m');
+  return h('td', { class: `num ${tone}` }, `${sign}${Math.abs(growth(now, then)).toFixed(0)}%`);
+}
+
+export function resultsTable(fin) {
   const { latest, previous, yearAgo } = comparison(fin);
+  const yearly = fin.period === 'year';
   const columns = [latest, previous, yearAgo].filter(Boolean);
-  const base = yearAgo ?? previous;
-  const read = (row, key, kind) => (kind === 'share' ? share(row[key], row.revenue) : row[key]);
   const show = (v, kind) => {
     if (!Number.isFinite(v)) return '—';
     if (kind === 'share') return `${v.toFixed(1)}%`;
     if (kind === 'eps') return `${v < 0 ? '−' : ''}${symbolOf(fin.currency)}${Math.abs(v).toFixed(2)}`;
     return money(v, fin.currency);
   };
-  function change(key, kind) {
-    const now = read(latest, key, kind);
-    const then = read(base, key, kind);
-    if (!Number.isFinite(now) || !Number.isFinite(then)) return h('td', { class: 'num' }, '—');
-    const sign = now >= then ? '+' : '−';
-    if (kind === 'share') return h('td', { class: `num ${direction(now - then)}` }, `${sign}${Math.abs(now - then).toFixed(1)} points`);
-    if (then <= 0 || now < 0) return h('td', { class: `num ${direction(now - then)}` }, now > then ? 'Better' : 'Worse');
-    // Spending more is not good or bad in itself, so it gets no color.
-    return h('td', { class: `num ${kind === 'spending' ? '' : direction(now - then)}` }, `${sign}${Math.abs(growth(now, then)).toFixed(0)}%`);
-  }
-  const yearly = fin.period === 'year';
-  const captions = new Map([[latest, 'Latest'], [previous, yearly ? 'Year before' : 'Quarter before'], [yearAgo, 'A year earlier']]);
-  return h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
-    h('thead', {}, h('tr', {}, h('th', {}),
-      columns.map((r) => h('th', { class: 'num' }, `${yearly ? 'Year' : 'Quarter'} to ${monthOf(r.end)}`, h('span', { class: 'sub' }, captions.get(r)))),
-      base && h('th', { class: 'num' }, 'Change', h('span', { class: 'sub' }, yearAgo || yearly ? 'In a year' : 'In a quarter')))),
-    h('tbody', {}, METRICS.filter(([, key]) => columns.some((c) => Number.isFinite(c[key]))).map(([label, key, help, kind]) => h('tr', {},
-      h('td', {}, explain(label), h('span', { class: 'sub' }, help)),
-      columns.map((c) => h('td', { class: `num${c === latest ? ' now' : ''}` }, show(read(c, key, kind), kind))),
-      base && change(key, kind))))));
+  const comparisons = yearly ? [['y/y', previous]] : [['q/q', previous], ['y/y', yearAgo]];
+  return h('table', { class: 'data' },
+    h('thead', {}, h('tr', {}, h('th', {}, yearly ? 'Fiscal year' : 'Quarter ended'),
+      columns.map((r) => h('th', { class: 'num' }, quarterName(r.end))), comparisons.filter(([, r]) => r).map(([label]) => h('th', { class: 'num' }, label)))),
+    h('tbody', {}, METRICS.filter(([, , read]) => columns.some((c) => Number.isFinite(read(c)))).map(([label, kind, read]) => h('tr', { class: kind === 'share' ? 'ratio' : '' },
+      h('td', {}, label), columns.map((c) => h('td', { class: `num${c === latest ? ' now' : ''}` }, show(read(c), kind))),
+      comparisons.filter(([, r]) => r).map(([, r]) => changeCell(read(latest), read(r), kind))))));
 }
 
 export function revenueBars(fin) {
-  const rows = fin.rows.filter((r) => r.revenue > 0);
+  const rows = fin.rows.filter((r) => r.revenue > 0).slice(-9);
   const max = Math.max(...rows.map((r) => r.revenue));
-  return h('div', {}, h('h3', { class: 'sub' }, `Revenue by ${fin.period}`),
-    h('div', { class: 'bars' }, rows.map((r) => h('div', { title: `Ended ${longDate(r.end)}` },
-      money(r.revenue, fin.currency), h('i', { style: `height:${(r.revenue / max * 70).toFixed(1)}%` }),
-      fin.period === 'year' ? r.end.slice(0, 4) : monthOf(r.end).replace(' 20', ' ’')))));
+  return h('div', { class: 'bars', title: `Revenue by ${fin.period}` }, rows.map((r) => h('div', { title: `Revenue, period ended ${longDate(r.end)}` },
+    money(r.revenue, fin.currency), h('i', { style: `height:${(r.revenue / max * 60).toFixed(1)}%` }), fin.period === 'year' ? r.end.slice(0, 4) : quarterName(r.end))));
 }
 
-const VERDICTS = { beat: ['Beat it', 'up'], met: ['Hit it', ''], missed: ['Missed it', 'down'] };
+const VERDICTS = { beat: ['Beat', 'up'], met: ['In line', ''], missed: ['Miss', 'down'] };
+const verdict = (r) => h('td', { class: `verdict ${VERDICTS[r][1]}` }, VERDICTS[r][0]);
+const range = ([low, high]) => (low === high ? `~${money(low)}` : `${money(low)} – ${money(high)}`);
 
-/** What the company forecast, what happened, and why. From data/briefs.js. */
-export function guidanceBlock({ next, note, past = [] }, explain) {
-  const block = createBlock({ title: 'Did it do what it said it would?' });
-  const link = (l) => h('span', { class: 'sub' }, extLink(l.url, { class: 'inline-link' }, l.title));
-  block.draw(1, () => [
-    next && h('div', { class: 'next' }, h('h3', { class: 'sub' }, `What it expects next: ${next.period}`), h('p', { class: 'prose' }, explain(next.said))),
-    note && h('p', { class: 'prose', style: 'margin-top:10px' }, explain(note)),
-    past.length > 0 && h('div', { class: 'table-wrap', style: 'margin-top:14px' }, h('table', { class: 'data guidance' },
-      h('thead', {}, h('tr', {}, ['Period', 'What it forecast', 'What happened', 'Result', 'Why'].map((t) => h('th', {}, t)))),
-      h('tbody', {}, past.map((p) => h('tr', {}, h('td', {}, p.period), h('td', {}, p.said), h('td', {}, p.actual),
-        h('td', { class: `verdict ${VERDICTS[p.result][1]}` }, VERDICTS[p.result][0]),
-        h('td', {}, explain(p.why), p.links?.map(link))))))),
-  ]);
-  return block.el;
+/** Revenue guidance against actuals, read from the company's releases. Updates itself. */
+export function trackTable(record) {
+  return h('table', { class: 'data' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Quarter'), h('th', { class: 'num' }, 'Revenue guide'), h('th', { class: 'num' }, 'Actual'), h('th', { class: 'num' }, 'vs. mid'), h('th', {}, ''))),
+    h('tbody', {}, record.map((r) => {
+      const mid = (r.guide[0] + r.guide[1]) / 2;
+      const gap = growth(r.actual ?? NaN, mid);
+      return h('tr', {}, h('td', {}, r.end ? quarterName(r.end) : 'Next'),
+        h('td', { class: 'num' }, extLink(r.url, { title: `Release filed ${longDate(r.filed)}` }, range(r.guide))),
+        h('td', { class: 'num now' }, r.actual ? money(r.actual) : 'pending'),
+        h('td', { class: `num ${direction(gap)}` }, Number.isFinite(gap) ? `${gap >= 0 ? '+' : '−'}${Math.abs(gap).toFixed(1)}%` : ''),
+        r.result ? verdict(r.result) : h('td', {}, ''));
+    })));
 }
 
-export function changesBlock(changes, explain) {
-  const block = createBlock({ title: 'What changed since earlier reports' });
-  block.draw(1, () => h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
-    h('thead', {}, h('tr', {}, ['', 'Before', 'Now'].map((t) => h('th', {}, t)))),
-    h('tbody', {}, changes.map((c) => h('tr', {}, h('td', {}, h('strong', {}, c.topic)), h('td', {}, explain(c.before)), h('td', {}, explain(c.now))))))));
-  return block.el;
+/** Guidance against actuals from a written brief, for companies whose releases cannot be scored. */
+export function writtenTable(past, explain) {
+  return h('table', { class: 'data' },
+    h('thead', {}, h('tr', {}, ['Period', 'Guide', 'Actual', ''].map((t) => h('th', {}, t)))),
+    h('tbody', {}, past.map((p) => h('tr', {}, h('td', { class: 'text' }, p.period), h('td', { class: 'text' }, explain(p.said)), h('td', { class: 'text' }, explain(p.actual)), verdict(p.result)))));
 }
 
-/** One line for the overview: did it hit its last forecast? */
-export function forecastCheck(guidance, onMore) {
-  const last = guidance?.past?.[0];
-  const more = h('button', { class: 'more', type: 'button', onclick: onMore }, 'See the forecasts and what changed');
-  if (!last) return guidance && h('p', { style: 'margin-top:10px' }, more);
-  const [verdict, tone] = VERDICTS[last.result];
-  return h('div', { class: 'check' }, h('div', {}, h('b', {}, 'It said '), last.said), h('div', {}, h('b', {}, 'It did '), last.actual, ' ', h('span', { class: `verdict ${tone}` }, verdict)), more);
+export const varianceNotes = (past, explain) => h('ul', { class: 'points' }, past.map((p) => h('li', {}, h('strong', {}, `${p.period}: `), explain(p.why),
+  p.links?.map((l) => [' ', extLink(l.url, { class: 'inline-link' }, l.title)]))));
+
+export const changesList = (changes, explain) => h('table', { class: 'data' },
+  h('thead', {}, h('tr', {}, ['Item', 'Was', 'Now'].map((t) => h('th', {}, t)))),
+  h('tbody', {}, changes.map((c) => h('tr', {}, h('td', { class: 'text' }, h('strong', {}, c.topic)), h('td', { class: 'text' }, explain(c.before)), h('td', { class: 'text' }, explain(c.now))))));
+
+const BALANCE = { backlog: 'RPO / backlog', deferred: 'Deferred revenue', inventory: 'Inventory', cash: 'Cash and equivalents', debt: 'Long-term debt' };
+
+/** Balance sheet lines that tend to lead the income statement, straight from the latest filing. */
+export function balanceTable(balance, currency) {
+  return h('table', { class: 'data' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Balance sheet'), ['Latest', 'Prior', 'q/q', 'y/y'].map((t) => h('th', { class: 'num' }, t)))),
+    h('tbody', {}, balance.map(({ key, latest, previous, yearAgo }) => h('tr', {}, h('td', {}, BALANCE[key]),
+      h('td', { class: 'num now' }, money(latest, currency)), h('td', { class: 'num' }, money(previous ?? NaN, currency)),
+      changeCell(latest, previous ?? NaN, 'spending'), changeCell(latest, yearAgo ?? NaN, 'spending')))));
+}
+
+/** The company's own words from its newest release. */
+export function releaseView(release) {
+  const list = (title, lines) => lines.length > 0 && [h('h3', { class: 'sub' }, title), h('ul', { class: 'points' }, lines.map((l) => h('li', {}, l)))];
+  return h('div', { class: 'pad' }, h('p', {}, h('strong', {}, release.title || 'Earnings release'), ' ', h('span', { class: 'quiet' }, `filed ${shortDate(release.filed)} `), extLink(release.url, { class: 'inline-link' }, 'Full release')),
+    list('Highlights', release.highlights), list('Outlook', release.guidance.filter((l) => l.length > 25)),
+    release.quote && [h('h3', { class: 'sub' }, 'Management'), h('p', { class: 'prose' }, release.quote)]);
 }

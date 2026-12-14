@@ -1,6 +1,6 @@
 // Company financials and filings from the SEC's free EDGAR data.
 // data.sec.gov has the numbers; www.sec.gov has the documents.
-import { getJSON } from '../src/core/http.js';
+import { getJSON, pooled } from '../src/core/http.js';
 
 const pad = (cik) => String(cik).padStart(10, '0');
 const DAY = 86_400_000;
@@ -15,7 +15,17 @@ const METRICS = {
   netIncome: ['NetIncomeLoss', 'ProfitLossAttributableToOwnersOfParent', 'ProfitLoss'],
   eps: ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'DilutedEarningsLossPerShare'],
   research: ['ResearchAndDevelopmentExpense', 'ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost'],
+  cashFlow: ['NetCashProvidedByUsedInOperatingActivities', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations', 'CashFlowsFromUsedInOperatingActivities'],
   capex: ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsToAcquireOtherPropertyPlantAndEquipment', 'PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities'],
+};
+
+// Balance sheet items are a value on a date, not over a period.
+const BALANCE = {
+  backlog: ['RevenueRemainingPerformanceObligation'],
+  deferred: ['ContractWithCustomerLiability', 'ContractWithCustomerLiabilityCurrent', 'DeferredRevenueCurrent'],
+  inventory: ['InventoryNet', 'Inventories'],
+  cash: ['CashAndCashEquivalentsAtCarryingValue', 'CashAndCashEquivalents'],
+  debt: ['LongTermDebtNoncurrent', 'LongTermDebt', 'LongTermDebtAndCapitalLeaseObligations', 'DebtLongtermAndShorttermCombinedAmount', 'DebtInstrumentCarryingAmount'],
 };
 
 const isQuarter = (d) => d >= 80 && d <= 100;
@@ -83,9 +93,22 @@ export function buildFinancials(facts) {
     const v = (m) => series[m][kind].get(end) ?? null;
     const revenue = v('revenue');
     const grossProfit = v('grossProfit') ?? (revenue != null && v('costOfRevenue') != null ? revenue - v('costOfRevenue') : null);
-    return { end, revenue, grossProfit, operatingIncome: v('operatingIncome'), netIncome: v('netIncome'), eps: v('eps'), research: v('research'), capex: v('capex') };
+    return { end, revenue, grossProfit, operatingIncome: v('operatingIncome'), netIncome: v('netIncome'), eps: v('eps'), research: v('research'), cashFlow: v('cashFlow'), capex: v('capex') };
   });
-  return { period: quarterly ? 'quarter' : 'year', currency, rows };
+  return { period: quarterly ? 'quarter' : 'year', currency, rows, balance: readBalance(space, currency, ends.at(-1)) };
+}
+
+/** Each balance sheet item now, a quarter ago and a year ago, using one tag throughout. */
+function readBalance(space, currency, end) {
+  const near = (values, daysBack) => values.find((v) => Math.abs(days(v.end, end) - daysBack) <= 12)?.val ?? null;
+  return Object.entries(BALANCE).flatMap(([key, tags]) => {
+    for (const tag of tags) {
+      const values = [...(space[tag]?.units[currency] ?? [])].filter((v) => !v.start).sort((a, b) => (a.filed < b.filed ? 1 : -1));
+      const latest = near(values, 0);
+      if (latest != null) return [{ key, latest, previous: near(values, 91), yearAgo: near(values, 364) }];
+    }
+    return [];
+  });
 }
 
 // What the item numbers on an 8-K mean, in plain words.
@@ -93,20 +116,23 @@ const EVENTS = {
   '1.01': 'Signed a major agreement', '1.02': 'Ended a major agreement', '1.05': 'Cybersecurity incident', '2.01': 'Completed a purchase or sale',
   '2.02': 'Quarterly results', '2.03': 'Took on new debt', '2.05': 'Restructuring or layoffs', '2.06': 'Wrote down an asset',
   '3.02': 'Sold shares privately', '4.01': 'Changed auditor', '4.02': 'Past results can no longer be relied on', '5.02': 'Leadership change', '5.03': 'Changed its bylaws',
-  '5.07': 'Shareholder vote results', '7.01': 'Investor update', '8.01': 'Other news',
+  '5.07': 'Shareholder vote results', '7.01': 'Investor update', '8.01': 'Other events',
 };
 const FORMS = {
   '10-K': 'Annual report', '10-Q': 'Quarterly report', '20-F': 'Annual report', '6-K': 'Company update', 'S-1': 'Plans to sell shares (IPO filing)', '424B4': 'Final IPO details',
 };
 
 /** Recent filings worth a reader's time, newest first. */
+// In the first days after a calendar quarter companies only pre-announce, as Tesla does with deliveries.
+const tooEarly = (filed) => /-(01|04|07|10)-0\d$/.test(filed);
+
 export function listFilings(cik, recent) {
   return recent.form.flatMap((form, i) => {
     if (form !== '8-K' && !FORMS[form]) return [];
     const items = (recent.items[i] || '').split(',').filter((x) => x && x !== '9.01');
     const what = form === '8-K' ? [...new Set(items.map((x) => EVENTS[x]).filter(Boolean))].join(', ') || 'Company event' : FORMS[form];
     return [{
-      form, what, filed: recent.filingDate[i], period: recent.reportDate[i], results: items.includes('2.02'),
+      form, what, filed: recent.filingDate[i], period: recent.reportDate[i], id: recent.accessionNumber[i], results: items.includes('2.02') && !tooEarly(recent.filingDate[i]),
       url: `https://www.sec.gov/Archives/edgar/data/${cik}/${recent.accessionNumber[i].replace(/-/g, '')}/${recent.primaryDocument[i]}`,
     }];
   });
@@ -136,4 +162,34 @@ export async function fetchFilings({ ticker, cik }) {
       .sort((a, b) => (a.filed < b.filed ? 1 : -1)),
     latestReport: filings.find((f) => /^(10-[KQ]|20-F)$/.test(f.form)) ?? null,
   };
+}
+
+/**
+ * When a company will probably report next: its results dates from a year ago, plus a year.
+ * Companies keep to nearly the same calendar, so this is usually right to within a week.
+ */
+export function nextResults(filings, now = Date.now()) {
+  const dates = filings.filter((f) => f.results).map((f) => Date.parse(f.filed));
+  const reportedNear = (t) => dates.some((d) => Math.abs(d - t) < 30 * DAY);
+  const due = dates.map((d) => d + 364 * DAY).filter((t) => t > now - 10 * DAY && !reportedNear(t)).sort((a, b) => a - b)[0];
+  return due ? new Date(due).toISOString().slice(0, 10) : null;
+}
+
+/** New filings across the whole watchlist: { companies: { ticker: { filings, next } }, failed }. */
+export async function fetchFilingWatch(companies, prev) {
+  const results = await pooled(companies, 3, async ({ cik }) => {
+    const { filings: { recent } } = await getJSON(`https://data.sec.gov/submissions/CIK${pad(cik)}.json`);
+    const all = listFilings(cik, recent);
+    const since = new Date(Date.now() - 45 * DAY).toISOString().slice(0, 10);
+    return { next: nextResults(all), filings: all.filter((f) => f.filed >= since && f.form !== '6-K').slice(0, 8) };
+  });
+  const out = { companies: {}, failed: [] };
+  results.forEach((r, i) => {
+    const { ticker } = companies[i];
+    const value = r.status === 'fulfilled' ? r.value : prev?.companies[ticker];
+    if (value) out.companies[ticker] = value;
+    if (r.status === 'rejected') out.failed.push(ticker);
+  });
+  if (out.failed.length === companies.length) throw results[0].reason;
+  return out;
 }

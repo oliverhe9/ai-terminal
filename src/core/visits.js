@@ -30,4 +30,3 @@ export function isNew(item) {
   if (!item?.ts || (item.dateOnly && visit.first)) return false;
   return item.ts + (item.dateOnly ? DAY : 0) > visit.newSince;
 }
-export const countNew = (items) => items.filter(isNew).length;

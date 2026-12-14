@@ -13,7 +13,7 @@ export const age = (ts) => h('time', { 'data-ts': ts, title: new Date(ts).toLoca
 
 export function refreshAges() {
   const now = Date.now();
-  for (const el of document.querySelectorAll('[data-ts]')) el.textContent = (el.dataset.before ?? '') + ago(+el.dataset.ts, now);
+  for (const el of document.querySelectorAll('[data-ts]')) el.textContent = el.dataset.short ? timeAgo(+el.dataset.ts, now) : (el.dataset.before ?? '') + ago(+el.dataset.ts, now);
 }
 
 /** A row of mutually exclusive text buttons. `options` is [{ id, label }]. */
@@ -40,29 +40,36 @@ export function renderStatus(el, ...states) {
   if (broken) {
     el.classList.add('stale');
     el.dataset.ts = broken.fetchedAt;
-    el.dataset.before = 'Out of date, last updated ';
+    el.dataset.before = 'STALE, updated ';
     el.textContent = el.dataset.before + ago(broken.fetchedAt);
     el.title = `The last refresh failed (${broken.error}). Trying again automatically.`;
   } else if (dead) {
     el.classList.add('stale');
-    el.textContent = 'Can’t load this right now. Trying again.';
+    el.textContent = 'No data, retrying';
     el.title = dead.error;
   } else if (down.length) {
-    el.textContent = `${down.length} source${down.length > 1 ? 's' : ''} not responding`;
+    el.textContent = `${down.length} source${down.length > 1 ? 's' : ''} down`;
     el.title = `${down.join(', ')}. Showing their last known items.`;
   }
 }
 
-/** A titled section of a page. */
-export function createBlock({ title, note, tools, waiting = 'Loading…' }) {
+/**
+ * A panel: a title bar and a body that scrolls. `area` names its place in the page grid.
+ * Several can share one frame; see tabbed().
+ */
+export function createBlock({ title, note, tools, area = '', waiting = 'Loading…' }) {
   const status = h('span', { class: 'status' });
   const noteEl = h('span', { class: 'note' }, note);
-  const body = h('div', {}, h('p', { class: 'empty' }, waiting));
-  const el = h('section', { class: 'block', 'aria-label': title },
-    h('div', { class: 'head' }, h('h2', {}, title), noteEl, status, tools && h('div', { class: 'push' }, tools)), body);
+  const body = h('div', { class: 'body' }, h('p', { class: 'empty' }, waiting));
+  const extras = h('div', { class: 'push' }, status, tools);
   let drawn = '';
   return {
-    el, body,
+    title, body, noteEl, extras,
+    /** The panel on its own. Built on first use, since tabbed() may take the pieces instead. */
+    get el() {
+      this.frame ??= h('section', { class: `panel ${area}`, 'aria-label': title }, h('header', { class: 'bar' }, h('h2', {}, title), noteEl, extras), body);
+      return this.frame;
+    },
     setNote: (text) => { noteEl.textContent = text; },
     setStatus: (...states) => renderStatus(status, ...states),
     /** Redraws only if `data` changed, so reading is never interrupted. */
@@ -70,22 +77,35 @@ export function createBlock({ title, note, tools, waiting = 'Loading…' }) {
       const signature = JSON.stringify(data);
       if (signature === drawn) return;
       drawn = signature;
-      body.replaceChildren(...[build(data)].flat().filter(Boolean));
+      body.replaceChildren(...[build(data)].flat(Infinity).filter(Boolean));
     },
   };
 }
 
-const dot = (item) => isNew(item) && h('span', { class: 'new-dot', title: 'New since your last visit' });
-
-function byline(item) {
-  const n = item.also?.length ?? 0;
-  return h('div', { class: 'by' }, dot(item), item.source, ' · ', age(item.ts),
-    n > 0 && h('span', { title: item.also.map((a) => a.source).join(', ') }, ` · also in ${n === 1 ? item.also[0].source : `${n} other outlets`}`));
+/** One panel frame holding several blocks as tabs. Returns { el, show(index) }. */
+export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 } = {}) {
+  const tabs = blocks.map((b, i) => h('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => show(i) }, b.title));
+  function show(at) {
+    blocks.forEach((b, i) => {
+      tabs[i].setAttribute('aria-selected', String(i === at));
+      b.body.hidden = b.extras.hidden = i !== at;
+    });
+  }
+  show(first);
+  const el = h('section', { class: `panel ${area}`, 'aria-label': label },
+    h('header', { class: 'bar', role: 'tablist' }, tabs, blocks.map((b) => b.extras)), blocks.map((b) => b.body));
+  return { el, show };
 }
 
-/** One article. `lead` makes it the big one at the top. */
-export const story = (item, { lead = false, summary = true } = {}) => extLink(item.url, { class: lead ? 'lead-story' : 'story' },
-  h('div', { class: 'headline' }, item.title), summary && item.summary && h('p', {}, item.summary), byline(item));
+/** One article as a row: age, headline, outlet. `extra` goes before the headline. */
+export function story(item, { summary = false, extra = null } = {}) {
+  const n = item.also?.length ?? 0;
+  return extLink(item.url, { class: `row${isNew(item) ? ' new' : ''}` },
+    h('time', { class: 'time', 'data-ts': item.ts, 'data-short': 1, title: new Date(item.ts).toLocaleString() }, timeAgo(item.ts)),
+    h('div', {}, extra, h('span', { class: 'headline' }, item.title), ' ',
+      h('i', { title: n ? item.also.map((x) => x.source).join(', ') : null }, item.source, n > 0 && ` +${n}`),
+      summary && item.summary && h('p', {}, item.summary)));
+}
 
 /** A list that starts short and can be expanded. */
 export function expandable(items, row, first = 10) {

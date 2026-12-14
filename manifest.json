@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AI Terminal",
-  "version": "2.0.0",
-  "description": "See what is moving in tech and why, every time you open a new tab.",
+  "version": "3.0.0",
+  "description": "A terminal for the AI industry in every new tab: prices, filings, guidance, news and a daily AI lesson.",
   "minimum_chrome_version": "120",
   "chrome_url_overrides": { "newtab": "newtab.html" },
   "permissions": ["storage"],

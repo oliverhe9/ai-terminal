@@ -6,6 +6,7 @@
 // Add tickers to limit the run:  node scripts/download-filings.mjs NVDA AMD
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { COMPANIES } from '../config/companies.js';
+import { htmlToText as toText } from '../src/lib/text.js';
 
 const contact = process.env.SEC_CONTACT;
 if (!contact) {
@@ -27,19 +28,6 @@ async function get(url) {
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.text();
 }
-
-const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', apos: "'", rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', bull: '•' };
-const toText = (html) => html
-  .replace(/<(script|style|ix:header)[\s\S]*?<\/\1>/gi, '')
-  .replace(/<\/(p|div|tr|li|h\d)>|<br[^>]*>/gi, '\n')
-  .replace(/<\/t[dh]>/gi, ' ')
-  .replace(/<[^>]+>/g, '')
-  .replace(/&#x([\da-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16)))
-  .replace(/&#(\d+);/g, (_, x) => String.fromCodePoint(+x))
-  .replace(/&(\w+);/g, (w, e) => NAMED[e] ?? w)
-  .replace(/[ \t ​]+/g, ' ')
-  .replace(/ *\n\s*/g, '\n')
-  .trim();
 
 async function recentFilings(cik) {
   const { filings: { recent: r } } = JSON.parse(await get(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`));

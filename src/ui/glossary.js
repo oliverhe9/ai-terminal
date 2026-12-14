@@ -1,8 +1,8 @@
-// Underlines finance and tech terms and explains them on hover or focus.
+// Underlines AI and tech terms and explains them on hover or focus. Finance terms are left alone.
 import { GLOSSARY } from '../../config/glossary.js';
 import { h } from '../lib/dom.js';
 
-const lookup = new Map(GLOSSARY.flatMap((g) => [g.term, ...(g.also ?? [])].map((w) => [w.toLowerCase(), g])));
+const lookup = new Map(GLOSSARY.filter((g) => g.ai).flatMap((g) => [g.term, ...(g.also ?? [])].map((w) => [w.toLowerCase(), g])));
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PATTERN = new RegExp(`(?<![\\w-])(${[...lookup.keys()].sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\w-])`, 'gi');
 
