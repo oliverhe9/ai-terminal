@@ -5,6 +5,7 @@ export function h(tag, attrs = {}, ...children) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style') el.style.cssText = v; // allowed by the content policy, unlike the attribute
     else if (k.startsWith('--')) el.style.setProperty(k, v);
     else el.setAttribute(k, v === true ? '' : v);
   }

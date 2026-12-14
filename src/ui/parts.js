@@ -1,4 +1,5 @@
 // Pieces shared by every page.
+import { EDITION } from '../../config/edition.js';
 import { extLink, h, svg } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
 import { newYork } from '../core/market.js';
@@ -21,6 +22,9 @@ export function refreshAges() {
   const now = Date.now();
   for (const el of document.querySelectorAll('[data-ts]')) el.textContent = el.dataset.short ? timeAgo(+el.dataset.ts, now) : (el.dataset.before ?? '') + ago(+el.dataset.ts, now);
 }
+
+/** Shown with everything the AI wrote, in the public version. */
+export const aiNote = () => EDITION.store && h('p', { class: 'ai-note' }, 'Written by AI from public sources. It can be wrong. Not investment advice.');
 
 /** A row of mutually exclusive text buttons. `options` is [{ id, label }]. */
 export function choice(label, options, selected, onPick) {
@@ -85,23 +89,40 @@ export function createBlock({ title, note, tools, area = '', waiting = 'Loadingâ
       const before = new Set([...body.querySelectorAll('a.row')].map((a) => a.href));
       drawn = signature;
       body.replaceChildren(...[build(data)].flat(Infinity).filter(Boolean));
+      // A panel with nothing to tab to must still be scrollable from the keyboard.
+      if (body.querySelector('a, button, input, textarea, summary, [tabindex]')) body.removeAttribute('tabindex'); else body.tabIndex = 0;
       if (before.size) for (const a of body.querySelectorAll('a.row')) if (!before.has(a.href)) a.classList.add('arrived');
     },
   };
 }
 
+let frames = 0;
 /** One panel frame holding several blocks as tabs. Returns { el, show(index) }. */
 export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 } = {}) {
-  const tabs = blocks.map((b, i) => h('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => show(i) }, b.title));
+  const id = `panel-${++frames}`;
+  const tabs = blocks.map((b, i) => h('button', { class: 'tab', type: 'button', role: 'tab', id: `${id}-tab-${i}`, 'aria-controls': `${id}-${i}`, onclick: () => show(i) }, b.title));
+  blocks.forEach((b, i) => {
+    for (const [k, v] of Object.entries({ id: `${id}-${i}`, role: 'tabpanel', 'aria-labelledby': `${id}-tab-${i}` })) b.body.setAttribute(k, v);
+  });
   function show(at) {
     blocks.forEach((b, i) => {
       tabs[i].setAttribute('aria-selected', String(i === at));
+      tabs[i].tabIndex = i === at ? 0 : -1; // Tab enters the row once; the arrow keys move along it
       b.body.hidden = b.extras.hidden = i !== at;
     });
   }
+  const list = h('div', { class: 'tablist', role: 'tablist', 'aria-label': label, onkeydown: (e) => {
+    const from = tabs.indexOf(e.target);
+    const to = { ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (from < 0 || to === undefined) return;
+    e.preventDefault();
+    const at = (to + tabs.length) % tabs.length;
+    show(at);
+    tabs[at].focus();
+  } }, tabs);
   show(first);
   const el = h('section', { class: `panel ${area}`, 'aria-label': label },
-    h('header', { class: 'bar', role: 'tablist' }, tabs, blocks.map((b) => b.extras)), blocks.map((b) => b.body));
+    h('header', { class: 'bar' }, list, blocks.map((b) => b.extras)), blocks.map((b) => b.body));
   return { el, show };
 }
 

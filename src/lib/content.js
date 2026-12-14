@@ -55,7 +55,8 @@ function lessonBody(l) {
   need(!l.example || (isText(l.example.title) && texts(l.example.steps, 2)), 'example');
   need(!l.deeper || texts(l.deeper), 'deeper');
   need(l.wrong === undefined || isText(l.wrong), 'wrong');
-  try { need(isText(l.news) && new RegExp(l.news, 'i'), 'news'); } catch { need(false, 'news is not a valid pattern'); }
+  // Patterns run on every headline. One that repeats a repeated group could freeze the page.
+  try { need(isText(l.news) && l.news.length < 300 && !/\)[*+{]/.test(l.news) && new RegExp(l.news, 'i'), 'news'); } catch { need(false, 'news is not a valid pattern'); }
   return out;
 }
 

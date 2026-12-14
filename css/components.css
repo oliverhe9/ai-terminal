@@ -1,7 +1,12 @@
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
 ul, ol { list-style: none; }
-:focus-visible { outline: 1px solid var(--mark); outline-offset: -1px; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
+.tabs button[aria-current="page"]:focus-visible, .go:focus-visible { outline-color: var(--ink); }
+.page:focus { outline: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; z-index: 40; top: 4px; left: 4px; padding: 6px 10px; background: var(--mark); color: #0b0c0d; }
+.skip:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 ::selection { background: #5a4312; }
 * { scrollbar-width: thin; scrollbar-color: #39414a transparent; }
 .up { color: var(--up); }
@@ -21,7 +26,7 @@ ul, ol { list-style: none; }
 .find { position: relative; flex: 0 1 380px; display: flex; align-items: center; }
 .find input { width: 100%; height: 24px; padding: 0 9px; font: 12px var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); }
 .find input::placeholder { color: var(--ink-3); }
-.find input:focus { outline: none; border-color: var(--mark); }
+.find input:focus { border-color: var(--mark); }
 .results { position: absolute; z-index: 20; top: 32px; left: 0; width: max(100%, 560px); max-height: min(600px, 82vh); overflow-y: auto; background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 12px 32px #000c; padding-bottom: 4px; }
 .results h3 { font: 600 var(--tiny)/1 var(--mono); color: var(--ink-3); padding: 9px 10px 5px; text-transform: uppercase; }
 .hit { width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 4px 10px; }
@@ -42,6 +47,7 @@ ul, ol { list-style: none; }
 .bar h2 { font: 700 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .03em; }
 .bar .note { color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
 .bar .push { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tablist { align-self: stretch; display: flex; gap: 10px; }
 .bar .tab { align-self: stretch; display: flex; align-items: center; padding: 0 2px; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid transparent; border-top: 2px solid transparent; }
 .bar .tab:hover { color: var(--ink); }
 .bar .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--mark); }
@@ -60,6 +66,7 @@ ul, ol { list-style: none; }
 .more { display: block; width: 100%; padding: 6px var(--pad); color: var(--link); font-size: var(--small); }
 .more:hover { background: var(--hover); }
 .inline-link { color: var(--link); }
+a.inline-link { text-decoration: underline; text-decoration-color: #6cb2f780; text-underline-offset: 2px; }
 .inline-link:hover { text-decoration: underline; }
 
 /* Watchlist. Rows share the height, so every company is visible without scrolling. */
@@ -193,7 +200,7 @@ table.data tr.ratio td.down, table.data td.down { color: var(--down); }
 .task .a { margin: 8px 0 0 22px; max-width: 70ch; }
 .task input { width: 130px; height: 27px; padding: 0 8px; font: 13px var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); }
 .task textarea { display: block; width: 100%; min-height: 92px; padding: 8px; font: 13.5px/1.5 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); resize: vertical; }
-.task input:focus, .task textarea:focus { outline: none; border-color: var(--mark); }
+.task input:focus, .task textarea:focus { border-color: var(--mark); }
 .task .option { display: block; width: 100%; padding: 5px 9px; margin-bottom: 4px; border: 1px solid var(--line-strong); }
 .task .option:hover { background: var(--hover); }
 .task .option.right { border-color: var(--up); background: var(--up-bg); }
@@ -277,3 +284,14 @@ table.data tr.ratio td.down, table.data td.down { color: var(--down); }
 .example li { margin-top: 6px; }
 .example li::marker { color: var(--mark); font: 600 12px var(--mono); }
 .reading .sub { margin-top: 18px; }
+
+
+/* The public version: no prices, so each company shows its next results date */
+.side.no-prices .stock { grid-template-columns: 46px minmax(0, 1fr) auto; }
+.stock .next, .side-head .note { color: var(--ink-3); font: 11px var(--mono); }
+.side-head .note { margin-right: 8px; }
+.ai-note { padding: 6px var(--pad); color: var(--ink-3); font-size: var(--small); border-bottom: 1px solid var(--line); }
+.pad .ai-note, .reading .ai-note { padding: 6px 0; }
+.form input { height: 28px; padding: 0 9px; font: 13px var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--ink-3); margin-right: 8px; }
+.form label { display: block; }
+.form .prose { margin-bottom: 10px; }

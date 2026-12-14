@@ -62,7 +62,7 @@ const range = ([low, high]) => (low === high ? `~${money(low)}` : `${money(low)}
 /** Revenue guidance against actuals, read from the company's releases. Updates itself. */
 export function trackTable(record) {
   return h('table', { class: 'data' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'Quarter'), h('th', { class: 'num' }, 'Revenue guide'), h('th', { class: 'num' }, 'Actual'), h('th', { class: 'num' }, 'vs. mid'), h('th', {}, ''))),
+    h('thead', {}, h('tr', {}, h('th', {}, 'Quarter'), h('th', { class: 'num' }, 'Revenue guide'), h('th', { class: 'num' }, 'Actual'), h('th', { class: 'num' }, 'vs. mid'), h('th', {}, 'Result'))),
     h('tbody', {}, record.map((r) => {
       const mid = (r.guide[0] + r.guide[1]) / 2;
       const gap = growth(r.actual ?? NaN, mid);
@@ -77,7 +77,7 @@ export function trackTable(record) {
 /** Guidance against actuals from a written brief, for companies whose releases cannot be scored. */
 export function writtenTable(past, explain) {
   return h('table', { class: 'data' },
-    h('thead', {}, h('tr', {}, ['Period', 'Guide', 'Actual', ''].map((t) => h('th', {}, t)))),
+    h('thead', {}, h('tr', {}, ['Period', 'Guide', 'Actual', 'Result'].map((t) => h('th', {}, t)))),
     h('tbody', {}, past.map((p) => h('tr', {}, h('td', { class: 'text' }, p.period), h('td', { class: 'text' }, explain(p.said)), h('td', { class: 'text' }, explain(p.actual)), verdict(p.result)))));
 }
 
