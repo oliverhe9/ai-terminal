@@ -11,6 +11,7 @@ import { reportedSince, trackRecord } from '../../lib/guidance.js';
 import { explainMove, rankStories } from '../../lib/rank.js';
 import { companyFor, currentStatus, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
 import { createExplainer } from '../glossary.js';
+import { priceWidget } from '../tradingview.js';
 import { aiNote, choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
 import { go, goHome } from '../router.js';
 import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trackTable, varianceNotes, writtenTable } from './results.js';
@@ -38,7 +39,7 @@ function pricePanel(ticker, page) {
   const message = h('div', { class: 'chart-message' }, 'Loading chart');
   const facts = h('div', { class: 'facts' });
   const buttons = choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { setPref('range', r); show(r); });
-  const block = createBlock({ title: EDITION.prices ? 'Price' : 'Closing prices', area: 'price-panel', tools: buttons });
+  const block = createBlock({ title: EDITION.prices ? 'Price' : 'SEC closes', area: 'price-panel', tools: buttons });
   block.draw(1, () => h('div', { class: 'chart-fill' }, h('div', { class: 'chart-box', title: 'Scroll to zoom out to longer ranges. Drag to move. Right-click and drag to measure a change.' }, canvas, message), facts));
   let chart = null;
   let open = true;
@@ -75,7 +76,7 @@ function pricePanel(ticker, page) {
       const pct = pctChange(points.at(-1).value, base);
       const fact = (label, value, tone) => h('div', { class: tone }, h('span', {}, label), value);
       const fromHigh = pctChange(points.at(-1).value, meta.yearHigh);
-      const from = meta.source && h('p', { class: 'source' }, extLink(meta.source.url, { class: 'inline-link' }, meta.source.name), meta.asOf && ', published weeks late. For current prices, see Settings', '. Chart by ', extLink('https://www.tradingview.com/', { class: 'inline-link' }, 'TradingView'), '.');
+      const from = meta.source && h('p', { class: 'source' }, extLink(meta.source.url, { class: 'inline-link' }, meta.source.name), meta.asOf && ', published weeks late', '. Chart by ', extLink('https://www.tradingview.com/', { class: 'inline-link' }, 'TradingView'), '.');
       if (meta.asOf) {
         facts.replaceChildren(fact(`Close, ${shortDate(meta.asOf)}`, formatPrice(points.at(-1).value)), fact(`Since ${shortDate(points[0].time)}`, formatPct(pct), direction(pct)), from);
         return;
@@ -89,6 +90,10 @@ function pricePanel(ticker, page) {
   }
   page.follow(quoteKey(ticker), () => { if (currentStatus() === 'open') chart?.tick(quoteFor(ticker, '1D').price); });
   page.onClose(() => { open = false; stop(); chart?.destroy(); });
+  if (EDITION.widgets) { // the SEC's prices are loaded only if their tab is opened
+    block.onShow = () => { if (!chart) show(); };
+    return tabbed([priceWidget(companyFor(ticker)), block], { area: 'price-panel', label: 'Price' }).el;
+  }
   show();
   return block.el;
 }

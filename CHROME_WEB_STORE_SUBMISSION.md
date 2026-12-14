@@ -19,8 +19,8 @@ WHAT YOU GET
 • A daily briefing on the main AI industry news, with links to the sources
 • AI lessons for people without a technical background, each with exercises
 • 30 company pages with results, guidance and filings from the US Securities and Exchange Commission
-• Charts of past closing prices, from SEC files that come out weeks late
-• Current prices if you add your own free Twelve Data key (optional)
+• Price charts and quotes from TradingView, 15 minutes late
+• Prices in the company list if you add your own free Twelve Data key (optional)
 • Posts from OpenAI, Google DeepMind, Meta, NVIDIA and Mistral
 • AI research papers from arXiv, headlines from TechCrunch and discussions from Hacker News
 • A glossary of AI terms
@@ -28,7 +28,7 @@ WHAT YOU GET
 GOOD TO KNOW
 • The briefing, company notes and lessons are written by AI (Claude, made by Anthropic) from public sources. They can be wrong, so check the source before relying on them.
 • This is general information for learning. It is not investment advice.
-• Without a key, share prices are two to six weeks old.
+• Share prices are delayed. They are not for trading.
 • It is in English only.
 
 PRIVACY
@@ -49,7 +49,7 @@ AI Terminal is free and independent. It is not affiliated with or endorsed by Go
 | Support URL | `https://oliverhe.com/ai-terminal/support.html` |
 | Mature content | No |
 
-**Screenshot captions**, if you want them: 1. Briefing, AI labs and lessons on one screen. 2. Lessons with exercises. 3. Company results, guidance and past closing prices from SEC files. 4. Glossary, reading list and papers. 5. Your data stays in your browser.
+**Screenshot captions**, if you want them: 1. Briefing, AI labs and lessons on one screen. 2. Lessons with exercises. 3. Price charts, results and guidance for 30 companies. 4. Glossary, reading list and papers. 5. Your data stays in your browser.
 
 ## Privacy practices
 
@@ -95,12 +95,13 @@ The New Tab page shows public content that it downloads directly from these site
 
 ## Test instructions
 ```
-Install and open a new tab. No account is needed. Content loads within about 10 seconds. Current share prices are optional and need a free key from twelvedata.com, entered in Settings; everything else works without it. Click a company on the left for its page, "Learn AI" for lessons, and "Settings" for privacy information and data deletion.
+Install and open a new tab. No account is needed. Content loads within about 10 seconds. Price charts are TradingView widgets shown in a frame; no TradingView code runs in the extension. Prices in the company list are optional and need a free key from twelvedata.com, entered in Settings. Click a company on the left for its page, "Learn AI" for lessons, and "Settings" for privacy information and data deletion.
 ```
 
 ## Before you press Submit
-1. Twelve Data has confirmed in writing that its free plan may be used this way. See `I_MUST_DO_MANUALLY.md`.
-2. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
-3. You have loaded `dist/store` yourself and used it for a day.
-4. The [program policies](https://developer.chrome.com/docs/webstore/program-policies/policies) have not changed in a way that matters.
-5. In the submission window, untick automatic publishing if you want to choose the moment yourself.
+1. TradingView has confirmed in writing that its widgets may be shown in this extension. See `I_MUST_DO_MANUALLY.md`.
+2. Twelve Data has confirmed in writing that its free plan may be used this way. See `I_MUST_DO_MANUALLY.md`.
+3. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
+4. You have loaded `dist/store` yourself and used it for a day.
+5. The [program policies](https://developer.chrome.com/docs/webstore/program-policies/policies) have not changed in a way that matters.
+6. In the submission window, untick automatic publishing if you want to choose the moment yourself.

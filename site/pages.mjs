@@ -32,7 +32,7 @@ export const pages = (mail, { frontOnly = false } = {}) => [
   <li><strong>30 company pages</strong> with results, guidance and filings from the US Securities and Exchange Commission.</li>
   <li><strong>Posts and papers</strong> from AI labs, arXiv, TechCrunch and Hacker News.</li>
 </ul>
-<p>Company pages show past closing prices from SEC files, which come out weeks late.${frontOnly ? '' : ' For current prices, you can add your own free key from Twelve Data.'}</p>
+<p>Price charts and quotes come from TradingView and are 15 minutes late.</p>
 <h2>Good to know</h2>
 <ul>
   <li><strong>Written by AI.</strong> The briefing, company notes and lessons are written by Claude, an AI model made by Anthropic, from public sources. They can be wrong. Check the source before relying on them.</li>
@@ -78,6 +78,7 @@ ${table('Sites your browser contacts', ['Site', 'For'], [
     ['OpenAI, Google DeepMind, Meta (about.fb.com and engineering.fb.com), NVIDIA, Mistral', 'Their public posts'],
     ['arXiv', 'Research papers'],
     ['Algolia (hn.algolia.com)', 'Hacker News discussions'],
+    ['TradingView (tradingview-widget.com), when you open a company page or the Prices tab', 'Price charts and quotes, shown in a frame that TradingView runs. It receives your IP address, the extension’s address and which companies are shown. It <a href="https://www.tradingview.com/widget-docs/faq/data/">says</a> its widgets set no cookies and that it keeps IP addresses only briefly. We cannot see what you do in the frame. Its <a href="https://www.tradingview.com/privacy-policy/">privacy policy</a> applies'],
     ['Twelve Data (api.twelvedata.com), <strong>only if you add your own key</strong>', 'Share prices. It receives your key and the companies whose prices are shown, so it can link these requests to your Twelve Data account. Its <a href="https://twelvedata.com/privacy">privacy policy</a> applies'],
   ])}
 <p>If you click a link, that site opens in a new tab and its own policy applies.</p>
@@ -125,7 +126,7 @@ ${DRAFT}
 <h2>3. Not advice</h2>
 <p>AI Terminal is for learning and general information. It is not investment, financial, legal, tax or other professional advice, and nothing in it is an offer or recommendation to buy or sell anything. We are not registered as advisers. Words such as “beat” or “missed” compare a company’s results with its own earlier guidance and are not ratings.</p>
 <h2>4. Written by AI</h2>
-<p>The briefing, company notes, lessons and exercises are written by an AI model from public sources. Other figures are picked out of filings by software. Past closing prices come from SEC files, whose accuracy the SEC does not guarantee, and may be weeks old. Both can be wrong, incomplete or out of date. Check the original source before you rely on anything.</p>
+<p>The briefing, company notes, lessons and exercises are written by an AI model from public sources. Other figures are picked out of filings by software. Price charts and quotes come from TradingView and are delayed. Past closing prices come from SEC files, whose accuracy the SEC does not guarantee, and may be weeks old. Both can be wrong, incomplete or out of date. Check the original source before you rely on anything.</p>
 <h2>5. Other people’s content</h2>
 <p>Headlines, filings, papers and linked pages belong to their owners and come from their sites. We do not control them and are not responsible for them. A headline appearing here does not mean that we endorse its publisher, or that it endorses us.</p>
 <p>If you add a Twelve Data key, your agreement with Twelve Data covers the prices. Its free plan is for your own use only, so do not share or republish them.</p>
@@ -188,9 +189,9 @@ ${DATED}
 <p>Open Settings in AI Terminal and choose “Delete my data”.</p>
 <h3>A panel says “STALE” or “Source busy”. What does that mean?</h3>
 <p>That site did not answer. You are seeing the last saved copy, and it retries by itself.</p>
-<h3>Why are the share prices weeks old?</h3>
-<p>They come from public SEC files, which appear two to six weeks late. Showing current prices to everyone needs a paid licence.</p>
-<h3>How do I get current prices?</h3>
+<h3>Why are the share prices late?</h3>
+<p>TradingView’s free charts and quotes are 15 minutes late, because exchanges charge for showing real-time prices. Prices under “SEC closes” come from public files that appear two to six weeks late.</p>
+<h3>How do I see prices in the list of companies?</h3>
 <p>Create a free Basic account at <a href="https://twelvedata.com/pricing">twelvedata.com</a>, for your own personal use. Copy the API key it gives you into Settings in AI Terminal. Prices fill in over about six minutes and then update about every 25 minutes while the market is open. You can remove the key there at any time.</p>
 <h3>Something in a note or lesson is wrong.</h3>
 <p>Please tell us which page and what the source says, so that we can correct it.</p>
@@ -209,7 +210,8 @@ ${DATED}
 <h2>Sources</h2>
 <ul>
   <li><strong>SEC EDGAR:</strong> public company filings, and closing prices from the fails-to-deliver files, from the US Securities and Exchange Commission.</li>
-  <li><strong>Twelve Data:</strong> current share prices, only for people who add their own key.</li>
+  <li><strong>TradingView:</strong> price charts and quotes, shown in TradingView’s own frames.</li>
+  <li><strong>Twelve Data:</strong> share prices in the list of companies, only for people who add their own key.</li>
   <li><strong>arXiv:</strong> paper details. Thank you to arXiv for use of its open access interoperability. arXiv does not endorse this project.</li>
   <li><strong>TechCrunch:</strong> headlines from its public feed, each linked to the original article.</li>
   <li><strong>OpenAI, Google DeepMind, Meta, NVIDIA and Mistral:</strong> post titles from their public feeds, each linked to the original.</li>

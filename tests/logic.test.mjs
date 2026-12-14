@@ -319,6 +319,7 @@ test('the public version asks only for the sites it uses', async () => {
   // Twelve Data accepts requests from any page, so it needs no permission. It is used only with the reader's key.
   assert.deepEqual([...connect].sort(), [...allowed, 'https://api.twelvedata.com'].sort());
   assert.doesNotMatch(policy, /unsafe|\*|http:/);
+  assert.match(policy, /frame-src https:\/\/www\.tradingview-widget\.com;/); // the only page it may show in a frame
   assert.deepEqual(manifest.permissions, ['storage']);
   const { FAST_FEEDS, LAB_FEEDS, NEWS_FEEDS } = await import('../store/config/feeds.js');
   for (const f of [...FAST_FEEDS, ...LAB_FEEDS, ...NEWS_FEEDS]) assert.ok(allowed.includes(new URL(f.url).origin), f.url);
@@ -326,7 +327,7 @@ test('the public version asks only for the sites it uses', async () => {
 
 test('the public version is nobody\'s in particular and sends no searches', async () => {
   const { EDITION } = await import('../store/config/edition.js');
-  assert.deepEqual(EDITION, { store: true, prices: false, pressSearch: false, name: '' });
+  assert.deepEqual(EDITION, { store: true, prices: false, widgets: true, pressSearch: false, name: '' });
   const { searchStocks } = await import('../store/providers/search.js');
   assert.deepEqual(await searchStocks('anything'), []);
 });

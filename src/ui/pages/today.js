@@ -17,6 +17,7 @@ import { direction, formatCount, formatPct } from '../../lib/format.js';
 import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
 import { deskPanel } from '../desk.js';
+import { priceTable } from '../tradingview.js';
 import { aiNote, choice, createBlock, expandable, flash, story, tabbed, timeline } from '../parts.js';
 import { go } from '../router.js';
 
@@ -182,7 +183,7 @@ function newsPanel() {
     draw();
   }
   for (const key of ['wire', 'news', 'labPosts', 'watch']) subscribe(key, load);
-  const blocks = EDITION.prices ? [top, briefingBlock(), latest, calendarBlock()] : [briefingBlock(), top, calendarBlock()];
+  const blocks = EDITION.prices ? [top, briefingBlock(), latest, calendarBlock()] : [briefingBlock(), top, ...(EDITION.widgets ? [priceTable()] : []), calendarBlock()];
   return tabbed(blocks, { area: 'news', label: 'News' }).el;
 }
 

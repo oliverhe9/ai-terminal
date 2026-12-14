@@ -11,7 +11,8 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 ## Two versions
 - This folder is the owner's **personal version**. The **store version** is the same code with the files in `store/` laid over it. `EDITION` (`config/edition.js`) says what each can do.
 - The store version must never contact Yahoo, or an outlet whose terms do not allow public use, and must never send typed text anywhere. Read a source's terms before adding it to `store/config/feeds.js`.
-- Its prices (`store/providers/stocks.js`) are SEC closing prices, from the fails-to-deliver files, or Twelve Data's with the reader's own key. `EDITION.prices` is true only with a key, so check both modes. The free plan allows 8 requests a minute and 800 a day: `take()` counts them.
+- Without a key, its charts and quotes are TradingView's widgets in frames (`src/ui/tradingview.js`), which `EDITION.widgets` turns off. Keep their logo and credit. Load the frame address, never their script. `exchange` in `config/companies.js` must be right for each company.
+- Its own prices (`store/providers/stocks.js`) are SEC closing prices, from the fails-to-deliver files, or Twelve Data's with the reader's own key. `EDITION.prices` is true only with a key, so check both modes. The free plan allows 8 requests a minute and 800 a day: `take()` counts them.
 - Its content policy forbids inline styles, so set styles through `h()` or the CSSOM.
 - **A feature that reads, stores or sends something new** changes `DATA_MAP.md`, the privacy policy in `site/pages.mjs`, `src/ui/pages/settings.js` and `CHROME_WEB_STORE_SUBMISSION.md` in the same commit. Keep the "draft" marker on legal pages until the owner says a lawyer has reviewed them.
 - Never write the contact email into a file. `build-site.mjs` reads it from `CONTACT_EMAIL`.

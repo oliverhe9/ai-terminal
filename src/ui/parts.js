@@ -110,6 +110,7 @@ export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 }
       tabs[i].tabIndex = i === at ? 0 : -1; // Tab enters the row once; the arrow keys move along it
       b.body.hidden = b.extras.hidden = i !== at;
     });
+    blocks[at].onShow?.();
   }
   const list = h('div', { class: 'tablist', role: 'tablist', 'aria-label': label, onkeydown: (e) => {
     const from = tabs.indexOf(e.target);

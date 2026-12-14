@@ -40,7 +40,7 @@ function priceKeyForm() {
     await remove([...(await readAll()).keys()].filter((k) => /^(quotes$|base:|chart:)/.test(k)));
     location.reload();
   } }, 'Save key');
-  return [prose('Company pages show closing prices published by the SEC, which are a few weeks old. For current prices, use your own free key:'),
+  return [prose('Charts and the Prices tab come from TradingView, 15 minutes late. To see prices in the watchlist and the day’s movers as well, use your own free key:'),
     h('ol', { class: 'points' }, h('li', {}, 'Create a free account at ', extLink('https://twelvedata.com/pricing', { class: 'inline-link' }, 'twelvedata.com'), ' (the Basic plan, for personal use).'), h('li', {}, 'Copy the API key it gives you and paste it here.')),
     h('label', { for: 'price-key', class: 'sub' }, 'Twelve Data API key (optional)'), h('div', {}, key, save), note,
     prose('The key is saved in this browser and sent only to Twelve Data, which can also see your IP address. The watchlist fills in over about six minutes.')];
@@ -74,7 +74,7 @@ export function settingsPage() {
   const privacy = createBlock({ title: 'Privacy' });
   privacy.draw(1, () => h('div', { class: 'pad' },
     prose('AI Terminal has no accounts, ads, analytics or tracking, and it cannot see the pages you visit. What you type in its search box is matched in your browser and goes nowhere.'),
-    prose('To show content, your browser requests it from the sites listed under Sources. As with any website, each one can see your IP address and browser type. Opening a company page asks the SEC for that company’s filings. If you add a price key, Twelve Data receives it along with the companies shown. No cookies are sent.'),
+    prose('To show content, your browser requests it from the sites listed under Sources. As with any website, each one can see your IP address and browser type. Opening a company page asks the SEC for that company’s filings. Opening a company page or the Prices tab shows a frame from TradingView, which sees your IP address and which companies are shown. If you add a price key, Twelve Data receives it along with the companies shown. No cookies are sent.'),
     h('p', { class: 'prose' }, site('privacy.html', 'Privacy policy'), ' · ', site('terms.html', 'Terms of use'), ' · ', site('accessibility.html', 'Accessibility'), ' · ', site('support.html', 'Help and contact')),
     sub('Not advice'),
     prose('This is for learning and general information. It is not investment, financial, legal or other professional advice, and nothing here is a recommendation to buy or sell anything. Check the original source before relying on a figure.'),
@@ -85,10 +85,10 @@ export function settingsPage() {
   const row = (title, note) => h('li', {}, h('b', {}, title), ` ${note}`);
   sources.draw(1, () => h('div', { class: 'pad' }, h('ul', { class: 'points' },
     row('SEC:', 'filings, financials, earnings releases and past closing prices. The SEC does not guarantee that those prices match other sources.'),
-    row('Twelve Data:', 'current prices, only if you add your own key.'),
+    row('Twelve Data:', 'prices in the watchlist, only if you add your own key.'),
     row(`${NEWS_FEEDS.map((f) => f.name).join(', ')}:`, 'headlines from its public feed. Every headline opens the original article.'),
     row(`${[...new Set(LAB_FEEDS.map((f) => f.name))].join(', ')}:`, 'posts from their public feeds.'),
-    row('TradingView:', 'the charting software, Lightweight Charts™, Copyright 2026 TradingView, Inc.'),
+    row('TradingView:', 'price charts and quotes, shown in its own frames and 15 minutes late; and the charting software, Lightweight Charts™, Copyright 2026 TradingView, Inc.'),
     row('arXiv:', 'research papers. Thank you to arXiv for use of its open access interoperability.'),
     row('Hacker News:', 'discussions, through its public search service by Algolia.'),
     row('GitHub:', 'hosts the briefing, notes and lessons.')),
