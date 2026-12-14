@@ -21,13 +21,13 @@ writeFileSync(page, html);
 
 const files = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
   .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/')).sort();
-const entries = files.map((path) => ({ name: path.slice(path.indexOf('dist/store/') + 11), data: readFileSync(path) }));
+const entries = files.map((path) => ({ name: path.slice(path.indexOf('dist/store/') + 11).replace(/^\/+/, ''), data: readFileSync(path) }));
 
 // Nothing may mention a source that the public version does not use.
 const BANNED = /https?:\/\/[^'"`]*(yahoo\.com|news\.google|bloomberg|dowjones|ft\.com|theglobeandmail|anthropic\.com\/news|nytimes)|innerHTML|\beval\(|new Function/i;
 const bad = entries.filter((e) => /\.(js|html|json)$/.test(e.name) && !e.name.startsWith('data/') && BANNED.test(e.data.toString()));
 for (const e of bad) console.error(`BANNED TEXT in ${e.name}: ${e.data.toString().match(BANNED)[0]}`);
-if (bad.length) process.exit(1);
+if (bad.length || !entries.some((e) => e.name === 'manifest.json')) process.exit(1);
 
 /** A plain zip file, so the project needs no packages. */
 function zip(list) {
