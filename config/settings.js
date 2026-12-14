@@ -21,7 +21,8 @@ export const SETTINGS = {
   // Company charts and news are cached on demand and dropped after this long.
   detailCacheMaxAge: 3 * 24 * HOUR,
 
-  fetchTimeout: 15_000,
+  fetchTimeout: 8_000,       // one slow source holds its panel back at most this long
+  slowFetchTimeout: 15_000,  // for arXiv, which often takes several seconds
 
   // % move at which the green/red tint reaches full strength, per period.
   tintFullAt: { '1D': 5, '5D': 12, '1M': 25, YTD: 80 },

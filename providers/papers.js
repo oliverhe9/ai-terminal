@@ -1,3 +1,4 @@
+import { SETTINGS } from '../config/settings.js';
 import { PAPERS } from '../config/sources.js';
 import { getJSON, getText, pooled } from '../src/core/http.js';
 import { parseFeed } from '../src/lib/rss.js';
@@ -30,7 +31,7 @@ export const scorePaper = ({ title, summary }) =>
 /** New submissions, ranked by the keywords in config. */
 async function arxiv() {
   const q = PAPERS.arxivCategories.map((c) => `cat:${c}`).join('+OR+');
-  const xml = await getText(`https://export.arxiv.org/api/query?search_query=${q}&sortBy=submittedDate&sortOrder=descending&max_results=${PAPERS.arxivFetch}`);
+  const xml = await getText(`https://export.arxiv.org/api/query?search_query=${q}&sortBy=submittedDate&sortOrder=descending&max_results=${PAPERS.arxivFetch}`, SETTINGS.slowFetchTimeout);
   const items = parseFeed(xml);
   if (!items.length) throw new Error('arXiv returned no papers');
   return items

@@ -1,17 +1,17 @@
 import { SETTINGS } from '../../config/settings.js';
 
-async function request(url) {
+async function request(url, timeout = SETTINGS.fetchTimeout) {
   // Cookies are never sent, so feeds cannot tie requests to a signed-in account.
   const res = await fetch(url, {
     credentials: 'omit',
     cache: 'no-cache',
-    signal: AbortSignal.timeout(SETTINGS.fetchTimeout),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).hostname}`);
   return res;
 }
 
-export const getText = async (url) => (await request(url)).text();
+export const getText = async (url, timeout) => (await request(url, timeout)).text();
 export const getJSON = async (url) => (await request(url)).json();
 
 /** Runs `fn` over `items` a few at a time. Resolves like Promise.allSettled. */

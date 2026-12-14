@@ -39,8 +39,8 @@ export const FEED_LIMITS = {
 // Outlets to hide from Google News results (low-effort or auto-generated pages).
 export const BLOCKED_OUTLETS = ['FourWeekMBA', 'Fello AI', 'Celebrity Net Worth'];
 
-// Headlines to hide from Google News results (quote pages that are not stories).
-export const BLOCKED_HEADLINES = /stock price, news, quote|stock quote price and forecast/i;
+// Headlines to hide from Google News results (quote pages and broken titles).
+export const BLOCKED_HEADLINES = /stock price, news, quote|stock quote price and forecast|^[a-z]+(_[a-z]+)+$/i;
 
 export const HACKER_NEWS = {
   // Each term is searched in story titles only, then the results are merged.
