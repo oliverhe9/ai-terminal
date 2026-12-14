@@ -34,7 +34,17 @@ const READERS = {
   'anthropic-page': async (f) => parseAnthropicPage(await getText(f.url)),
 };
 
+/**
+ * False when Chrome has not granted the feed's site, as after an update that added one and before
+ * the extension is reloaded. Asking anyway would only log an error.
+ */
+async function permitted(url) {
+  const ask = globalThis.chrome?.permissions?.contains;
+  return !ask || ask.call(chrome.permissions, { origins: [`${new URL(url).origin}/*`] });
+}
+
 export async function readFeed(feed) {
+  if (!await permitted(feed.url)) throw new Error('Chrome has not granted this site yet');
   let items = await READERS[feed.type](feed);
   if (feed.only) items = items.filter((i) => feed.only.test(i.url));
   return items.slice(0, feed.keepDays ? FEED_LIMITS.perKept : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary }) => ({

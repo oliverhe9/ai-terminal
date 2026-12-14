@@ -5,7 +5,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 ## Commands
 - `node scripts/check-sources.mjs`: calls every live source. Must pass before calling work done.
 - `npm test`: logic tests (no network).
-- To see a change: reload the extension in `chrome://extensions`, then open a new tab.
+- To see a change: reload the extension in `chrome://extensions`, then open a new tab. **Raise `version` in `manifest.json` whenever it changes**: Chrome keeps the old site permissions until a reload, and `src/ui/update.js` then offers one.
 - `node scripts/build-store.mjs`: builds the public version into `dist/store/` and a zip. `node scripts/build-site.mjs` builds its website.
 
 ## Two versions

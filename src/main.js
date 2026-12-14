@@ -6,6 +6,7 @@ import { addVisitor, defineAll, ON_DEMAND } from './resources.js';
 import { h } from './lib/dom.js';
 import { startLive } from './core/live.js';
 import { setupGreeting } from './ui/live.js';
+import { offerReload } from './ui/update.js';
 import { setupIndices, setupMasthead } from './ui/masthead.js';
 import { refreshAges } from './ui/parts.js';
 import { go, goHome, onNavigate } from './ui/router.js';
@@ -88,5 +89,6 @@ performance.mark('drawn');
 
 start();
 if (EDITION.prices) attempt('live prices', startLive);
+attempt('update check', offerReload);
 prune(ON_DEMAND, SETTINGS.detailCacheMaxAge);
 setInterval(refreshAges, 30_000);
