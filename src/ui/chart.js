@@ -11,7 +11,7 @@ export function priceChart(el) {
     grid: { vertLines: { color: css('--panel-head') }, horzLines: { color: css('--panel-head') } },
     crosshair: { mode: CrosshairMode.Magnet, vertLine: { color: css('--accent-dim'), labelBackgroundColor: css('--accent-dim') }, horzLine: { color: css('--accent-dim'), labelBackgroundColor: css('--accent-dim') } },
     rightPriceScale: { borderColor: css('--border') },
-    timeScale: { borderColor: css('--border') },
+    timeScale: { borderColor: css('--border'), rightOffset: 2 },
     localization: { priceFormatter: formatPrice },
   });
   const series = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false });

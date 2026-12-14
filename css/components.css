@@ -64,6 +64,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .chips button:hover { color: var(--text-strong); border-color: var(--border-strong); }
 .chips button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-bg); }
 
+@media (max-width: 1599px) {
+  .chips { gap: 3px; }
+  .chips button { font-size: var(--size-xs); padding: 4px; }
+}
+
 /* Rows */
 .item { width: 100%; min-height: var(--row); display: flex; align-items: center; gap: 8px; padding: 0 var(--pad); border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
 .item:hover { background: var(--hover); }
@@ -90,6 +95,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .votes { flex: none; width: 34px; font: 600 var(--size-sm)/1 var(--mono); color: var(--accent); text-align: right; }
 .talk { padding-right: 0; }
 .talk .link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; align-self: stretch; }
+.talk .title { flex: 1; }
 .talk .link:visited .title { color: var(--text-dim); }
 .comments { flex: none; align-self: stretch; min-width: 62px; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--pad); font: var(--size-xs)/1 var(--mono); color: var(--text-dim); }
 .comments:hover { color: var(--accent); }

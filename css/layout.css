@@ -52,13 +52,10 @@ body {
   #panel-papers { grid-area: 5 / 2 / 9 / 3; }
   #panel-discuss { grid-area: 9 / 2 / 13 / 3; }
 }
-@media (max-width: 1400px) {
-  :root { --watchlist-width: 296px; }
-}
 /* Short windows: let the main area scroll rather than crush the panels. */
-@media (max-height: 620px) {
+@media (max-height: 540px) {
   .main { overflow-y: auto; }
-  .grid { height: 760px; }
+  .grid { height: 640px; }
 }
 
 .detail {
