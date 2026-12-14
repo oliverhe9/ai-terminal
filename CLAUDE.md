@@ -27,7 +27,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - Refresh runs only in visible tabs. Web Locks stop two tabs fetching the same thing; `storage.onChanged` shares the result.
 - Charts, company news, filings and looked-up quotes are defined on demand. They refresh only while a page uses `follow(key, fn)`, and are pruned after 3 days.
 - **Live prices:** `providers/stream.js` reads Yahoo's stream and `src/core/live.js` merges it into `quotes` once a second. Handlers of `quotes` therefore run every second: change text in place, and never reorder rows under the pointer.
-- **Breaking news:** `fetchWire` polls `FAST_FEEDS` every 45 s. `src/lib/breaking.js` builds the strip and decides what is major, from `MAJOR` in `config/sources.js`.
+- **Breaking news:** `fetchWire` polls `FAST_FEEDS` every 45 s. `src/lib/breaking.js` decides what is major, from `MAJOR` in `config/sources.js`. Major items from the last two hours are pinned above Top news. The reader does not want moving headlines.
 - `createBlock` makes a panel and `tabbed` puts several in one frame (`src/ui/parts.js`). Page grids are in `css/layout.css`.
 - `src/ui/router.js` shows one page at a time and uses `history.pushState`, so Chrome's Back button works. The URL never changes.
 
@@ -49,6 +49,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **SEC numbers** (`providers/filings.js`): companies use different tags for one line, so metrics list several. Revenue takes the largest, because power companies tag customer contracts apart from the total. Quarters missing from filings are worked out from year-to-date totals. Foreign filers have yearly data only.
 - **Releases** (`providers/release.js`): finds the EX-99 exhibit of each results 8-K and picks out highlights, guidance and a quote by rules. `src/lib/guidance.js` turns the wording into a revenue range and scores it. It skips full-year and single-segment figures. After changing either, compare results with the verdicts in `data/briefs.json`.
 - **SEC access:** `data.sec.gov` is open to scripts. `www.sec.gov` refuses scripts that give no contact address, but works from the extension.
+- **News order:** `rankStories` picks the top stories, and `timeline` shows them newest first under day headings. Bold means several outlets carried it or it is major. Never show a list in score order: the times then look random.
 - **SEC pacing:** the SEC refuses clients above about 10 requests a second, so `http.js` spaces them with a lock shared by all tabs.
 - **Chart:** `src/ui/chart.js` calls `onPastEdge` when the reader zooms or drags past the oldest price, and the company page loads the next longer range.
 - **Chrome's footer** on the New Tab page cannot be removed by an extension. The user can right-click it to hide it.

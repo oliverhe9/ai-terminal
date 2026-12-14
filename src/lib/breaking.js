@@ -14,7 +14,7 @@ export const aboutWhom = (title) => NAMES.find((n) => n.find.test(title)) ?? nul
 export const isMajor = (item) => trustOf(item.source) >= 2 && !isClickbait(item.title) && MAJOR.test(item.title) && Boolean(aboutWhom(item.title));
 
 /**
- * The newest headlines for the strip under the top bar, newest first:
+ * Headlines from trusted outlets and key filings, newest first:
  * [{ title, source, url, ts, ticker, major }]. `watch` is the filing watch data.
  */
 export function wireItems(stories, watch, { now = Date.now(), maxAge = 36 * HOUR, limit = 30 } = {}) {

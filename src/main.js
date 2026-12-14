@@ -4,7 +4,7 @@ import { startVisit } from './core/visits.js';
 import { addVisitor, defineAll, ON_DEMAND } from './resources.js';
 import { h } from './lib/dom.js';
 import { startLive } from './core/live.js';
-import { setupGreeting, setupStrip } from './ui/live.js';
+import { setupGreeting } from './ui/live.js';
 import { setupIndices, setupMasthead } from './ui/masthead.js';
 import { refreshAges } from './ui/parts.js';
 import { go, goHome, onNavigate } from './ui/router.js';
@@ -38,7 +38,6 @@ attempt('search', setupSearch);
 attempt('indices', setupIndices);
 attempt('masthead', setupMasthead);
 attempt('greeting', setupGreeting);
-attempt('strip', setupStrip);
 
 // These are built once and kept, so going back is instant and keeps your place.
 const KEPT = { today: todayPage, labs: labsPage, library: libraryPage };

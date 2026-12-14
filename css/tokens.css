@@ -7,12 +7,12 @@
   --bar: #171a1d;       /* panel title bars */
   --raised: #1b1f23;
   --hover: #20262b;
-  --line: #23282d;
+  --line: #1f2428;
   --line-strong: #3a4249;
 
   --ink: #e6e8ea;
   --ink-2: #a9b1b8;
-  --ink-3: #737d86;
+  --ink-3: #7f8992;
 
   --mark: #f5a524;      /* selection, tickers, new items */
   --link: #6cb2f7;
@@ -26,10 +26,10 @@
 
   --tiny: 10.5px;
   --small: 11.5px;
-  --body: 12.5px;
+  --body: 13px;
   --read: 14px;
 
-  --gap: 3px;
-  --pad: 9px;
-  --side: 322px;
+  --gap: 5px;
+  --pad: 12px;
+  --side: 332px;
 }

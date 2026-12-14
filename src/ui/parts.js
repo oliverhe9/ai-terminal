@@ -1,7 +1,12 @@
 // Pieces shared by every page.
 import { extLink, h, svg } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
+import { newYork } from '../core/market.js';
 import { isNew } from '../core/visits.js';
+import { isMajor } from '../lib/breaking.js';
+
+const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const ago = (ts, now) => {
   const t = timeAgo(ts, now);
@@ -99,14 +104,37 @@ export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 }
   return { el, show };
 }
 
-/** One article as a row: age, headline, outlet. `extra` goes before the headline. */
-export function story(item, { summary = false, extra = null } = {}) {
+/**
+ * One article as a row: when and where in the margin, the headline beside it. `extra` goes
+ * before the headline. `clock` shows the time of day, for lists that have day headings.
+ */
+export function story(item, { summary = false, extra = null, clock = false } = {}) {
   const n = item.also?.length ?? 0;
-  return extLink(item.url, { class: `row${isNew(item) ? ' new' : ''}` },
-    h('time', { class: 'time', 'data-ts': item.ts, 'data-short': 1, title: new Date(item.ts).toLocaleString() }, timeAgo(item.ts)),
-    h('div', {}, extra, h('span', { class: 'headline' }, item.title), ' ',
-      h('i', { title: n ? item.also.map((x) => x.source).join(', ') : null }, item.source, n > 0 && ` +${n}`),
-      summary && item.summary && h('p', {}, item.summary)));
+  const when = { class: 'time', title: new Date(item.ts).toLocaleString() };
+  return extLink(item.url, { class: `row${isNew(item) ? ' new' : ''}${clock && (n || isMajor(item)) ? ' big' : ''}` },
+    h('div', { class: 'when' },
+      clock ? h('time', when, item.dateOnly ? '' : clockTime.format(item.ts)) : h('time', { ...when, 'data-ts': item.ts, 'data-short': 1 }, timeAgo(item.ts)),
+      h('i', { title: [item.source, ...(item.also ?? []).map((x) => x.source)].join(', ') }, item.source.replace(/\.com$/, ''), n > 0 && ` +${n}`)),
+    h('div', {}, extra, h('span', { class: 'headline' }, item.title), summary && item.summary && h('p', {}, item.summary)));
+}
+
+/** The New York day of an article. Some sources give a date without a time. */
+const dayOf = (item) => (item.dateOnly ? new Date(item.ts).toISOString().slice(0, 10) : newYork(item.ts).date);
+
+/** Articles newest first, under a heading for each New York day. */
+export function timeline(items, options = () => ({}), first = 40) {
+  const today = newYork(Date.now()).date;
+  const yesterday = newYork(Date.now() - 86_400_000).date;
+  const rows = (list, before) => list.flatMap((item, i) => {
+    const day = dayOf(item);
+    const last = i ? list[i - 1] : before;
+    const name = day === today ? 'Today' : day === yesterday ? 'Yesterday' : dayName.format(Date.parse(day));
+    return [(!last || dayOf(last) !== day) && h('h3', { class: 'day' }, name), story(item, { clock: true, ...options(item) })];
+  });
+  const sorted = [...items].sort((a, b) => dayOf(b).localeCompare(dayOf(a)) || b.ts - a.ts);
+  if (sorted.length <= first) return rows(sorted);
+  const button = h('button', { class: 'more', type: 'button', onclick: () => button.replaceWith(...rows(sorted.slice(first), sorted[first - 1]).filter(Boolean)) }, `Show ${sorted.length - first} more`);
+  return [rows(sorted.slice(0, first)), button];
 }
 
 /** A list that starts short and can be expanded. */
