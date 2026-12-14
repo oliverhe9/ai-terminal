@@ -36,7 +36,7 @@ export const SETTINGS = {
   secSpacing: 130,           // pause between SEC requests, which allows about 10 a second
 
   // The public version's website: privacy policy, terms and help. Its source is in site/.
-  siteUrl: 'https://oliverhe9.github.io/ai-terminal/',
+  siteUrl: 'https://oliverhe.com/ai-terminal/',
 
   // The typed greeting. Times are New York and Toronto time, as minutes after midnight.
   greetings: [

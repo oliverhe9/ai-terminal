@@ -13,7 +13,7 @@ In order. Items 1 to 7 come before you submit.
    $env:CONTACT_EMAIL="you@example.com"; node scripts/build-site.mjs
    ```
 4. **See a lawyer for an hour.** The questions are in `AUDIT_REPORT.md`. Ask about the source terms first. The legal pages stay marked as drafts until then.
-5. **Put the website online.** Say so and I can do it, using GitHub Pages. It can use your domain, oliverhe.com. It makes your name and contact address public.
+5. **Put the privacy, terms and help pages online.** They go at oliverhe.com/ai-terminal/. They wait for item 3, because each shows your contact address, and for item 4.
 6. **Protect the accounts.** Whoever gets into them can reach every user.
    - 2-step verification is on for GitHub and Google. Prefer a passkey or an app over text messages, and save the backup codes offline.
    - Turn it on for your Claude account's sign-in as well: its daily task writes what users read.

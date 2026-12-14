@@ -60,7 +60,7 @@ Correction to the first inventory: it reported about 100 quoted passages from re
 | GitHub | Hosts our files. Heavy automated traffic is not allowed | Low at small scale |
 
 ## Your checklist items that do not apply
-There is no server, database, sign-in, payment, form, upload, user content, email list, analytics, cookie, advertising, embed, content script or message handler. The one key is the user's own, kept in their browser. So sections 1B, 3.3 (cookies), 3.4 (refunds), 3.5 (form consent) and 3.7 (analytics) need nothing now. GitHub Pages does not allow custom security headers; the pages carry a content policy of their own instead, and GitHub supplies HTTPS.
+There is no server, database, sign-in, payment, form, upload, user content, email list, analytics, cookie, advertising, embed, content script or message handler. The one key is the user's own, kept in their browser. So sections 1B, 3.3 (cookies), 3.4 (refunds), 3.5 (form consent) and 3.7 (analytics) need nothing now. The pages carry a content policy of their own, and Vercel supplies HTTPS.
 
 ## Laws, in one line each
 Best reading, for the lawyer to confirm.
@@ -79,7 +79,7 @@ Best reading, for the lawyer to confirm.
 
 ## Questions for you
 1. `[CONFIRM: contact]` Which address should the public see?
-2. Answered: you pay yearly for oliverhe.com, so it is yours while you renew it. `[CONFIRM: site address]` Should the website be there, or on GitHub's free address?
+2. Answered: you pay yearly for oliverhe.com, so it is yours while you renew it. The website goes at oliverhe.com/ai-terminal/, as you chose.
 3. `[CONFIRM: French]` Do you want French versions of the website and listing?
 4. `[CONFIRM: data box]` See "Data usage" in `CHROME_WEB_STORE_SUBMISSION.md`.
 5. `[CONFIRM: email retention]` The policy promises to delete support email within 24 months. Will you do that?

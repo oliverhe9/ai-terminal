@@ -45,8 +45,8 @@ AI Terminal is free and independent. It is not affiliated with or endorsed by Go
 | Language | English |
 | Store icon | `icons/icon128.png` |
 | Screenshots (1280×800) | The five files in `store-assets/`, in order |
-| Homepage URL | `https://oliverhe9.github.io/ai-terminal/` |
-| Support URL | `https://oliverhe9.github.io/ai-terminal/support.html` |
+| Homepage URL | `https://oliverhe.com/ai-terminal/` |
+| Support URL | `https://oliverhe.com/ai-terminal/support.html` |
 | Mature content | No |
 
 **Screenshot captions**, if you want them: 1. Briefing, AI labs and lessons on one screen. 2. Lessons with exercises. 3. Company results, guidance and past closing prices from SEC files. 4. Glossary, reading list and papers. 5. Your data stays in your browser.
@@ -82,7 +82,7 @@ The New Tab page shows public content that it downloads directly from these site
 - Leave every other category unticked.
 - Tick all three certifications. All are true of this code: no sale or transfer to third parties outside approved uses, no unrelated use, no use for creditworthiness or lending.
 
-**Privacy policy URL:** `https://oliverhe9.github.io/ai-terminal/privacy.html` (it must be online first)
+**Privacy policy URL:** `https://oliverhe.com/ai-terminal/privacy.html` (it must be online first)
 
 ## Distribution
 

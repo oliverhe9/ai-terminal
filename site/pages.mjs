@@ -15,14 +15,15 @@ const table = (label, head, rows) => `<div class="scroll" tabindex="0" role="reg
 ${rows.map((r) => `<tr>${r.map((t) => `<td>${t}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div>`;
 
-export const pages = (mail) => [
+// frontOnly: the front page goes online before the pages that need a contact address.
+export const pages = (mail, { frontOnly = false } = {}) => [
   {
     file: 'index.html',
     title: 'AI Terminal: follow and learn about the AI industry',
     description: 'A free Chrome extension that shows AI lessons, a daily briefing, company filings and AI lab news in every new tab.',
     body: `
 <h1>Follow and learn about the AI industry in every new tab</h1>
-<p>AI Terminal is a free Chrome extension that replaces your New Tab page with one screen about the AI industry.</p>
+<p>AI Terminal is a free Chrome extension that replaces your New Tab page with one screen about the AI industry. It is not in the Chrome Web Store yet.</p>
 <img src="screenshot.png" width="1280" height="800" alt="The AI Terminal home page: a list of companies with their next results dates, a daily briefing, posts from AI labs, and AI lessons.">
 <h2>What you get</h2>
 <ul>
@@ -31,12 +32,12 @@ export const pages = (mail) => [
   <li><strong>30 company pages</strong> with results, guidance and filings from the US Securities and Exchange Commission.</li>
   <li><strong>Posts and papers</strong> from AI labs, arXiv, TechCrunch and Hacker News.</li>
 </ul>
-<p>Company pages show past closing prices from SEC files, which come out weeks late. For current prices, you can add your own free key from Twelve Data.</p>
+<p>Company pages show past closing prices from SEC files, which come out weeks late.${frontOnly ? '' : ' For current prices, you can add your own free key from Twelve Data.'}</p>
 <h2>Good to know</h2>
 <ul>
   <li><strong>Written by AI.</strong> The briefing, company notes and lessons are written by Claude, an AI model made by Anthropic, from public sources. They can be wrong. Check the source before relying on them.</li>
   <li><strong>Not advice.</strong> This is general information for learning, not investment or other professional advice.</li>
-  <li><strong>Private.</strong> There are no accounts, ads or tracking. See the <a href="privacy.html">privacy policy</a>.</li>
+  <li><strong>Private.</strong> There are no accounts, ads or tracking.${frontOnly ? '' : ' See the <a href="privacy.html">privacy policy</a>.'}</li>
   <li><strong>Independent.</strong> AI Terminal is not affiliated with or endorsed by Google, Anthropic or any company or publisher it covers.</li>
 </ul>`,
   },
@@ -85,13 +86,13 @@ ${table('Sites your browser contacts', ['Site', 'For'], [
 <h3>Limited Use</h3>
 <p>The use of information received by this extension complies with the Chrome Web Store User Data Policy, including the Limited Use requirements. We do not sell or transfer user data, use it for anything other than the extension’s single purpose, or use it to judge creditworthiness or for lending.</p>
 <h2>This website</h2>
-<p>This site sets no cookies, has no forms and uses no analytics. It is hosted by GitHub Pages. GitHub logs visitors’ IP addresses for security, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. We do not receive those logs.</p>
+<p>This site sets no cookies, has no forms and uses no analytics. It is hosted by Vercel, which collects visitors’ IP addresses, approximate location and system details, under its <a href="https://vercel.com/legal/privacy-policy">privacy policy</a>.</p>
 <h2>When you write to us</h2>
 <p>We receive your address and what you write, and use them only to answer and to fix the problem. Email is handled by Google (Gmail). We delete messages within 24 months of the last reply unless the law requires us to keep them. We do not send marketing email.</p>
 <h2>The Chrome Web Store</h2>
 <p>Google runs the store and may give us totals, such as the number of installs by country. These do not identify you. Reviews you post there are public.</p>
 <h2>Outside Canada</h2>
-<p>GitHub, Google and most of the sites above are in the United States or elsewhere outside your province. Information they receive may be processed there and be subject to the laws of that place.</p>
+<p>GitHub, Google, Vercel and most of the sites above are in the United States or elsewhere outside your province. Information they receive may be processed there and be subject to the laws of that place.</p>
 <h2>Security</h2>
 <p>All requests for content use encrypted connections (HTTPS). The extension runs only the code in its package and never downloads code. No system is perfectly secure. If an incident involving personal information creates a risk of serious injury, we will notify the people affected and the authorities as the law requires.</p>
 <h2>Your rights</h2>

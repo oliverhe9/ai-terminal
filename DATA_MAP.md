@@ -48,7 +48,7 @@ Loaded from the project folder and not distributed through the store. Everything
 | Stored as well | Tickers looked up, for 3 days |
 
 ## Website
-Static pages on GitHub Pages. No cookies, forms, analytics or embeds. GitHub logs visitors' IP addresses; we do not receive them. People who write to us send an address and a message to a Gmail inbox.
+Static pages at oliverhe.com/ai-terminal/, inside the owner's website project, hosted by Vercel. No cookies, forms, analytics or embeds. Vercel collects visitors' IP addresses, approximate location and system details. People who write to us send an address and a message to a Gmail inbox.
 
 ## Behind the scenes
 A Claude scheduled task writes the briefing, notes and lessons each morning and saves them to the branch `claude/daily-update`. It handles no user data.
