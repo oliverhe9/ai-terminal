@@ -11,6 +11,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 ## Two versions
 - This folder is the owner's **personal version**. The **store version** is the same code with the files in `store/` laid over it. `EDITION` (`config/edition.js`) says what each can do.
 - The store version must never contact Yahoo, or an outlet whose terms do not allow public use, and must never send typed text anywhere. Read a source's terms before adding it to `store/config/feeds.js`.
+- Its prices (`store/providers/stocks.js`) are SEC closing prices, from the fails-to-deliver files, or Twelve Data's with the reader's own key. `EDITION.prices` is true only with a key, so check both modes. The free plan allows 8 requests a minute and 800 a day: `take()` counts them.
 - Its content policy forbids inline styles, so set styles through `h()` or the CSSOM.
 - **A feature that reads, stores or sends something new** changes `DATA_MAP.md`, the privacy policy in `site/pages.mjs`, `src/ui/pages/settings.js` and `CHROME_WEB_STORE_SUBMISSION.md` in the same commit. Keep the "draft" marker on legal pages until the owner says a lawyer has reviewed them.
 - Never write the contact email into a file. `build-site.mjs` reads it from `CONTACT_EMAIL`.
@@ -22,7 +23,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **Never contact Google**, in the extension, scripts or tests, and never link to news.google.com. Google News searches got the owner's network blocked from Google Search in December 2026. `src/core/http.js` refuses Google addresses and a test checks it. A site that answers 429 is left alone for 30 minutes.
 - **Only `providers/` fetches**, through `src/core/http.js`. UI code reads resources from the scheduler.
 - **Feed text is untrusted.** Build elements with `h()` from `src/lib/dom.js`; never use `innerHTML`. Pass links through `safeUrl`.
-- **No keys in files.** `API_KEYS_STORAGE_KEY` in `config/settings.js` reserves the storage slot for a future options page.
+- **No keys in files.** The public version's price key is the reader's own, saved by `src/core/price-key.js`. Never ship one: sharing a key breaks Twelve Data's terms.
 - **Finance language is professional** (guide, y/y, bps, RPO, capex, FCF): never explain it. **AI and software terms are explained**, through `config/glossary.js` and `data/lessons.json`.
 - **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills or gradients. The watchlist must show every company without scrolling.
 - **Never take focus on load.** The address bar must stay empty with the cursor in it. No web search in the page.

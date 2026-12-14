@@ -19,6 +19,8 @@ WHAT YOU GET
 • A daily briefing on the main AI industry news, with links to the sources
 • AI lessons for people without a technical background, each with exercises
 • 30 company pages with results, guidance and filings from the US Securities and Exchange Commission
+• Charts of past closing prices, from SEC files that come out weeks late
+• Current prices if you add your own free Twelve Data key (optional)
 • Posts from OpenAI, Google DeepMind, Meta, NVIDIA and Mistral
 • AI research papers from arXiv, headlines from TechCrunch and discussions from Hacker News
 • A glossary of AI terms
@@ -26,11 +28,11 @@ WHAT YOU GET
 GOOD TO KNOW
 • The briefing, company notes and lessons are written by AI (Claude, made by Anthropic) from public sources. They can be wrong, so check the source before relying on them.
 • This is general information for learning. It is not investment advice.
-• It does not show share prices.
+• Without a key, share prices are two to six weeks old.
 • It is in English only.
 
 PRIVACY
-No account, ads or tracking. Your name, lesson progress and answers stay in your browser. The extension cannot see the pages you visit. To show content, your browser contacts the sites above, which can see your IP address, as with any website.
+No account needed, no ads, no tracking. Your name, lesson progress and answers stay in your browser. If you add a Twelve Data key, it is sent only to Twelve Data. The extension cannot see the pages you visit. To show content, your browser contacts the sites above, which can see your IP address, as with any website.
 
 It changes your New Tab page and nothing else. Your search engine and address bar stay the same. To undo it, remove the extension.
 
@@ -47,7 +49,7 @@ AI Terminal is free and independent. It is not affiliated with or endorsed by Go
 | Support URL | `https://oliverhe9.github.io/ai-terminal/support.html` |
 | Mature content | No |
 
-**Screenshot captions**, if you want them: 1. Briefing, AI labs and lessons on one screen. 2. Lessons with exercises. 3. Company results and guidance from SEC filings. 4. Glossary, reading list and papers. 5. Your data stays in your browser.
+**Screenshot captions**, if you want them: 1. Briefing, AI labs and lessons on one screen. 2. Lessons with exercises. 3. Company results, guidance and past closing prices from SEC files. 4. Glossary, reading list and papers. 5. Your data stays in your browser.
 
 ## Privacy practices
 
@@ -58,13 +60,13 @@ Replaces the New Tab page with a dashboard for following and learning about the 
 
 **Why `storage` is needed**
 ```
-Saves downloaded content so a new tab opens at once and works when a source is down. The optional name, view choices and lesson progress are also saved in the browser. Nothing saved is sent anywhere.
+Saves downloaded content so a new tab opens at once and works when a source is down. The optional name, view choices and lesson progress are also saved in the browser and sent nowhere. If the user adds their own Twelve Data key for share prices, it is saved in the browser and sent only to Twelve Data.
 ```
 
 **Why the host permissions are needed**
 ```
 The New Tab page shows public content that it downloads directly from these sites. It only reads their feeds and public data files. It runs no code on any website and cannot see the user's browsing.
-• data.sec.gov, www.sec.gov: company filings and financial data
+• data.sec.gov, www.sec.gov: company filings, financial data and past closing prices
 • techcrunch.com: AI headlines from its RSS feed
 • openai.com, deepmind.google, about.fb.com, engineering.fb.com, blogs.nvidia.com, mistral.ai: RSS feeds of AI lab posts
 • hn.algolia.com: Hacker News discussions
@@ -76,6 +78,7 @@ The New Tab page shows public content that it downloads directly from these site
 
 **Data usage**
 - Nothing is sent to us. However, Google's [FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq) counts data kept only on the device as "handled". The cautious answer is to tick **Personally identifiable information**, for the optional name. `[CONFIRM: read the wording beside the boxes. If it asks only about data that leaves the device, tick nothing]`
+- Tick **Authentication information**: a user may save their own Twelve Data API key, which is sent only to Twelve Data to fetch prices for that user.
 - Leave every other category unticked.
 - Tick all three certifications. All are true of this code: no sale or transfer to third parties outside approved uses, no unrelated use, no use for creditworthiness or lending.
 
@@ -92,11 +95,12 @@ The New Tab page shows public content that it downloads directly from these site
 
 ## Test instructions
 ```
-Install and open a new tab. No account is needed. Content loads within about 10 seconds. Click a company on the left for its page, "Learn AI" for lessons, and "Settings" for privacy information and data deletion.
+Install and open a new tab. No account is needed. Content loads within about 10 seconds. Current share prices are optional and need a free key from twelvedata.com, entered in Settings; everything else works without it. Click a company on the left for its page, "Learn AI" for lessons, and "Settings" for privacy information and data deletion.
 ```
 
 ## Before you press Submit
-1. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
-2. You have loaded `dist/store` yourself and used it for a day.
-3. The [program policies](https://developer.chrome.com/docs/webstore/program-policies/policies) have not changed in a way that matters.
-4. In the submission window, untick automatic publishing if you want to choose the moment yourself.
+1. Twelve Data has confirmed in writing that its free plan may be used this way. See `I_MUST_DO_MANUALLY.md`.
+2. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
+3. You have loaded `dist/store` yourself and used it for a day.
+4. The [program policies](https://developer.chrome.com/docs/webstore/program-policies/policies) have not changed in a way that matters.
+5. In the submission window, untick automatic publishing if you want to choose the moment yourself.

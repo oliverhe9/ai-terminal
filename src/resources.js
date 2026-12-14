@@ -17,7 +17,12 @@ import { pctChange } from './lib/format.js';
 
 const T = SETTINGS.refresh;
 export const PERIODS = ['1D', '5D', '1M', 'YTD'];
-const symbols = [...COMPANIES, ...INDICES].map((c) => c.ticker);
+// Twelve Data's free plan has no VIX.
+export const indices = INDICES.filter((i) => !EDITION.store || !i.ticker.startsWith('^'));
+const symbols = [...COMPANIES, ...indices].map((c) => c.ticker);
+// The public version fills in its prices a few at a time, so it asks again soon until it has them all.
+const filling = ({ data }) => EDITION.store && EDITION.prices && symbols.some((s) => !data?.[s]);
+const untilFull = (ttl) => (state) => (filling(state) ? 15_000 : typeof ttl === 'function' ? ttl(state) : ttl);
 
 export const currentStatus = () => marketStatus(Date.now(), getState('session').data, SETTINGS);
 const quoteTtl = () => (currentStatus() === 'open' ? T.quotesOpen : T.quotesClosed);
@@ -32,9 +37,9 @@ function baselineTtl({ fetchedAt }) {
 
 export function defineAll() {
   define({ key: 'session', ttl: T.session, fetch: fetchSession });
-  define({ key: 'quotes', ttl: quoteTtl, fetch: (prev) => fetchQuotes(symbols, prev) });
+  define({ key: 'quotes', ttl: untilFull(quoteTtl), fetch: (prev) => fetchQuotes(symbols, prev) });
   for (const p of PERIODS.slice(1)) {
-    define({ key: `base:${p}`, ttl: baselineTtl, fetch: (prev) => fetchBaselines(symbols, p, prev) });
+    define({ key: `base:${p}`, ttl: untilFull(baselineTtl), fetch: (prev) => fetchBaselines(symbols, p, prev) });
   }
   define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });

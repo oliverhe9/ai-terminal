@@ -31,7 +31,7 @@ export const pages = (mail) => [
   <li><strong>30 company pages</strong> with results, guidance and filings from the US Securities and Exchange Commission.</li>
   <li><strong>Posts and papers</strong> from AI labs, arXiv, TechCrunch and Hacker News.</li>
 </ul>
-<p>It does not show share prices.</p>
+<p>Company pages show past closing prices from SEC files, which come out weeks late. For current prices, you can add your own free key from Twelve Data.</p>
 <h2>Good to know</h2>
 <ul>
   <li><strong>Written by AI.</strong> The briefing, company notes and lessons are written by Claude, an AI model made by Anthropic, from public sources. They can be wrong. Check the source before relying on them.</li>
@@ -64,18 +64,20 @@ ${table('Data kept in your browser', ['What', 'Why', 'How long'], [
     ['Lessons finished and answers to exercises', 'To show your progress', 'The same'],
     ['View choices, such as closed groups', 'To keep the page as you left it', 'The same'],
     ['The time of your last visit', 'To mark new items', 'The same'],
+    ['Your Twelve Data key, if you add one, and the prices it brings', 'To show current share prices', 'Until you press “Remove key and its prices”, or as above'],
     ['Downloaded news, filings, papers and lessons', 'To show the page at once', 'Until replaced or deleted as above. Company pages you opened are dropped once about 3 days old, the next time you open a tab'],
   ])}
-<p>None of this is sent to us or anyone else. Text typed in the extension’s search box is matched inside your browser and is not sent anywhere.</p>
+<p>None of this is sent to us. The only item sent to anyone is the Twelve Data key, which goes to Twelve Data and nowhere else. Text typed in the extension’s search box is matched inside your browser and is not sent anywhere.</p>
 <h3>Sites your browser contacts</h3>
-<p>The extension asks these sites for public content while a tab is open. Each receives your IP address, your browser type and which file was requested. The extension sends no cookies, name or identifier. Those sites handle the request under their own privacy policies.</p>
+<p>The extension asks these sites for public content while a tab is open. Each receives your IP address, your browser type and which file was requested. The extension sends no cookies, name or identifier, apart from the key you may give it for Twelve Data. Those sites handle the request under their own privacy policies.</p>
 ${table('Sites your browser contacts', ['Site', 'For'], [
-    ['US Securities and Exchange Commission (sec.gov)', 'Filings and results. Opening a company page requests that company’s filings, so the request shows which company it is'],
+    ['US Securities and Exchange Commission (sec.gov)', 'Filings, results and past closing prices. Opening a company page requests that company’s filings, so the request shows which company it is'],
     ['GitHub (raw.githubusercontent.com)', 'Our briefing, company notes and lessons'],
     ['TechCrunch', 'Headlines'],
     ['OpenAI, Google DeepMind, Meta (about.fb.com and engineering.fb.com), NVIDIA, Mistral', 'Their public posts'],
     ['arXiv', 'Research papers'],
     ['Algolia (hn.algolia.com)', 'Hacker News discussions'],
+    ['Twelve Data (api.twelvedata.com), <strong>only if you add your own key</strong>', 'Share prices. It receives your key and the companies whose prices are shown, so it can link these requests to your Twelve Data account. Its <a href="https://twelvedata.com/privacy">privacy policy</a> applies'],
   ])}
 <p>If you click a link, that site opens in a new tab and its own policy applies.</p>
 <h3>AI</h3>
@@ -122,9 +124,10 @@ ${DRAFT}
 <h2>3. Not advice</h2>
 <p>AI Terminal is for learning and general information. It is not investment, financial, legal, tax or other professional advice, and nothing in it is an offer or recommendation to buy or sell anything. We are not registered as advisers. Words such as “beat” or “missed” compare a company’s results with its own earlier guidance and are not ratings.</p>
 <h2>4. Written by AI</h2>
-<p>The briefing, company notes, lessons and exercises are written by an AI model from public sources. Other figures are picked out of filings by software. Both can be wrong, incomplete or out of date. Check the original source before you rely on anything.</p>
+<p>The briefing, company notes, lessons and exercises are written by an AI model from public sources. Other figures are picked out of filings by software. Past closing prices come from SEC files, whose accuracy the SEC does not guarantee, and may be weeks old. Both can be wrong, incomplete or out of date. Check the original source before you rely on anything.</p>
 <h2>5. Other people’s content</h2>
 <p>Headlines, filings, papers and linked pages belong to their owners and come from their sites. We do not control them and are not responsible for them. A headline appearing here does not mean that we endorse its publisher, or that it endorses us.</p>
+<p>If you add a Twelve Data key, your agreement with Twelve Data covers the prices. Its free plan is for your own use only, so do not share or republish them.</p>
 <h2>6. Ownership</h2>
 <p>Oliver He owns the extension’s code, design and original content, as far as the law recognizes ownership in them, except for third-party material listed under <a href="notices.html">Sources and licences</a>. You keep everything you type into it. You cannot publish content through it.</p>
 <h2>7. Changes and availability</h2>
@@ -184,8 +187,10 @@ ${DATED}
 <p>Open Settings in AI Terminal and choose “Delete my data”.</p>
 <h3>A panel says “STALE” or “Source busy”. What does that mean?</h3>
 <p>That site did not answer. You are seeing the last saved copy, and it retries by itself.</p>
-<h3>Why are there no share prices?</h3>
-<p>Showing prices to the public needs a licensed data source, which this free extension does not have.</p>
+<h3>Why are the share prices weeks old?</h3>
+<p>They come from public SEC files, which appear two to six weeks late. Showing current prices to everyone needs a paid licence.</p>
+<h3>How do I get current prices?</h3>
+<p>Create a free Basic account at <a href="https://twelvedata.com/pricing">twelvedata.com</a>, for your own personal use. Copy the API key it gives you into Settings in AI Terminal. Prices fill in over about six minutes and then update about every 25 minutes while the market is open. You can remove the key there at any time.</p>
 <h3>Something in a note or lesson is wrong.</h3>
 <p>Please tell us which page and what the source says, so that we can correct it.</p>
 <h2>Security problems</h2>
@@ -202,15 +207,15 @@ ${DATED}
 ${DATED}
 <h2>Sources</h2>
 <ul>
-  <li><strong>SEC EDGAR:</strong> public company filings from the US Securities and Exchange Commission.</li>
+  <li><strong>SEC EDGAR:</strong> public company filings, and closing prices from the fails-to-deliver files, from the US Securities and Exchange Commission.</li>
+  <li><strong>Twelve Data:</strong> current share prices, only for people who add their own key.</li>
   <li><strong>arXiv:</strong> paper details. Thank you to arXiv for use of its open access interoperability. arXiv does not endorse this project.</li>
   <li><strong>TechCrunch:</strong> headlines from its public feed, each linked to the original article.</li>
   <li><strong>OpenAI, Google DeepMind, Meta, NVIDIA and Mistral:</strong> post titles from their public feeds, each linked to the original.</li>
   <li><strong>Hacker News:</strong> discussion titles, through the search service run by Algolia.</li>
 </ul>
 <h2>Software</h2>
-<p>The published extension contains no third-party software. It uses fonts already on your computer, and its icons were made for this project.</p>
-<p>The project’s source code on GitHub also contains TradingView Lightweight Charts™ 5.4.0, copyright 2026 TradingView, Inc., under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. The published extension does not use it.</p>
+<p>Charts use <a href="https://www.tradingview.com/">TradingView</a> Lightweight Charts™ 5.4.0, copyright 2026 TradingView, Inc., under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. The extension contains no other third-party software. It uses fonts already on your computer, and its icons were made for this project.</p>
 <h2>Trademarks</h2>
 <p>Company and product names are trademarks of their owners and are used only to identify them. Chrome is a trademark of Google LLC.</p>`,
   },

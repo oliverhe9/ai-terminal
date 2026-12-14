@@ -316,7 +316,8 @@ test('the public version asks only for the sites it uses', async () => {
   const allowed = manifest.host_permissions.map((p) => p.replace('/*', ''));
   const policy = manifest.content_security_policy.extension_pages;
   const connect = policy.match(/connect-src 'self' ([^;]+)/)[1].split(' ');
-  assert.deepEqual([...connect].sort(), [...allowed].sort());
+  // Twelve Data accepts requests from any page, so it needs no permission. It is used only with the reader's key.
+  assert.deepEqual([...connect].sort(), [...allowed, 'https://api.twelvedata.com'].sort());
   assert.doesNotMatch(policy, /unsafe|\*|http:/);
   assert.deepEqual(manifest.permissions, ['storage']);
   const { FAST_FEEDS, LAB_FEEDS, NEWS_FEEDS } = await import('../store/config/feeds.js');
@@ -365,4 +366,18 @@ test('a site that asks us to slow down is left alone', async () => {
     await assert.rejects(getText('https://busy.example/feed'), /Waiting/);
     assert.equal(asked, 1);
   } finally { globalThis.fetch = real; }
+});
+
+test('SEC closing prices: dates, splits and file names', async () => {
+  const { adjustSplits, fileNames, joinCloses, parseCloses, tradingDayBefore, unzipText } = await import('../src/lib/closes.js');
+  assert.equal(tradingDayBefore('2026-11-27', ['2026-11-26']), '2026-11-25');
+  assert.equal(tradingDayBefore('2026-11-16', []), '2026-11-13');
+  const text = 'SETTLEMENT DATE|CUSIP|SYMBOL|QUANTITY (FAILS)|DESCRIPTION|PRICE\n20261103|67066G104|NVDA|10|NVIDIA CORP|180.50\n20261104|67066G104|NVDA|10|NVIDIA CORP|.\n20261104|X|OTHER|1|X|5\nTrailer record count 3';
+  assert.deepEqual(parseCloses(text, ['NVDA'], []), { NVDA: [['2026-11-02', 180.5]] });
+  assert.deepEqual(joinCloses([['2026-11-02', 1]], [['2026-11-01', 2], ['2026-11-02', 3]]), [['2026-11-01', 2], ['2026-11-02', 3]]);
+  assert.deepEqual(adjustSplits([['a', 1000], ['b', 101], ['c', 103]]).map((x) => Math.round(x[1])), [100, 101, 103]);
+  assert.deepEqual(adjustSplits([['a', 162], ['b', 125]]), [['a', 162], ['b', 125]]);
+  assert.deepEqual(fileNames(Date.UTC(2026, 11, 14), 3), ['202611b', '202611a', '202610b']);
+  assert.deepEqual(fileNames(Date.UTC(2026, 11, 10), 2), ['202611a', '202610b']);
+  await assert.rejects(unzipText(new Uint8Array(40)), /zip/);
 });

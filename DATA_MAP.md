@@ -5,7 +5,7 @@ What each version reads, stores and sends. Checked against the code and a record
 **Keep this true.** When a feature starts to read, store or send something new, update this file, the privacy policy (`site/pages.mjs`), the Settings page (`src/ui/pages/settings.js`) and `CHROME_WEB_STORE_SUBMISSION.md` together.
 
 ## Store version
-Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`storage`), 12 sites. No server, accounts, payments, analytics, cookies, AI calls, content scripts, message handlers or third-party code.
+Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`storage`), 12 sites, and Twelve Data if the user adds a key. No server, accounts, payments, analytics, cookies, AI calls, content scripts or message handlers. One third-party library: TradingView Lightweight Charts 5.4.0.
 
 **Single purpose:** Replaces the New Tab page with a dashboard for following and learning about the AI industry.
 
@@ -16,23 +16,26 @@ Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`
 | Optional name and view choices (`prefs`) | `localStorage` | Until deleted in Settings or the extension is removed |
 | Lessons done and exercise answers (`learning`) | `localStorage` | The same |
 | Time of the last visit (`visit`) | `localStorage` | The same |
+| Twelve Data key, if added (`price-key`), and a count of its requests | `localStorage` | Until "Remove key and its prices", or the same |
+| Sites that asked us to slow down (`pause:*`) | `localStorage` | Ignored after 30 minutes |
 | Downloaded content (`cache:*`) | `chrome.storage.local` | Until replaced or deleted. Company pages opened: dropped once 3 days old, when a new tab opens |
 | Pages visited inside the terminal | Tab history | Until the tab closes |
 
 ### Sent off the device
-Requests carry no cookies and no identifier. Each site sees the IP address, browser type and file requested.
+Requests carry no cookies, and no identifier except the user's own Twelve Data key. Each site sees the IP address, browser type and file requested.
 
 | Site | What is asked for | Reveals about the user |
 |---|---|---|
-| `data.sec.gov`, `www.sec.gov` | Filings of the fixed company list, and of a company whose page is opened | Which company page was opened |
+| `data.sec.gov`, `www.sec.gov` | Filings of the fixed company list, and of a company whose page is opened. Files of closing prices for all stocks | Which company page was opened |
 | `raw.githubusercontent.com` | Briefing, notes and lessons, every 15 minutes | Nothing more |
 | `techcrunch.com`, `openai.com`, `deepmind.google`, `about.fb.com`, `engineering.fb.com`, `blogs.nvidia.com`, `mistral.ai` | Public feeds | Nothing more |
 | `export.arxiv.org`, `hn.algolia.com` | Fixed searches for AI papers and discussions | Nothing more |
+| `api.twelvedata.com`, **only with a key** | Prices of the companies shown. The key goes in a header, never in the address | The user's Twelve Data account, and which longer charts they open |
 
 Text typed in the search box is never sent.
 
 ### Chrome Web Store categories
-Personally identifiable information: only the optional name, kept on the device. Health, financial, authentication, communications, location, web history, user activity, website content: none.
+Personally identifiable information: only the optional name, kept on the device. Authentication information: the optional Twelve Data key, sent only to Twelve Data. Health, financial, communications, location, web history, user activity, website content: none.
 
 ## Personal version
 Loaded from the project folder and not distributed through the store. Everything above, plus:
@@ -43,7 +46,6 @@ Loaded from the project folder and not distributed through the store. Everything
 | News searches | Text of a news search also goes to Yahoo. Nothing is sent to Google |
 | 23 more sites | Publishers' feeds (`config/feeds.js`), Anthropic and Hugging Face |
 | Stored as well | Tickers looked up, for 3 days |
-| Third-party code | TradingView Lightweight Charts 5.4.0 |
 
 ## Website
 Static pages on GitHub Pages. No cookies, forms, analytics or embeds. GitHub logs visitors' IP addresses; we do not receive them. People who write to us send an address and a message to a Gmail inbox.
@@ -61,7 +63,7 @@ Secrets: none. gitleaks 8.30.1 found nothing in the files or in any commit.
 | `manifest.json`, `newtab.html` | Extension settings; the page |
 | `css/tokens.css`, `layout.css`, `components.css` | Colours and sizes; page grid; components |
 | `icons/` | Extension icons (drawn for this project) and the tab icon (Chrome's shape; personal version only) |
-| `vendor/` | The chart library and its license (personal version only) |
+| `vendor/` | The chart library and its license |
 | `config/edition.js`, `companies.js`, `feeds.js`, `sources.js`, `topics.js`, `glossary.js`, `learn.js`, `settings.js` | What this version can do; watchlist and labs; feeds; outlet trust; topic filters; definitions; reading list; timings, website and holidays |
 | `data/daily.json`, `briefs.json`, `lessons.json` | Packaged copy of the briefing, company notes and lessons |
 | `providers/stocks.js`, `stream.js`, `search.js` | Yahoo prices; live prices; stock search |
@@ -70,8 +72,9 @@ Secrets: none. gitleaks 8.30.1 found nothing in the files or in any commit.
 | `providers/papers.js`, `community.js`, `written.js` | Papers; Hacker News; our content from GitHub |
 | `src/main.js`, `src/resources.js` | Start-up; list of everything downloaded and how often |
 | `src/core/http.js`, `scheduler.js`, `cache.js`, `live.js` | All requests; refreshing; storage; live prices |
-| `src/core/market.js`, `prefs.js`, `progress.js`, `visits.js`, `written.js` | Market hours; view choices; lesson progress; last visit; newest content |
+| `src/core/market.js`, `prefs.js`, `price-key.js`, `progress.js`, `visits.js`, `written.js` | Market hours; view choices; the user's price key; lesson progress; last visit; newest content |
 | `src/lib/dom.js`, `text.js`, `rss.js`, `content.js` | Safe page building; cleaning text and links; reading feeds; checking content |
+| `src/lib/closes.js` | Reads closing prices out of SEC files |
 | `src/lib/rank.js`, `breaking.js`, `dedupe.js`, `classify.js` | Choosing, flagging, merging and sorting news |
 | `src/lib/explain.js`, `guidance.js`, `format.js`, `ticks.js` | Text about numbers; guidance scoring; number formats; live price merging |
 | `src/ui/` (`chart`, `desk`, `glossary`, `live`, `masthead`, `parts`, `router`, `search`, `watchlist`) | Parts of the screen |
@@ -82,7 +85,7 @@ Secrets: none. gitleaks 8.30.1 found nothing in the files or in any commit.
 |---|---|
 | `scripts/check-sources.mjs`, `check-new-results.mjs`, `lib/dom-stub.mjs` | Test every source; list new results; test helper |
 | `scripts/download-filings.mjs` | Saves filings for research. Run by hand; sends the contact email the user sets to the SEC |
-| `tests/logic.test.mjs`, `package.json` | 33 logic tests, all passing |
+| `tests/logic.test.mjs`, `package.json` | 36 logic tests, all passing |
 | `store/`, `scripts/build-store.mjs` | What the store version replaces; builds its zip |
 | `site/`, `scripts/build-site.mjs` | The website and legal pages; builds them |
 | `store-assets/` | Screenshots for the listing |

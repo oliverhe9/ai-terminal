@@ -1,7 +1,6 @@
 import { EDITION } from '../../config/edition.js';
-import { INDICES } from '../../config/companies.js';
 import { subscribe } from '../core/scheduler.js';
-import { quoteFor } from '../resources.js';
+import { indices, quoteFor } from '../resources.js';
 import { h } from '../lib/dom.js';
 import { direction, formatPct, formatPrice } from '../lib/format.js';
 import { setupClock } from './live.js';
@@ -19,7 +18,7 @@ export function setupMasthead() {
 
 export function setupIndices() {
   const root = document.getElementById('indices');
-  const cells = (EDITION.prices ? INDICES : []).map((ix, i) => {
+  const cells = (EDITION.prices ? indices : []).map((ix, i) => {
     const pct = h('span');
     const el = h('span', { class: i > 1 ? 'extra' : '' }, h('b', {}, ix.label), pct);
     root.append(el);

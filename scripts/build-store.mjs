@@ -6,8 +6,8 @@ import { crc32, deflateRawSync } from 'node:zlib';
 
 const ROOT = new URL('../', import.meta.url);
 const OUT = new URL('dist/store/', ROOT);
-const PARTS = ['newtab.html', 'config', 'css', 'data', 'icons', 'providers', 'src'];
-const LEFT_OUT = ['icons/tab.svg', 'src/ui/chart.js'];
+const PARTS = ['newtab.html', 'config', 'css', 'data', 'icons', 'providers', 'src', 'vendor'];
+const LEFT_OUT = ['icons/tab.svg'];
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

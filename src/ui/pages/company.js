@@ -16,7 +16,7 @@ import { go, goHome } from '../router.js';
 import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trackTable, varianceNotes, writtenTable } from './results.js';
 
 // Roughly how many days each chart range covers, for moving to the next one when zooming out.
-const RANGE_DAYS = { '1D': 1, '5D': 7, '1M': 31, '6M': 183, YTD: (Date.now() - Date.UTC(new Date().getFullYear(), 0, 1)) / 86_400_000, '1Y': 366, '5Y': 1830, MAX: Infinity };
+const RANGE_DAYS = { '1D': 1, '5D': 7, '1M': 31, '6M': 183, YTD: (Date.now() - Date.UTC(new Date().getFullYear(), 0, 1)) / 86_400_000, '1Y': 366, ALL: 400, '5Y': 1830, MAX: Infinity };
 const empty = (text) => h('p', { class: 'empty' }, text);
 export const backButton = () => h('button', { class: 'back', type: 'button', onclick: goHome }, '← Home');
 
@@ -33,12 +33,12 @@ function createPage() {
 
 function pricePanel(ticker, page) {
   const names = Object.keys(CHART_RANGES);
-  let range = names.includes(getPref('range')) ? getPref('range') : '1M';
+  let range = names.includes(getPref('range')) ? getPref('range') : EDITION.prices ? '1M' : 'ALL';
   const canvas = h('div', { class: 'chart' });
   const message = h('div', { class: 'chart-message' }, 'Loading chart');
   const facts = h('div', { class: 'facts' });
   const buttons = choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { setPref('range', r); show(r); });
-  const block = createBlock({ title: 'Price', area: 'price-panel', tools: buttons });
+  const block = createBlock({ title: EDITION.prices ? 'Price' : 'Closing prices', area: 'price-panel', tools: buttons });
   block.draw(1, () => h('div', { class: 'chart-fill' }, h('div', { class: 'chart-box', title: 'Scroll to zoom out to longer ranges. Drag to move. Right-click and drag to measure a change.' }, canvas, message), facts));
   let chart = null;
   let open = true;
@@ -67,7 +67,7 @@ function pricePanel(ticker, page) {
       const waiting = !state.data && view !== 'fit' && !state.error;
       canvas.style.visibility = state.data || waiting ? '' : 'hidden';
       message.hidden = Boolean(state.data) || waiting;
-      message.textContent = state.error ? 'Chart not available right now' : 'Loading chart';
+      message.textContent = /No closing prices/.test(state.error) ? 'The SEC has not published prices for this company yet' : /limit/i.test(state.error) ? 'The free plan’s limit is reached for the moment. Trying again soon.' : state.error ? 'Chart not available right now' : 'Loading chart';
       if (!state.data) return;
       const { points, base, sinceListing, meta } = state.data;
       chart.draw(state.data, placed ? null : view);
@@ -75,11 +75,16 @@ function pricePanel(ticker, page) {
       const pct = pctChange(points.at(-1).value, base);
       const fact = (label, value, tone) => h('div', { class: tone }, h('span', {}, label), value);
       const fromHigh = pctChange(points.at(-1).value, meta.yearHigh);
-      facts.replaceChildren(
+      const from = meta.source && h('p', { class: 'source' }, extLink(meta.source.url, { class: 'inline-link' }, meta.source.name), meta.asOf && ', published weeks late. For current prices, see Settings', '. Chart by ', extLink('https://www.tradingview.com/', { class: 'inline-link' }, 'TradingView'), '.');
+      if (meta.asOf) {
+        facts.replaceChildren(fact(`Close, ${shortDate(meta.asOf)}`, formatPrice(points.at(-1).value)), fact(`Since ${shortDate(points[0].time)}`, formatPct(pct), direction(pct)), from);
+        return;
+      }
+      facts.replaceChildren(...[
         fact(sinceListing ? 'Since listing' : wanted, formatPct(pct), direction(pct)),
         fact('Day range', `${formatPrice(meta.dayLow)}–${formatPrice(meta.dayHigh)}`),
         fact('52-week range', `${formatPrice(meta.yearLow)}–${formatPrice(meta.yearHigh)}`),
-        fact('vs. 52-week high', formatPct(fromHigh), direction(fromHigh)));
+        fact('vs. 52-week high', formatPct(fromHigh), direction(fromHigh)), from].filter(Boolean));
     });
   }
   page.follow(quoteKey(ticker), () => { if (currentStatus() === 'open') chart?.tick(quoteFor(ticker, '1D').price); });
@@ -245,10 +250,10 @@ export function companyPage({ id: ticker }, brief) {
     drawGuidance(following ? getState(`releases:${ticker}`) : state);
   };
 
-  const el = h('div', { class: `grid company${EDITION.prices ? '' : ' no-prices'}` }, head, analysis.el,
+  const el = h('div', { class: 'grid company' }, head, analysis.el,
     tabbed([financials, balance], { area: 'numbers' }).el,
     tabbed([guidance, release, ...(brief?.changes ? [changes] : [])], { area: 'guide' }).el,
-    EDITION.prices && pricePanel(ticker, page),
+    pricePanel(ticker, page),
     tabbed([news, filings, relatedBlock(company, brief)], { area: 'more-panel' }).el);
   page.follow(quoteKey(ticker), drawAnalysis);
   page.follow(newsKey, drawNews);

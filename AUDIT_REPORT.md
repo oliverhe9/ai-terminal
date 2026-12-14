@@ -3,23 +3,27 @@
 14 December 2026, branch `launch-audit`. This is not legal advice.
 
 ## Result
-The store version is technically ready. Three things stand between it and launch: a lawyer's view on the source terms, a public contact address, and a website that is online.
+The store version is technically ready. Four things stand between it and launch: Twelve Data's answer about the price feature, a lawyer's view on the source terms, a public contact address, and a website that is online.
 
 There are now two versions from one codebase. Your personal version keeps everything. The store version is built by `scripts/build-store.mjs`, which replaces some files with those in `store/`.
 
 | | Personal | Store |
 |---|---|---|
-| Prices, charts, movers, live stream | Yes | No |
-| Google News and major newspapers | Yes | No |
+| Closing prices from the SEC, weeks old | No need | Yes |
+| Current prices, charts, movers | Yahoo, live | With the user's own free Twelve Data key |
+| Major newspapers | Yes | No |
+| Google | Never | Never |
 | Lessons, briefing, notes, SEC filings, arXiv, lab posts, TechCrunch, Hacker News | Yes | Yes |
-| Search text sent out | To Yahoo and Google | Never |
-| Sites contacted | 26, plus a live stream | 12 |
-| Third-party code | Chart library | None |
+| Search text sent out | To Yahoo | Never |
+| Sites contacted | 36, plus a live stream | 12, and Twelve Data with a key |
+| Third-party code | Chart library | Chart library |
 
 ## Findings
 
 | | Issue | What was done | Status |
 |---|---|---|---|
+| 🔴 | Your version's Google News searches, about 80 an hour, very likely led Google to block your network from Google Search | Google removed from both versions. `src/core/http.js` refuses Google addresses and a test checks it. Any site that says "too many requests" is left alone for 30 minutes | Fixed |
+| 🟠 | It is unclear whether Twelve Data's free plan covers a published extension that uses each person's own key | Built, off until a user adds a key | **Open: ask Twelve Data** |
 | 🔴 | Yahoo and Google News terms do not allow public use | Left out of the store version (`store/`) | Fixed there |
 | 🔴 | FT, WSJ, Bloomberg, NYT, CNBC, Globe, The Verge, Ars Technica: feed terms could not be confirmed. MIT Technology Review, Anthropic's site and Hugging Face: terms restrict reuse or automated reading | Left out of the store version | Fixed there |
 | 🟠 | Terms of the sources that remain are not all clear. See "Sources kept" | Chosen conservatively | **Open: lawyer** |
@@ -31,7 +35,7 @@ There are now two versions from one codebase. Your personal version keeps everyt
 | 🟠 | Everyone was greeted as Oliver | Optional name in Settings | Fixed |
 | 🟡 | No way to delete saved data | "Delete my data" in Settings | Fixed |
 | 🟡 | A bad search pattern in a lesson could freeze the page | Such patterns are refused (`src/lib/content.js`) | Fixed |
-| 🟡 | No explicit content policy | Strict one in `store/manifest.json`: own code only, connections to the 12 sites only | Fixed |
+| 🟡 | No explicit content policy | Strict one in `store/manifest.json`: own code only, connections to the 12 sites and Twelve Data only | Fixed |
 | 🟡 | Accessibility: tabs needed a mouse, faint focus outline, low contrast, unlabeled parts, broken at 200% zoom | Fixed in both versions (`src/ui/parts.js`, `search.js`, `css/`) | Fixed |
 | 🟡 | README said no cookies are sent, which is unproven for Yahoo's live stream | Corrected. The store version has no stream | Fixed |
 | 🟡 | Quebec is part of Canada, so French-language rules may apply | Not done | **Open: you decide** |
@@ -45,7 +49,8 @@ Correction to the first inventory: it reported about 100 quoted passages from re
 
 | Source | What its terms say | Risk |
 |---|---|---|
-| SEC | Free to use, at most 10 requests a second; the extension spaces them. It also asks automated tools to name a contact, which a page in a browser cannot do | Low |
+| SEC | Free to use, at most 10 requests a second; the extension spaces them. It also asks automated tools to name a contact, which a page in a browser cannot do. Its content [may be copied](https://www.sec.gov/privacy.htm). It does not guarantee its closing prices: all 539 checked matched Yahoo's | Low |
+| Twelve Data | Free plan is for one person's own use. Nothing on published software that uses the reader's key | Medium until they answer |
 | arXiv | Paper details are free to use | Low |
 | TechCrunch | Feed may be shown with attribution and links, unchanged and without ads | Low |
 | NVIDIA | Feeds are offered free for non-commercial use. This rests on a summary of a long page; check it | Low while free |
@@ -55,7 +60,7 @@ Correction to the first inventory: it reported about 100 quoted passages from re
 | GitHub | Hosts our files. Heavy automated traffic is not allowed | Low at small scale |
 
 ## Your checklist items that do not apply
-There is no server, database, sign-in, payment, form, upload, user content, email list, analytics, cookie, advertising, embed, content script or message handler. So sections 1B, 3.3 (cookies), 3.4 (refunds), 3.5 (form consent) and 3.7 (analytics) need nothing now. GitHub Pages does not allow custom security headers; the pages carry a content policy of their own instead, and GitHub supplies HTTPS.
+There is no server, database, sign-in, payment, form, upload, user content, email list, analytics, cookie, advertising, embed, content script or message handler. The one key is the user's own, kept in their browser. So sections 1B, 3.3 (cookies), 3.4 (refunds), 3.5 (form consent) and 3.7 (analytics) need nothing now. GitHub Pages does not allow custom security headers; the pages carry a content policy of their own instead, and GitHub supplies HTTPS.
 
 ## Laws, in one line each
 Best reading, for the lawyer to confirm.
@@ -74,7 +79,7 @@ Best reading, for the lawyer to confirm.
 
 ## Questions for you
 1. `[CONFIRM: contact]` Which address should the public see?
-2. `[CONFIRM: domain]` You said you have no domain, but that your email is at oliverhe.com. If you do own it, the site could live there.
+2. Answered: you pay yearly for oliverhe.com, so it is yours while you renew it. `[CONFIRM: site address]` Should the website be there, or on GitHub's free address?
 3. `[CONFIRM: French]` Do you want French versions of the website and listing?
 4. `[CONFIRM: data box]` See "Data usage" in `CHROME_WEB_STORE_SUBMISSION.md`.
 5. `[CONFIRM: email retention]` The policy promises to delete support email within 24 months. Will you do that?
@@ -84,5 +89,5 @@ Best reading, for the lawyer to confirm.
 2. Do the notes on named public companies, written by AI and labelled as not advice, raise any issue under Ontario securities law or defamation law?
 3. Is a free extension by an individual an "enterprise" for Quebec's Law 25 and French-language rules?
 4. Are the warranty, liability and governing-law sections enforceable against consumers in Ontario and Quebec?
-5. Does keeping the personal version in a public repository create a risk with Yahoo, Google or the newspapers?
+5. Does keeping the personal version in a public repository create a risk with Yahoo or the newspapers?
 6. Who owns text written by AI, and should the terms say more about it?
