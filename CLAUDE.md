@@ -6,6 +6,15 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - `node scripts/check-sources.mjs`: calls every live source. Must pass before calling work done. Several runs in a row make Google News return 429; wait a few minutes.
 - `npm test`: logic tests (no network).
 - To see a change: reload the extension in `chrome://extensions`, then open a new tab.
+- `node scripts/build-store.mjs`: builds the public version into `dist/store/` and a zip. `node scripts/build-site.mjs` builds its website.
+
+## Two versions
+- This folder is the owner's **personal version**. The **store version** is the same code with the files in `store/` laid over it. `EDITION` (`config/edition.js`) says what each can do.
+- The store version must never contact Yahoo, Google News, or an outlet whose terms do not allow public use, and must never send typed text anywhere. Read a source's terms before adding it to `store/config/feeds.js`.
+- Its content policy forbids inline styles, so set styles through `h()` or the CSSOM.
+- **A feature that reads, stores or sends something new** changes `DATA_MAP.md`, the privacy policy in `site/pages.mjs`, `src/ui/pages/settings.js` and `CHROME_WEB_STORE_SUBMISSION.md` in the same commit. Keep the "draft" marker on legal pages until the owner says a lawyer has reviewed them.
+- Never write the contact email into a file. `build-site.mjs` reads it from `CONTACT_EMAIL`.
+- Keep both versions usable by keyboard and at 200% zoom, and text contrast at 4.5:1 or more.
 
 ## Rules
 - **No build step and no npm dependencies.** Plain ES modules. Third-party code is copied into `vendor/` with its license. MV3 blocks remote code.

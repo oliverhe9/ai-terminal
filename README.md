@@ -83,6 +83,16 @@ $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs NVDA AMD
 
 **Too much of one kind of article?** Add a word to `CLICKBAIT` in `config/sources.js`, or change an outlet's score in `OUTLET_TRUST`.
 
+## Two versions
+
+This folder is the personal version. `node scripts/build-store.mjs` builds a public one in `dist/store/`, plus a zip for the Chrome Web Store. It leaves out prices, Google News and the major newspapers, whose terms do not allow public use, and adds a Settings page. The files that differ are in `store/`.
+
+The website with the privacy policy and terms comes from `site/`. Build it with your contact address, which is not kept in the project:
+
+```
+$env:CONTACT_EMAIL="you@example.com"; node scripts/build-site.mjs
+```
+
 ## Check it
 
 With [Node](https://nodejs.org) 20 or newer, `node scripts/check-sources.mjs` calls every source and prints PASS or FAIL, and `npm test` runs the logic tests.
@@ -97,6 +107,6 @@ With [Node](https://nodejs.org) 20 or newer, `node scripts/check-sources.mjs` ca
 | Lab posts | OpenAI, DeepMind, NVIDIA, Mistral and Meta feeds; Anthropic's news page |
 | Papers and discussion | Hugging Face Daily Papers, arXiv, Hacker News |
 
-Requests go straight from your browser to these sites, without cookies. The extension has no server and collects nothing. It is for learning, not investment advice.
+Requests go straight from your browser to these sites. They carry no cookies, except possibly Yahoo's own on its live price stream. The extension has no server and collects nothing, but text typed in its search box goes to Yahoo, and news searches go to Google News. It is for learning, not investment advice.
 
 TSMC and ASML are based outside the US, so the SEC only has yearly numbers for them in a form the app can read, and their releases cannot be scored automatically. Microsoft, Alphabet and a few others give no quarterly revenue guidance in their releases, so those pages use the written notes. Next earnings dates are estimates based on last year.

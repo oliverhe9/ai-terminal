@@ -6,6 +6,8 @@ Steps for the cloud scheduled task. Prices, news, filings, financials and guidan
 
 The extension reads these files from the branch `claude/daily-update`. It checks each one with `src/lib/content.js`, ignores a file that fails, and otherwise shows whichever copy has the later `updated`.
 
+**The public reads this too.** Never recommend buying, selling or holding anything. Report allegations and investigations as such, with the source, and never as fact. Write in your own words: no copied sentences, and at most one short quotation per item.
+
 ## 1. Get the branch
 ```
 git fetch origin
