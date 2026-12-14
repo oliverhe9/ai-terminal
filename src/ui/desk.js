@@ -7,7 +7,7 @@ import { loadLessons, onWritten } from '../core/written.js';
 import { extLink, h } from '../lib/dom.js';
 import { shortDate } from '../lib/explain.js';
 import { isMine } from '../lib/rank.js';
-import { createBlock } from './parts.js';
+import { aiNote, createBlock } from './parts.js';
 import { go } from './router.js';
 
 const openLesson = (id) => go({ page: 'learn', id });
@@ -57,6 +57,7 @@ export function deskPanel(currentBriefing) {
     block.setNote(`${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`);
     const event = EVENT && { id: EVENT.id, done: Boolean(done[EVENT.id]) };
     block.draw([picks, decode(headlines), daily?.move, event], ([chosen, words]) => [
+      aiNote(),
       event && h('button', { class: `pickcard event${event.done ? ' done' : ''}`, type: 'button', 'data-lesson': EVENT.id, onclick: () => openLesson(EVENT.id) },
         h('div', { class: 'meta' }, h('b', {}, `Current event, ${shortDate(EVENT.date)}`), h('span', {}, `${EVENT.minutes} min`)),
         h('h3', {}, EVENT.title), h('p', {}, EVENT.hook)),

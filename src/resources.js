@@ -1,4 +1,5 @@
 // Every piece of remote data the page uses, and how often it refreshes.
+import { EDITION } from '../config/edition.js';
 import { SETTINGS } from '../config/settings.js';
 import { COMPANIES, INDICES, LABS } from '../config/companies.js';
 import { define, getState } from './core/scheduler.js';
@@ -39,7 +40,7 @@ export function defineAll() {
   define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });
   define({ key: 'labPosts', ttl: T.news, fetch: fetchLabPosts });
-  define({ key: 'labNews', ttl: T.companyNews, fetch: fetchLabHeadlines });
+  define({ key: 'labNews', ttl: newsTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
   define({ key: 'watch', ttl: () => (currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch), fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
   define({ key: 'written', ttl: T.written, fetch: fetchWritten });
@@ -78,18 +79,20 @@ export function defineChart(ticker, range) {
   return key;
 }
 
-/** Everything loaded from the outlets the reader subscribes to. */
-const myStories = () => ['wire', 'news'].flatMap((k) => mergeFeeds(getState(k).data, 60)).filter((i) => isMine(i.source));
+/** Articles already loaded: from the reader's own outlets, or all of them without a press search. */
+const loadedStories = () => ['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60)).filter((i) => !EDITION.pressSearch || isMine(i.source));
+// Without a press search this only picks from what is loaded, so it can run often.
+const newsTtl = ({ data }) => (EDITION.pressSearch ? T.companyNews : Object.keys(data?.labs ?? data ?? {}).length ? 60_000 : 4_000);
 
 export function defineCompanyNews(ticker) {
   const key = `company:${ticker}`;
-  define({ key, onDemand: true, ttl: T.companyNews, fetch: () => fetchCompanyNews(companyFor(ticker), myStories()) });
+  define({ key, onDemand: true, ttl: newsTtl, fetch: () => fetchCompanyNews(companyFor(ticker), loadedStories()) });
   return key;
 }
 
 export function defineLabNews(id) {
   const key = `lab:${id}`;
-  define({ key, onDemand: true, ttl: T.news, fetch: () => fetchLabNews(LABS.find((l) => l.id === id)) });
+  define({ key, onDemand: true, ttl: T.news, fetch: () => fetchLabNews(LABS.find((l) => l.id === id), loadedStories()) });
   return key;
 }
 

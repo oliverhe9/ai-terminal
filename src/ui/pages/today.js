@@ -1,4 +1,5 @@
 // The home page: movers, news, AI labs and the learning desk, all on one screen.
+import { EDITION } from '../../../config/edition.js';
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../../../config/companies.js';
 import { FEED_LIMITS } from '../../../config/sources.js';
 import { DEFAULT_TOPIC, TOPICS } from '../../../config/topics.js';
@@ -16,7 +17,7 @@ import { direction, formatCount, formatPct } from '../../lib/format.js';
 import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
 import { deskPanel } from '../desk.js';
-import { choice, createBlock, expandable, flash, story, tabbed, timeline } from '../parts.js';
+import { aiNote, choice, createBlock, expandable, flash, story, tabbed, timeline } from '../parts.js';
 import { go } from '../router.js';
 
 const PERIODS = [{ id: '1D', label: '1D' }, { id: '5D', label: '1W' }, { id: '1M', label: '1M' }];
@@ -145,9 +146,9 @@ function briefingBlock() {
   const block = createBlock({ title: 'Briefing' });
   onWritten(async () => {
     const daily = await currentBriefing();
-    block.draw([daily], () => (daily ? daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
+    block.draw([daily], () => (daily ? [aiNote(), daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
     h('p', {}, h('b', {}, 'Read-through'), i.why),
-    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)])))) : empty('No briefing in the last 60 hours.')));
+    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)]))))] : empty('No briefing in the last 60 hours.')));
   });
   return block;
 }
@@ -181,7 +182,8 @@ function newsPanel() {
     draw();
   }
   for (const key of ['wire', 'news', 'labPosts', 'watch']) subscribe(key, load);
-  return tabbed([top, briefingBlock(), latest, calendarBlock()], { area: 'news', label: 'News' }).el;
+  const blocks = EDITION.prices ? [top, briefingBlock(), latest, calendarBlock()] : [briefingBlock(), top, calendarBlock()];
+  return tabbed(blocks, { area: 'news', label: 'News' }).el;
 }
 
 /** Opens the stock page for labs that are listed, or a news page for private ones. */
@@ -211,6 +213,15 @@ export function hackerNewsBlock() {
 
 function labsPanel() {
   const block = createBlock({ title: 'AI labs' });
+  if (!EDITION.pressSearch) { // the labs' own posts, since there is little press coverage to group
+    subscribe('labPosts', (state) => {
+      block.setStatus(state);
+      if (!state.data) return;
+      const posts = mergeFeeds(state.data, 30);
+      block.draw([posts, newYork(Date.now()).date], () => timeline(posts));
+    });
+    return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
+  }
   subscribe('labNews', (state) => {
     block.setStatus(state);
     if (!state.data) return;
@@ -223,5 +234,5 @@ function labsPanel() {
 }
 
 export function todayPage() {
-  return h('div', { class: 'grid home' }, moversPanel(), newsPanel(), labsPanel(), deskPanel(currentBriefing));
+  return h('div', { class: `grid home${EDITION.prices ? '' : ' no-prices'}` }, EDITION.prices && moversPanel(), newsPanel(), labsPanel(), deskPanel(currentBriefing));
 }

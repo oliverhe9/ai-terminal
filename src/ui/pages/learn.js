@@ -4,7 +4,7 @@ import { loadLessons } from '../../core/written.js';
 import { extLink, h } from '../../lib/dom.js';
 import { shortDate } from '../../lib/explain.js';
 import { recentHeadlines } from '../desk.js';
-import { createBlock } from '../parts.js';
+import { aiNote, createBlock } from '../parts.js';
 import { go } from '../router.js';
 
 const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 4 });
@@ -12,14 +12,14 @@ const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 /** One exercise. Answers are kept, so a lesson can be finished later. */
 function task(lesson, t, i) {
   const saved = answersFor(lesson.id)[i];
-  const feedback = h('div', { class: 'feedback', hidden: true });
+  const feedback = h('div', { class: 'feedback', role: 'status', hidden: true });
   const tell = (right, ...children) => {
     feedback.hidden = false;
     feedback.replaceChildren(...(right === null ? [] : [h('b', { class: right ? 'up' : 'down' }, right ? 'Correct.' : 'Not quite.')]), ...children);
   };
   let answer;
   if (t.type === 'number') {
-    const input = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': 'Your answer', autocomplete: 'off' });
+    const input = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': `Your answer to exercise ${i + 1}, in ${t.unit}`, autocomplete: 'off' });
     input.value = saved ?? '';
     const check = () => {
       const given = parseFloat(input.value.replace(/[$,%\s]/g, '').replace('−', '-'));
@@ -41,7 +41,7 @@ function task(lesson, t, i) {
     answer = h('div', {}, buttons);
     if (Number.isInteger(saved)) choose(saved);
   } else {
-    const box = h('textarea', { placeholder: 'Write your answer first, then compare.', 'aria-label': 'Your answer' });
+    const box = h('textarea', { placeholder: 'Write your answer first, then compare.', 'aria-label': `Your answer to exercise ${i + 1}` });
     box.value = saved ?? '';
     box.addEventListener('input', () => saveAnswer(lesson.id, i, box.value));
     answer = h('div', {}, box, h('button', { class: 'go alt', type: 'button', onclick: () => tell(null, h('div', { class: 'model-answer' }, t.model)) }, 'Show a strong answer'));
@@ -62,22 +62,22 @@ export async function learnPage({ id }) {
   const days = streak();
   const list = createBlock({ title: 'Lessons', note: `${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}` });
   const row = (l) => h('button', { type: 'button', 'data-lesson': l.id, 'aria-current': l === lesson ? 'true' : null, onclick: () => go({ page: 'learn', id: l.id }) },
-    h('span', { class: 'mark' }, done[l.id] ? '✓' : ''), h('span', {}, l.title, h('small', {}, `${kind(l)}, ${l.minutes} min`)));
+    h('span', { class: 'mark', 'aria-label': done[l.id] ? 'Done' : null, role: done[l.id] ? 'img' : null }, done[l.id] ? '✓' : ''), h('span', {}, l.title, h('small', {}, `${kind(l)}, ${l.minutes} min`)));
   const section = (title, items) => [h('h3', { class: 'sub group' }, title), h('div', { class: 'lesson-list' }, items.map(row))];
   list.draw(1, () => [...(EVENT ? section('In the news', [EVENT]) : []), ...section('Today', picks.map((p) => LESSONS.find((l) => l.id === p))),
     ...Object.entries(TRACKS).flatMap(([track, name]) => section(name, LESSONS.filter((l) => l.track === track).sort((a, b) => a.level - b.level)))]);
 
   const related = headlines.filter((i) => lesson.news?.test(i.title)).slice(0, 3);
   const reading = createBlock({ title: 'Read', note: `${kind(lesson)}, ${lesson.minutes} min with exercises` });
-  reading.draw(1, () => h('article', { class: 'reading' },
+  reading.draw(1, () => h('article', { class: 'reading' }, aiNote(),
     h('div', { class: 'lesson-meta' }, TRACKS[lesson.track] ?? 'Current event'), h('h1', {}, lesson.title), h('p', { class: 'hook' }, lesson.hook),
-    lesson.happened && [h('h3', { class: 'sub' }, 'What happened'), h('p', {}, lesson.happened), h('p', { class: 'quiet' }, 'Sources: ', lesson.links.flatMap((l, i) => [i > 0 && '; ', extLink(l.url, { class: 'inline-link' }, l.title)])), h('h3', { class: 'sub' }, 'The lesson')],
+    lesson.happened && [h('h2', { class: 'sub' }, 'What happened'), h('p', {}, lesson.happened), h('p', { class: 'quiet' }, 'Sources: ', lesson.links.flatMap((l, i) => [i > 0 && '; ', extLink(l.url, { class: 'inline-link' }, l.title)])), h('h2', { class: 'sub' }, 'The lesson')],
     lesson.read.map((p) => h('p', {}, p)),
-    lesson.example && [h('h3', { class: 'sub' }, 'Worked example'), h('div', { class: 'example' }, h('b', {}, lesson.example.title), h('ol', {}, lesson.example.steps.map((s) => h('li', {}, s))))],
-    lesson.deeper && [h('h3', { class: 'sub' }, 'Go deeper'), lesson.deeper.map((p) => h('p', {}, p))],
-    lesson.wrong && [h('h3', { class: 'sub' }, 'What people get wrong'), h('p', {}, lesson.wrong)],
-    h('h3', { class: 'sub' }, 'Vocabulary'), h('dl', { class: 'terms' }, lesson.terms.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))),
-    related.length > 0 && [h('h3', { class: 'sub' }, 'In the news now'), h('ul', { class: 'points' }, related.map((i) => h('li', {}, extLink(i.url, { class: 'inline-link' }, i.title), ` ${i.source}`)))],
+    lesson.example && [h('h2', { class: 'sub' }, 'Worked example'), h('div', { class: 'example' }, h('b', {}, lesson.example.title), h('ol', {}, lesson.example.steps.map((s) => h('li', {}, s))))],
+    lesson.deeper && [h('h2', { class: 'sub' }, 'Go deeper'), lesson.deeper.map((p) => h('p', {}, p))],
+    lesson.wrong && [h('h2', { class: 'sub' }, 'What people get wrong'), h('p', {}, lesson.wrong)],
+    h('h2', { class: 'sub' }, 'Vocabulary'), h('dl', { class: 'terms' }, lesson.terms.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))),
+    related.length > 0 && [h('h2', { class: 'sub' }, 'In the news now'), h('ul', { class: 'points' }, related.map((i) => h('li', {}, extLink(i.url, { class: 'inline-link' }, i.title), ` ${i.source}`)))],
     h('div', { class: 'callout' }, h('b', {}, 'Say it in the room'), lesson.say),
     h('div', { class: 'callout' }, h('b', {}, 'Your edge without code'), lesson.edge)));
 

@@ -1,5 +1,5 @@
 import { SETTINGS } from '../config/settings.js';
-import { PAPERS } from '../config/sources.js';
+import { PAPER_FEEDS, PAPERS } from '../config/sources.js';
 import { getJSON, getText, pooled } from '../src/core/http.js';
 import { parseFeed } from '../src/lib/rss.js';
 import { plainText, truncate } from '../src/lib/text.js';
@@ -40,7 +40,7 @@ async function arxiv() {
     .slice(0, PAPERS.arxivLimit);
 }
 
-export const PAPER_SOURCES = [['hf', 'Hugging Face', huggingFace], ['arxiv', 'arXiv', arxiv]];
+export const PAPER_SOURCES = [['hf', 'Hugging Face', huggingFace], ['arxiv', 'arXiv', arxiv]].filter(([id]) => PAPER_FEEDS.includes(id));
 
 /** { hf: items, arxiv: items, failed: [names] } */
 export async function fetchPapers(prev) {

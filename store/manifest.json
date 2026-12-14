@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AI Terminal",
+  "version": "1.0.0",
+  "description": "Follow and learn about the AI industry in every new tab: lessons, a daily briefing, company filings and AI lab news.",
+  "minimum_chrome_version": "120",
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://data.sec.gov/*",
+    "https://www.sec.gov/*",
+    "https://techcrunch.com/*",
+    "https://openai.com/*",
+    "https://deepmind.google/*",
+    "https://about.fb.com/*",
+    "https://engineering.fb.com/*",
+    "https://blogs.nvidia.com/*",
+    "https://mistral.ai/*",
+    "https://hn.algolia.com/*",
+    "https://export.arxiv.org/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://data.sec.gov https://www.sec.gov https://techcrunch.com https://openai.com https://deepmind.google https://about.fb.com https://engineering.fb.com https://blogs.nvidia.com https://mistral.ai https://hn.algolia.com https://export.arxiv.org https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

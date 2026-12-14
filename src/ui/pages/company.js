@@ -1,4 +1,5 @@
 // A company's page: one screen of panels covering the move, the quarter, guidance, filings and news.
+import { EDITION } from '../../../config/edition.js';
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../../../config/companies.js';
 import { CHART_RANGES } from '../../../providers/stocks.js';
 import { getPref, setPref } from '../../core/prefs.js';
@@ -10,7 +11,7 @@ import { reportedSince, trackRecord } from '../../lib/guidance.js';
 import { explainMove, rankStories } from '../../lib/rank.js';
 import { companyFor, currentStatus, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
 import { createExplainer } from '../glossary.js';
-import { choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
+import { aiNote, choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
 import { go, goHome } from '../router.js';
 import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trackTable, varianceNotes, writtenTable } from './results.js';
 
@@ -96,7 +97,7 @@ function relatedBlock(company, brief) {
     const lab = LABS.find((l) => l.id === id);
     const { pct } = quoteFor(id, '1D');
     return h('button', { class: 'related', type: 'button', onclick: () => go(stock ? { page: 'company', id } : { page: 'lab', id }) },
-      h('span', { class: 'tick' }, stock ? id : lab?.name ?? id), h('span', { class: 'how' }, how), h('span', { class: `num ${direction(pct)}` }, stock ? formatPct(pct) : 'private'));
+      h('span', { class: 'tick' }, stock ? id : lab?.name ?? id), h('span', { class: 'how' }, how), h('span', { class: `num ${direction(pct)}` }, !stock ? 'private' : EDITION.prices ? formatPct(pct) : ''));
   }) : empty('No related companies recorded.')));
   return block;
 }
@@ -119,7 +120,7 @@ export function companyPage({ id: ticker }, brief) {
   const price = h('span', { class: 'price' });
   const change = h('span', { class: 'chg' });
   const after = h('span', { class: 'after' });
-  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), price, change, after,
+  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), EDITION.prices && [price, change, after],
     h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about));
 
   // ---- Analysis: today's move, the quarter from the filings, then the written note
@@ -146,15 +147,15 @@ export function companyPage({ id: ticker }, brief) {
     const recent = (sec?.filings ?? []).slice(0, 5);
     moveEl.textContent = move;
     analysis.draw([why, fin?.rows.at(-1), newer, releases[0]?.id, recent], () => h('div', { class: 'pad' },
-      h('h3', { class: 'sub' }, 'Last session'), moveEl,
-      why?.length > 0 && h('div', { class: 'bleed' }, why.map((a) => story(a))),
+      EDITION.prices && [h('h3', { class: 'sub' }, 'Last session'), moveEl],
+      EDITION.prices && why?.length > 0 && h('div', { class: 'bleed' }, why.map((a) => story(a))),
       brief?.events?.length > 0 && [h('h3', { class: 'sub' }, 'Key events'), h('ul', { class: 'points' }, brief.events.map((e) => h('li', {}, h('b', { class: 'num' }, `${shortDate(e.date)} `), explain(e.what), ' ', extLink(e.url, { class: 'inline-link' }, e.source))))],
       fin && [h('h3', { class: 'sub' }, `${fin.period === 'year' ? 'Fiscal year' : 'Quarter'} to ${longDate(fin.rows.at(-1).end)}`), h('p', { class: 'prose' }, describeResults(fin))],
       recent.length > 0 && [h('h3', { class: 'sub' }, 'Recent filings'), h('div', { class: 'bleed' }, recent.map(filingRow))],
       newer && h('p', { class: 'flag' }, 'New results are out. The figures and release on this page are current; the written note below covers the quarter before and is due for a refresh.'),
       newer && releases[0]?.highlights.length > 0 && points('From the new release', releases[0].highlights.slice(0, 5), (t) => t),
       brief && [
-        h('h3', { class: 'sub' }, newer ? `Previous note, ${brief.quarter}` : 'Takeaways'), brief.summary.map((t) => h('p', { class: 'prose' }, explain(t))),
+        aiNote(), h('h3', { class: 'sub' }, newer ? `Previous note, ${brief.quarter}` : 'Takeaways'), brief.summary.map((t) => h('p', { class: 'prose' }, explain(t))),
         points('Drivers', brief.drivers, explain), points('Implications', brief.meaning, explain), points('Watch', brief.watch, explain),
         h('p', { class: 'foot' }, `Written ${longDate(brief.written)} from ${brief.basis ?? 'the results release, SEC data and press reports'}. `, brief.source && extLink(brief.source, { class: 'inline-link' }, 'Source release'))]));
   }
@@ -225,7 +226,7 @@ export function companyPage({ id: ticker }, brief) {
     const best = rankStories(state.data, { perOutlet: 2 }).slice(0, 4);
     const rest = state.data.filter((i) => !best.includes(i));
     news.draw(state.data, () => (state.data.length ? [best.length > 0 && h('h3', { class: 'sub group' }, 'Most relevant'), ...best.map((s) => story(s)),
-      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty('No recent articles from trusted outlets.')));
+      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty(EDITION.pressSearch ? 'No recent articles from trusted outlets.' : 'Nothing about this company in the loaded feeds.')));
   };
   let following = false;
   const drawFilings = (state) => {
@@ -244,10 +245,10 @@ export function companyPage({ id: ticker }, brief) {
     drawGuidance(following ? getState(`releases:${ticker}`) : state);
   };
 
-  const el = h('div', { class: 'grid company' }, head, analysis.el,
+  const el = h('div', { class: `grid company${EDITION.prices ? '' : ' no-prices'}` }, head, analysis.el,
     tabbed([financials, balance], { area: 'numbers' }).el,
     tabbed([guidance, release, ...(brief?.changes ? [changes] : [])], { area: 'guide' }).el,
-    pricePanel(ticker, page),
+    EDITION.prices && pricePanel(ticker, page),
     tabbed([news, filings, relatedBlock(company, brief)], { area: 'more-panel' }).el);
   page.follow(quoteKey(ticker), drawAnalysis);
   page.follow(newsKey, drawNews);

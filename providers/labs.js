@@ -1,3 +1,4 @@
+import { EDITION } from '../config/edition.js';
 import { LAB_FEEDS } from '../config/sources.js';
 import { LABS } from '../config/companies.js';
 import { pooled } from '../src/core/http.js';
@@ -11,8 +12,9 @@ export const fetchLabPosts = (prev) => readFeeds(LAB_FEEDS, prev);
 
 const relevant = (lab, i) => lab.match.test(i.title) && !lab.exclude?.test(i.title);
 
-/** Recent headlines that name the lab, newest first. */
-export async function fetchLabNews(lab) {
+/** Recent headlines that name the lab, newest first. `loaded` is used when there is no press search. */
+export async function fetchLabNews(lab, loaded = []) {
+  if (!EDITION.pressSearch) return dedupe(loaded.filter((i) => relevant(lab, i)).sort((x, y) => y.ts - x.ts)).slice(0, 40);
   let items = (await searchNews(lab.query, 60, { press: true })).filter((i) => relevant(lab, i) && trustOf(i.source) > 0);
   // Big outlets rarely cover the quieter labs.
   if (!items.length) items = (await searchNews(lab.query, 60)).filter((i) => relevant(lab, i));
@@ -20,8 +22,8 @@ export async function fetchLabNews(lab) {
 }
 
 /** The latest headlines for every lab: { labs: { id: items }, failed }. */
-export async function fetchLabHeadlines(prev) {
-  const results = await pooled(LABS, 3, fetchLabNews);
+export async function fetchLabHeadlines(prev, loaded) {
+  const results = await pooled(LABS, 3, (lab) => fetchLabNews(lab, loaded));
   const out = { labs: {}, failed: [] };
   results.forEach((r, i) => {
     const { id, name } = LABS[i];

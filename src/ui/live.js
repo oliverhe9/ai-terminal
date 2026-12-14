@@ -1,6 +1,8 @@
 // The typed greeting and the clock in the top bar.
+import { EDITION } from '../../config/edition.js';
 import { SETTINGS } from '../../config/settings.js';
 import { streaming } from '../core/live.js';
+import { getPref } from '../core/prefs.js';
 import { STATUS_LABELS, newYork } from '../core/market.js';
 import { getState } from '../core/scheduler.js';
 import { h } from '../lib/dom.js';
@@ -31,7 +33,8 @@ export function setupGreeting() {
   button.replaceChildren(h('span', { class: 'typed' }, room, words));
   let shown = '';
   const draw = () => {
-    const text = `${greetingAt()}, ${SETTINGS.name}`;
+    const name = getPref('name', EDITION.name);
+    const text = name ? `${greetingAt()}, ${name}` : greetingAt();
     if (text === shown) return;
     shown = text;
     room.textContent = text;
@@ -39,6 +42,7 @@ export function setupGreeting() {
     type(words, text);
   };
   draw();
+  addEventListener('name-changed', draw);
   setInterval(draw, 30_000);
 }
 
@@ -57,7 +61,7 @@ export function setupClock(root) {
     market.classList.toggle('live', live);
     market.textContent = live ? `${STATUS_LABELS[status]}, live` : STATUS_LABELS[status];
     const q = getState('quotes');
-    market.title = live ? 'Prices are streaming' : q.fetchedAt ? `Prices checked ${timeAgo(q.fetchedAt)} ago` : '';
+    market.title = !EDITION.prices ? 'New York Stock Exchange hours' : live ? 'Prices are streaming' : q.fetchedAt ? `Prices checked ${timeAgo(q.fetchedAt)} ago` : '';
   };
   draw();
   setInterval(draw, 1000);

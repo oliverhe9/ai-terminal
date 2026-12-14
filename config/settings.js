@@ -35,8 +35,10 @@ export const SETTINGS = {
 
   secSpacing: 130,           // pause between SEC requests, which allows about 10 a second
 
+  // The public version's website: privacy policy, terms and help. Its source is in site/.
+  siteUrl: 'https://oliverhe9.github.io/ai-terminal/',
+
   // The typed greeting. Times are New York and Toronto time, as minutes after midnight.
-  name: 'Oliver',
   greetings: [
     { from: 0, text: 'Good evening' }, { from: 5 * 60, text: 'Good morning' }, { from: 12 * 60, text: 'Good afternoon' },
     { from: 16 * 60 + 30, text: 'Good pre-evening' }, { from: 18 * 60, text: 'Good evening' },

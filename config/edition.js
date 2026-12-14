@@ -1,0 +1,8 @@
+// What this copy can do. scripts/build-store.mjs swaps in store/config/edition.js for the public
+// version, which has no prices or press search because those sources do not allow public use.
+export const EDITION = {
+  store: false,
+  prices: true,       // Yahoo quotes, charts and stock search
+  pressSearch: true,  // Google News searches
+  name: 'Oliver',     // who the greeting addresses, unless one is saved on the Settings page
+};

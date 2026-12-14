@@ -20,6 +20,9 @@ export async function read(key) {
 export const write = (key, entry) => area.set({ [PREFIX + key]: entry });
 export const remove = (keys) => area.remove(keys.map((k) => PREFIX + k));
 
+/** Deletes everything the extension has saved here. */
+export const clearAll = () => area.clear();
+
 /** Calls fn(key, entry) when any tab writes an entry. */
 export function onWrite(fn) {
   area.onChanged.addListener((changes) => {

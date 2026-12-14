@@ -1,3 +1,4 @@
+import { EDITION } from '../config/edition.js';
 import { SETTINGS } from '../config/settings.js';
 import { loadCache, prune, start } from './core/scheduler.js';
 import { startVisit } from './core/visits.js';
@@ -14,6 +15,7 @@ import { todayPage } from './ui/pages/today.js';
 import { labsPage } from './ui/pages/labs.js';
 import { learnPage } from './ui/pages/learn.js';
 import { libraryPage } from './ui/pages/library.js';
+import { settingsPage } from './ui/pages/settings.js';
 import { loadBriefs } from './core/written.js';
 
 /** Runs one part of the page. If it breaks, the rest still works. */
@@ -40,10 +42,11 @@ attempt('masthead', setupMasthead);
 attempt('greeting', setupGreeting);
 
 // These are built once and kept, so going back is instant and keeps your place.
-const KEPT = { today: todayPage, labs: labsPage, library: libraryPage };
+const KEPT = { today: todayPage, labs: labsPage, library: libraryPage, ...(EDITION.store && { settings: settingsPage }) };
 const built = {};
 const scroll = {};
 let open = { page: null, close() {} };
+let moved = false;
 
 onNavigate(async (at) => {
   if (open.page in KEPT) scroll[open.page] = page.scrollTop;
@@ -57,6 +60,7 @@ onNavigate(async (at) => {
     page.replaceChildren(built[at.page]);
     page.scrollTop = scroll[at.page] ?? 0;
     refreshAges();
+    keepFocus();
     return;
   }
   // Company pages are loaded when first needed, which keeps a new tab fast.
@@ -71,11 +75,18 @@ onNavigate(async (at) => {
   opening.close = view.close;
   page.replaceChildren(view.el);
   page.scrollTop = 0;
+  keepFocus();
 });
+/** When the pressed button is gone with the old page, keyboard users continue from the new one. Never on load. */
+function keepFocus() {
+  if (moved && document.activeElement === document.body) page.focus({ preventScroll: true });
+  moved = true;
+}
+document.getElementById('skip').addEventListener('click', () => page.focus());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.matches('input, textarea')) goHome(); });
 performance.mark('drawn');
 
 start();
-attempt('live prices', startLive);
+if (EDITION.prices) attempt('live prices', startLive);
 prune(ON_DEMAND, SETTINGS.detailCacheMaxAge);
 setInterval(refreshAges, 30_000);

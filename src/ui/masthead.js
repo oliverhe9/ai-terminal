@@ -1,3 +1,4 @@
+import { EDITION } from '../../config/edition.js';
 import { INDICES } from '../../config/companies.js';
 import { subscribe } from '../core/scheduler.js';
 import { quoteFor } from '../resources.js';
@@ -6,7 +7,8 @@ import { direction, formatPct, formatPrice } from '../lib/format.js';
 import { setupClock } from './live.js';
 import { go, goHome, onNavigate } from './router.js';
 
-const TABS = [{ page: 'today', label: 'Home' }, { page: 'learn', label: 'Learn AI' }, { page: 'labs', label: 'AI labs' }, { page: 'library', label: 'Library' }];
+const TABS = [{ page: 'today', label: 'Home' }, { page: 'learn', label: 'Learn AI' }, { page: 'labs', label: 'AI labs' }, { page: 'library', label: 'Library' },
+  ...(EDITION.store ? [{ page: 'settings', label: 'Settings' }] : [])];
 
 export function setupMasthead() {
   document.getElementById('brand').addEventListener('click', goHome);
@@ -17,7 +19,7 @@ export function setupMasthead() {
 
 export function setupIndices() {
   const root = document.getElementById('indices');
-  const cells = INDICES.map((ix, i) => {
+  const cells = (EDITION.prices ? INDICES : []).map((ix, i) => {
     const pct = h('span');
     const el = h('span', { class: i > 1 ? 'extra' : '' }, h('b', {}, ix.label), pct);
     root.append(el);

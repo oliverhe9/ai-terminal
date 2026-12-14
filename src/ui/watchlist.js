@@ -1,8 +1,10 @@
+import { EDITION } from '../../config/edition.js';
 import { COMPANIES, SEGMENTS } from '../../config/companies.js';
 import { getPref, setPref } from '../core/prefs.js';
 import { getState, subscribe } from '../core/scheduler.js';
 import { PERIODS, quoteFor } from '../resources.js';
 import { h } from '../lib/dom.js';
+import { shortDate } from '../lib/explain.js';
 import { direction, formatPct, formatPrice } from '../lib/format.js';
 import { choice, flash, renderStatus, sparkline } from './parts.js';
 
@@ -16,9 +18,10 @@ export function createWatchlist(root, onOpen) {
   const rows = new Map(COMPANIES.map((c) => {
     const cells = {
       spark: h('span', { class: 'sparkcell' }), px: h('span', { class: 'px' }, '—'), pct: h('span', { class: 'pct flat' }, '—'),
+      next: h('span', { class: 'next' }),
     };
     const el = h('button', { class: 'stock', type: 'button', 'data-ticker': c.ticker, title: `${c.ticker}: ${c.about}`, onclick: () => onOpen(c.ticker) },
-      h('span', { class: 'tick' }, c.ticker), h('span', { class: 'name' }, c.name), cells.spark, cells.px, cells.pct);
+      h('span', { class: 'tick' }, c.ticker), h('span', { class: 'name' }, c.name), EDITION.prices ? [cells.spark, cells.px, cells.pct] : cells.next);
     return [c.ticker, { ...cells, el, last: NaN }];
   }));
 
@@ -33,7 +36,7 @@ export function createWatchlist(root, onOpen) {
         setPref('collapsed', [...collapsed]);
         sync();
       },
-    }, s.name, avg);
+    }, s.name, EDITION.prices && avg);
     const sync = () => {
       list.hidden = collapsed.has(s.id);
       head.setAttribute('aria-expanded', String(!list.hidden));
@@ -49,7 +52,7 @@ export function createWatchlist(root, onOpen) {
     orderedAt = 0;
     draw();
   });
-  root.replaceChildren(h('div', { class: 'side-head' }, h('h2', {}, 'Watchlist'), status, toggle), body);
+  root.replaceChildren(h('div', { class: 'side-head' }, h('h2', {}, EDITION.prices ? 'Watchlist' : 'Companies'), status, EDITION.prices ? toggle : h('span', { class: 'note' }, 'Next results')), body);
 
   let orderedAt = 0;
   function draw() {
@@ -97,7 +100,18 @@ export function createWatchlist(root, onOpen) {
     if (next) { e.preventDefault(); next.focus(); }
   });
 
-  subscribe('quotes', draw);
+  /** Without prices, each row shows when the company is likely to report next. */
+  function drawDates(state) {
+    renderStatus(status, state);
+    for (const [ticker, c] of Object.entries(state.data?.companies ?? {})) {
+      const row = rows.get(ticker);
+      if (!row || !c.next) continue;
+      row.next.textContent = Date.parse(c.next) < Date.now() ? 'Due' : `~${shortDate(c.next)}`;
+      row.next.title = 'Estimate, from the date it reported a year earlier';
+    }
+  }
+
+  if (EDITION.prices) subscribe('quotes', draw); else { root.classList.add('no-prices'); subscribe('watch', drawDates); }
   for (const p of PERIODS.slice(1)) subscribe(`base:${p}`, () => p === period && draw());
 
   return {

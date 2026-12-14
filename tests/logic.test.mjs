@@ -310,3 +310,29 @@ test('outlets the reader can open win ties, not bigger news', () => {
   assert.equal(rankStories([item('Ada eyes growth in AI customer service', 'Globe & Mail', 1), big], { now })[0].source, 'Bloomberg');
   assert.equal(rankStories([item('Canada\'s best credit cards', 'Globe & Mail', 1)], { now }).length, 0);
 });
+
+test('the public version asks only for the sites it uses', async () => {
+  const manifest = JSON.parse(readFileSync(new URL('../store/manifest.json', import.meta.url)));
+  const allowed = manifest.host_permissions.map((p) => p.replace('/*', ''));
+  const policy = manifest.content_security_policy.extension_pages;
+  const connect = policy.match(/connect-src 'self' ([^;]+)/)[1].split(' ');
+  assert.deepEqual([...connect].sort(), [...allowed].sort());
+  assert.doesNotMatch(policy, /unsafe|\*|http:/);
+  assert.deepEqual(manifest.permissions, ['storage']);
+  const { FAST_FEEDS, LAB_FEEDS, NEWS_FEEDS } = await import('../store/config/feeds.js');
+  for (const f of [...FAST_FEEDS, ...LAB_FEEDS, ...NEWS_FEEDS]) assert.ok(allowed.includes(new URL(f.url).origin), f.url);
+});
+
+test('the public version is nobody\'s in particular and sends no searches', async () => {
+  const { EDITION } = await import('../store/config/edition.js');
+  assert.deepEqual(EDITION, { store: true, prices: false, pressSearch: false, name: '' });
+  const { searchStocks } = await import('../store/providers/search.js');
+  assert.deepEqual(await searchStocks('anything'), []);
+});
+
+test('a lesson pattern that could freeze the page is refused', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/lessons.json', import.meta.url)));
+  assert.deepEqual(problems('lessons', data), []);
+  data.lessons[0].news = '(a+)+$';
+  assert.equal(problems('lessons', data).length, 1);
+});

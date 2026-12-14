@@ -1,3 +1,4 @@
+import { EDITION } from '../config/edition.js';
 import { BACKUP_OUTLETS, FAST_FEEDS, NEWS_FEEDS, ON_TOPIC } from '../config/sources.js';
 import { pooled } from '../src/core/http.js';
 import { aboutWhom } from '../src/lib/breaking.js';
@@ -17,6 +18,7 @@ export async function fetchNews(prev) {
 
 /** The quickest feeds, limited to our subjects. Same shape as fetchNews. */
 export async function fetchWire(prev) {
+  if (!FAST_FEEDS.length) return { feeds: {}, failed: [] };
   const data = await readFeeds(FAST_FEEDS, prev);
   for (const [id, items] of Object.entries(data.feeds)) data.feeds[id] = items.filter(isRelevant);
   return data;
@@ -30,11 +32,13 @@ const FEW = 8;
 /**
  * Headlines that name the company, from outlets we trust, newest first. Looks back two
  * months. If hardly anyone covered it, adds other outlets so the page is not empty.
- * `extra` is articles already loaded from the reader's own outlets.
+ * `extra` is articles already loaded: from the reader's own outlets, or all of them when
+ * this version has no press search.
  */
 export async function fetchCompanyNews(company, extra = []) {
   const name = company.search ?? `"${company.name}"`;
   const named = mentions(company);
+  if (!EDITION.pressSearch) return dedupe(extra.filter((i) => named.test(i.title)).sort((a, b) => b.ts - a.ts)).slice(0, 60);
   const results = await pooled([
     () => searchNews(name, 60, { press: true }),
     () => searchNews(`(${name}) (shares OR stock OR earnings)`, 14),
