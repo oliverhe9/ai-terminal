@@ -67,7 +67,7 @@ test('topics match whole words only', () => {
 test('percent change and formatting', () => {
   assert.equal(formatPct(pctChange(127.53, 125.57)), '+1.56%');
   assert.equal(formatPct(pctChange(90, 100)), '−10.00%');
-  assert.equal(formatPct(pctChange(90, undefined)), '—');
+  assert.equal(formatPct(pctChange(90, undefined)), 'n/a');
   assert.equal(timeAgo(0), '');
   assert.equal(timeAgo(1e12 - 3 * HOUR, 1e12), '3h');
 });

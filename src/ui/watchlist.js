@@ -17,7 +17,7 @@ export function createWatchlist(root, onOpen) {
 
   const rows = new Map(COMPANIES.map((c) => {
     const cells = {
-      spark: h('span', { class: 'sparkcell' }), px: h('span', { class: 'px' }, '—'), pct: h('span', { class: 'pct flat' }, '—'),
+      spark: h('span', { class: 'sparkcell' }), px: h('span', { class: 'px' }), pct: h('span', { class: 'pct flat' }),
       next: h('span', { class: 'next' }),
     };
     const el = h('button', { class: 'stock', type: 'button', 'data-ticker': c.ticker, title: `${c.ticker}: ${c.about}`, onclick: () => onOpen(c.ticker) },
@@ -27,7 +27,7 @@ export function createWatchlist(root, onOpen) {
 
   const segments = SEGMENTS.map((s) => {
     const members = COMPANIES.filter((c) => c.segment === s.id);
-    const avg = h('span', { class: 'avg flat' }, '—');
+    const avg = h('span', { class: 'avg flat' });
     const list = h('div', {}, members.map((c) => rows.get(c.ticker).el));
     const head = h('button', {
       class: 'segment-head', type: 'button', title: 'Show or hide this segment',

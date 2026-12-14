@@ -26,7 +26,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **Feed text is untrusted.** Build elements with `h()` from `src/lib/dom.js`; never use `innerHTML`. Pass links through `safeUrl`.
 - **No keys in files.** The public version's price key is the reader's own, saved by `src/core/price-key.js`. Never ship one: sharing a key breaks Twelve Data's terms.
 - **Finance language is professional** (guide, y/y, bps, RPO, capex, FCF): never explain it. **AI and software terms are explained**, through `config/glossary.js` and `data/lessons.json`.
-- **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills or gradients. The watchlist must show every company without scrolling.
+- **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills, gradients, shadows, em dashes or colored left stripes: use the `not-vibecoded` skill for any visual change. The watchlist must show every company without scrolling.
 - **Never take focus on load.** The address bar must stay empty with the cursor in it. No web search in the page.
 - Content and tuning go in `config/`; colors and sizes go in `css/tokens.css`.
 - A new host needs an entry in `host_permissions`.

@@ -63,14 +63,17 @@ export function renderStatus(el, ...states) {
   }
 }
 
+/** Shown until a panel's first data arrives. */
+const skeleton = () => h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading' }, Array.from({ length: 6 }, () => h('span')));
+
 /**
  * A panel: a title bar and a body that scrolls. `area` names its place in the page grid.
  * Several can share one frame; see tabbed().
  */
-export function createBlock({ title, note, tools, area = '', waiting = 'Loading…' }) {
+export function createBlock({ title, note, tools, area = '', waiting }) {
   const status = h('span', { class: 'status' });
   const noteEl = h('span', { class: 'note' }, note);
-  const body = h('div', { class: 'body' }, h('p', { class: 'empty' }, waiting));
+  const body = h('div', { class: 'body' }, waiting ? h('p', { class: 'empty' }, waiting) : skeleton());
   const extras = h('div', { class: 'push' }, status, tools);
   let drawn = '';
   return {

@@ -62,7 +62,7 @@ export async function learnPage({ id }) {
   const days = streak();
   const list = createBlock({ title: 'Lessons', note: `${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}` });
   const row = (l) => h('button', { type: 'button', 'data-lesson': l.id, 'aria-current': l === lesson ? 'true' : null, onclick: () => go({ page: 'learn', id: l.id }) },
-    h('span', { class: 'mark', 'aria-label': done[l.id] ? 'Done' : null, role: done[l.id] ? 'img' : null }, done[l.id] ? '✓' : ''), h('span', {}, l.title, h('small', {}, `${kind(l)}, ${l.minutes} min`)));
+    h('span', { class: `mark${done[l.id] ? ' done' : ''}`, 'aria-label': done[l.id] ? 'Done' : null, role: done[l.id] ? 'img' : null }), h('span', {}, l.title, h('small', {}, `${kind(l)}, ${l.minutes} min`)));
   const section = (title, items) => [h('h3', { class: 'sub group' }, title), h('div', { class: 'lesson-list' }, items.map(row))];
   list.draw(1, () => [...(EVENT ? section('In the news', [EVENT]) : []), ...section('Today', picks.map((p) => LESSONS.find((l) => l.id === p))),
     ...Object.entries(TRACKS).flatMap(([track, name]) => section(name, LESSONS.filter((l) => l.track === track).sort((a, b) => a.level - b.level)))]);

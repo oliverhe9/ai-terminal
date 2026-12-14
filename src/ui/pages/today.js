@@ -228,6 +228,7 @@ function labsPanel() {
     if (!state.data) return;
     const rows = LABS.flatMap((lab) => (state.data.labs[lab.id] ?? []).filter((i) => trustOf(i.source) > 0).slice(0, 3).map((item) => ({ id: lab.id, name: lab.name, ticker: lab.ticker, item })))
       .sort((a, b) => b.item.ts - a.item.ts).slice(0, 24);
+    if (!rows.length) return; // the first feeds are in, but none mentions a lab yet
     const chip = (r) => h('span', { class: 'chip', title: `Open ${r.name}`, onclick: (e) => { e.preventDefault(); openLab(r); } }, r.name);
     block.draw([rows, newYork(Date.now()).date], () => timeline(rows.map((r) => ({ ...r.item, lab: r })), (item) => ({ extra: chip(item.lab) })));
   });

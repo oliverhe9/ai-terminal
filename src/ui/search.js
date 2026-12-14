@@ -77,7 +77,7 @@ export function setupSearch() {
     list.replaceChildren(
       ...group('Companies', [
         ...found.companies.map((c) => hit(() => go({ page: 'company', id: c.ticker }), h('b', {}, c.ticker), h('span', { class: 'grow' }, c.name))),
-        ...found.labs.map((l) => hit(() => go({ page: 'lab', id: l.id }), h('b', {}, '—'), h('span', { class: 'grow' }, l.name), h('span', { class: 'quiet' }, 'Private company'))),
+        ...found.labs.map((l) => hit(() => go({ page: 'lab', id: l.id }), h('b', {}), h('span', { class: 'grow' }, l.name), h('span', { class: 'quiet' }, 'Private company'))),
       ]),
       ...group('Other stocks', others.map((s) => hit(() => {
         addVisitor(s.ticker, s.name);

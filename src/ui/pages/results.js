@@ -17,7 +17,7 @@ const METRICS = [
   ['Free cash flow', 'money', (r) => r.cashFlow - r.capex],
 ];
 const quarterName = (iso) => monthOf(iso).replace(' 20', ' ’');
-const dash = () => h('td', { class: 'num quiet' }, '—');
+const dash = () => h('td', { class: 'num quiet' }, 'n/a');
 
 /** "+21%", "+140 bps", or "n/m" when the base is not positive. */
 function changeCell(now, then, kind) {
@@ -34,7 +34,7 @@ export function resultsTable(fin) {
   const yearly = fin.period === 'year';
   const columns = [latest, previous, yearAgo].filter(Boolean);
   const show = (v, kind) => {
-    if (!Number.isFinite(v)) return '—';
+    if (!Number.isFinite(v)) return 'n/a';
     if (kind === 'share') return `${v.toFixed(1)}%`;
     if (kind === 'eps') return `${v < 0 ? '−' : ''}${symbolOf(fin.currency)}${Math.abs(v).toFixed(2)}`;
     return money(v, fin.currency);

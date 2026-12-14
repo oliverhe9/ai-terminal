@@ -25,7 +25,7 @@ export function priceWidget(company) {
   const block = createBlock({ title: 'Price' });
   block.draw(1, () => h('div', { class: 'chart-fill' }, widget('symbol-overview', `${company.name} share price chart from TradingView`, {
     symbols: [[`${symbol}|1D`]], chartOnly: false, hideDateRanges: false, hideMarketStatus: false, hideSymbolLogo: true, showVolume: false,
-    scalePosition: 'right', scaleMode: 'Normal', fontSize: '11', valuesTracking: '1', changeMode: 'price-and-percent', chartType: 'area',
+    scalePosition: 'right', scaleMode: 'Normal', fontSize: '11', valuesTracking: '1', changeMode: 'price-and-percent', chartType: 'line',
     dateRanges: ['1d|5', '5d|15', '1m|60', '6m|1D', '12m|1D', '60m|1W', 'all|1M'],
   }), credit(`https://www.tradingview.com/symbols/${symbol.replace(':', '-')}/`, `${company.ticker} stock chart`)));
   return block;

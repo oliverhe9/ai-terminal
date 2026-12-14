@@ -100,7 +100,7 @@ export function priceChart(el, { onPastEdge = () => {} } = {}) {
       ({ points, intraday } = { points: [...data.points], intraday: data.intraday });
       if (changed) clear();
       const color = css(points.at(-1).value >= (base ?? points[0].value) ? '--up' : '--down');
-      series.applyOptions({ lineColor: color, topColor: `${color}40`, bottomColor: `${color}00` });
+      series.applyOptions({ lineColor: color, topColor: 'transparent', bottomColor: 'transparent' });
       series.setData(points);
       if (baseline) series.removePriceLine(baseline);
       baseline = base > 0 ? series.createPriceLine({ price: base, color: css('--ink-3'), lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false }) : null;
