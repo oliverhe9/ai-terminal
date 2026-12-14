@@ -44,7 +44,8 @@ export async function readFeed(feed) {
     if (!feed.fallback) throw err;
     items = await READERS[feed.fallback.type](feed.fallback);
   }
-  return items.slice(0, feed.press ? FEED_LIMITS.perSearch : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary, source }) => ({
+  if (feed.only) items = items.filter((i) => feed.only.test(i.url));
+  return items.slice(0, feed.keepDays ? FEED_LIMITS.perKept : feed.press ? FEED_LIMITS.perSearch : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary, source }) => ({
     title, url, ts, ...(dateOnly && { dateOnly }), ...(summary && { summary: truncate(summary, 190) }),
     source: feed.press ? source : feed.name, category: feed.category,
   }));
@@ -67,6 +68,12 @@ export async function readFeeds(list, prev) {
     }
   });
   if (out.failed.length === list.length) throw new Error('No feeds could be reached');
+  for (const { id, keepDays } of list) {
+    if (!keepDays || !out.feeds[id]) continue;
+    const oldest = Date.now() - keepDays * 86_400_000;
+    const seen = new Set();
+    out.feeds[id] = [...out.feeds[id], ...(prev?.feeds?.[id] ?? [])].filter((i) => i.ts >= oldest && !seen.has(i.url) && seen.add(i.url)).slice(0, FEED_LIMITS.perKept);
+  }
   return out;
 }
 

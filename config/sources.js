@@ -5,6 +5,14 @@
 //         google-news    Google News search for `query`
 //         anthropic-page the article list embedded in anthropic.com/news
 
+// Outlets the reader can open. They get a light nudge in the ranking, and their version of a
+// shared story is the one linked. Top news must still show the biggest stories from everyone.
+// "The Globe and Mail" in Google News is mostly republished stock tips, so the Globe is read only
+// through its own feeds, under the name used here.
+export const MY_OUTLETS = /^(financial times|wsj|the wall street journal|globe & mail)$/i;
+const GLOBE = 'https://www.theglobeandmail.com/arc/outboundfeeds/rss/category';
+const NEWSROOM = /\/(business|investing|politics|world|canada)\/(?!personal-finance|globe-advisor|education|investment-ideas).*article-/;
+
 // Outlets with real reporting. Company news comes only from these.
 export const PRESS_SITES = [
   'reuters.com', 'cnbc.com', 'bloomberg.com', 'wsj.com', 'apnews.com', 'nytimes.com', 'ft.com',
@@ -20,12 +28,19 @@ export const NEWS_FEEDS = [
   // VentureBeat's own feeds answer automated requests with a bot check, so use Google News.
   { id: 'venturebeat', name: 'VentureBeat', category: 'news', type: 'google-news', query: 'site:venturebeat.com', days: 7 },
   { id: 'mittr', name: 'MIT Tech Review', category: 'news', type: 'rss', url: 'https://www.technologyreview.com/topic/artificial-intelligence/feed/' },
+  // `keepDays` holds on to older items, since a feed lists only its newest. `only` filters links.
+  { id: 'ft-markets', name: 'Financial Times', category: 'news', type: 'rss', url: 'https://www.ft.com/markets?format=rss', keepDays: 21, relevant: true },
+  { id: 'globe-business', name: 'Globe & Mail', category: 'news', type: 'rss', url: `${GLOBE}/business/?outputType=xml`, keepDays: 21, relevant: true, only: NEWSROOM },
+  { id: 'globe-investing', name: 'Globe & Mail', category: 'news', type: 'rss', url: `${GLOBE}/investing/?outputType=xml`, keepDays: 21, relevant: true, only: NEWSROOM },
   { id: 'ars', name: 'Ars Technica', category: 'news', type: 'rss', url: 'https://arstechnica.com/ai/feed/' },
 ];
 
 // Feeds that update within minutes, read every 45 seconds. They cover more than AI, so only
-// headlines that match ON_TOPIC are used.
+// headlines that match ON_TOPIC or name a company we follow are used.
 export const FAST_FEEDS = [
+  { id: 'ft-ai', name: 'Financial Times', category: 'news', type: 'rss', url: 'https://www.ft.com/artificial-intelligence?format=rss', keepDays: 21 },
+  { id: 'ft-tech', name: 'Financial Times', category: 'news', type: 'rss', url: 'https://www.ft.com/technology?format=rss', keepDays: 21 },
+  { id: 'globe-tech', name: 'Globe & Mail', category: 'news', type: 'rss', url: `${GLOBE}/business/technology/?outputType=xml`, keepDays: 21, only: NEWSROOM },
   { id: 'cnbc-top', name: 'CNBC', category: 'news', type: 'rss', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
   { id: 'cnbc-tech', name: 'CNBC', category: 'news', type: 'rss', url: 'https://www.cnbc.com/id/19854910/device/rss/rss.html' },
   { id: 'bbg-tech', name: 'Bloomberg', category: 'news', type: 'rss', url: 'https://feeds.bloomberg.com/technology/news.rss' },
@@ -55,6 +70,7 @@ export const LAB_FEEDS = [
 
 export const FEED_LIMITS = {
   perFeed: 25,            // newest items kept from each feed
+  perKept: 100,           // and from each feed with keepDays
   perSearch: 70,          // and from each major-press search
   maxAgeDays: 5,          // older items are dropped from Today's reading
   labMaxAgeDays: 90,      // lab blogs post less often
@@ -64,7 +80,7 @@ export const FEED_LIMITS = {
 // and is hidden wherever the app asks for trusted news only.
 export const OUTLET_TRUST = [
   { score: 3, names: /^(reuters|associated press|ap news|bloomberg(\.com)?|wsj|the wall street journal|financial times|the new york times|cnbc|bbc|the washington post|the economist|mit tech(nology)? review|the information)$/i },
-  { score: 2, names: /^(the verge|techcrunch|ars technica|wired|axios|fortune|barron's|marketwatch|npr|pbs|the guardian|cnn|cnn business|business insider|politico|semafor|quartz|qz\.com|forbes|the globe and mail \(news\)|cbc|bnn bloomberg|nikkei asia|geekwire|scientific american|ieee spectrum|al jazeera|nbc news|abc news.*|cbs news)$/i },
+  { score: 2, names: /^(the verge|techcrunch|ars technica|wired|axios|fortune|barron's|marketwatch|npr|pbs|the guardian|cnn|cnn business|business insider|politico|semafor|quartz|qz\.com|forbes|globe & mail|the globe and mail \(news\)|cbc|bnn bloomberg|nikkei asia|geekwire|scientific american|ieee spectrum|al jazeera|nbc news|abc news.*|cbs news)$/i },
   { score: 1, names: /^(venturebeat|tom's hardware|the register|engadget|cnet|pcmag|zdnet|investor's business daily|data center dynamics|utility dive|siliconangle|techradar|digitimes|south china morning post|betakit|sifted|the logic|toronto star|ctv news|global news|euronews.*|sky news|the next web|techspot|inc\.com|fast company)$/i },
 ];
 
@@ -80,7 +96,7 @@ export const CLICKBAIT = new RegExp([
 ].join('|'), 'i');
 
 // Top Stories from the general press must be about tech. Each match also adds a little weight.
-export const ON_TOPIC = /\bA\.?I\.?\b|artificial intelligence|nvidia|openai|anthropic|claude|chatgpt|gemini|deepmind|microsoft|google|alphabet|amazon|\bmeta\b|zuckerberg|altman|musk|\bxai\b|grok|tesla|spacex|apple|oracle|palantir|broadcom|\bamd\b|\bintel\b|tsmc|asml|micron|\bdell\b|coreweave|chip(s|maker)?\b|semiconductor|data cent(er|re)|robot|jensen|huang|\btech\b|mistral|cohere|deepseek/gi;
+export const ON_TOPIC = /\bA\.?I\.?\b|artificial intelligence|nvidia|openai|anthropic|claude|chatgpt|gemini|deepmind|microsoft|google|alphabet|amazon|\bmeta\b|zuckerberg|altman|musk|\bxai\b|grok|tesla|spacex|apple|oracle|palantir|broadcom|\bamd\b|\bintel\b|tsmc|asml|micron|\bdell\b|coreweave|chip(s|maker)?\b|semiconductor|data cent(er|re)|robot|jensen|huang|\btech\b|mistral|cohere|deepseek|hyperscaler|softbank|nscale/gi;
 
 // Wording that suggests a story explains something to a general reader.
 export const EXPLAINER = /\bwhy\b|\bhow\b|what to know|what (it|this|that) means|explained|explainer|takeaways|what.s (next|behind)|\bguide\b|a look at|here.s what/i;

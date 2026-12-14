@@ -1,17 +1,24 @@
 import { BACKUP_OUTLETS, FAST_FEEDS, NEWS_FEEDS, ON_TOPIC } from '../config/sources.js';
 import { pooled } from '../src/core/http.js';
+import { aboutWhom } from '../src/lib/breaking.js';
 import { dedupe } from '../src/lib/dedupe.js';
 import { trustOf } from '../src/lib/rank.js';
 import { readFeeds } from './feeds.js';
 import { searchNews } from './google-news.js';
 
+const isRelevant = (i) => i.title.search(ON_TOPIC) >= 0 || Boolean(aboutWhom(i.title));
+
 /** Industry news feeds: { feeds: { id: items }, failed }. */
-export const fetchNews = (prev) => readFeeds(NEWS_FEEDS, prev);
+export async function fetchNews(prev) {
+  const data = await readFeeds(NEWS_FEEDS, prev);
+  for (const { id, relevant } of NEWS_FEEDS) if (relevant && data.feeds[id]) data.feeds[id] = data.feeds[id].filter(isRelevant);
+  return data;
+}
 
 /** The quickest feeds, limited to our subjects. Same shape as fetchNews. */
 export async function fetchWire(prev) {
   const data = await readFeeds(FAST_FEEDS, prev);
-  for (const [id, items] of Object.entries(data.feeds)) data.feeds[id] = items.filter((i) => i.title.search(ON_TOPIC) >= 0);
+  for (const [id, items] of Object.entries(data.feeds)) data.feeds[id] = items.filter(isRelevant);
   return data;
 }
 
@@ -23,8 +30,9 @@ const FEW = 8;
 /**
  * Headlines that name the company, from outlets we trust, newest first. Looks back two
  * months. If hardly anyone covered it, adds other outlets so the page is not empty.
+ * `extra` is articles already loaded from the reader's own outlets.
  */
-export async function fetchCompanyNews(company) {
+export async function fetchCompanyNews(company, extra = []) {
   const name = company.search ?? `"${company.name}"`;
   const named = mentions(company);
   const results = await pooled([
@@ -33,7 +41,7 @@ export async function fetchCompanyNews(company) {
   ], 2, (run) => run());
   const ok = results.filter((r) => r.status === 'fulfilled');
   if (!ok.length) throw results[0].reason;
-  let items = ok.flatMap((r) => r.value).filter((i) => named.test(i.title) && trustOf(i.source) > 0);
+  let items = [...extra, ...ok.flatMap((r) => r.value)].filter((i) => named.test(i.title) && trustOf(i.source) > 0);
   if (items.length < FEW) {
     const wider = await searchNews(name, 30).catch(() => []);
     items = items.concat(wider.filter((i) => named.test(i.title) && (trustOf(i.source) > 0 || BACKUP_OUTLETS.test(i.source))));

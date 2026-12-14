@@ -1,5 +1,7 @@
 // Groups the same story from different outlets by how many headline words they share.
 
+import { isMine } from './rank.js';
+
 const STOP = new Set(('a an the and or but of to in on for with from by at as is are was were be been it its this that these those '
   + 'has have had will would can could may might says said say how why what when who new now just more than into over after about '
   + 'up out not no you your we our they their he she his her ai').split(' '));
@@ -26,7 +28,8 @@ const isDirect = (item) => !item.url.includes('news.google.com');
 
 /**
  * Takes items newest first. Returns one item per story with `also`, the list of
- * { source, url } for the other outlets. Publisher links win over Google News links.
+ * { source, url } for the other outlets. The reader's own outlets lead,
+ * then publisher links win over Google News links.
  */
 export function dedupe(items) {
   const groups = [];
@@ -38,7 +41,7 @@ export function dedupe(items) {
     else groups.push({ tokens, ts: item.ts, members: [item] });
   }
   return groups.map(({ members }) => {
-    const lead = members.find(isDirect) ?? members[0];
+    const lead = members.find((m) => isMine(m.source)) ?? members.find(isDirect) ?? members[0];
     const also = [];
     for (const m of members) {
       if (m.source !== lead.source && !also.some((x) => x.source === m.source)) also.push({ source: m.source, url: m.url });

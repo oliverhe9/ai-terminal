@@ -6,6 +6,7 @@ import { getState, subscribe } from '../core/scheduler.js';
 import { loadLessons, onWritten } from '../core/written.js';
 import { extLink, h } from '../lib/dom.js';
 import { shortDate } from '../lib/explain.js';
+import { isMine } from '../lib/rank.js';
 import { createBlock } from './parts.js';
 import { go } from './router.js';
 
@@ -16,10 +17,10 @@ const AI_TERMS = GLOSSARY.filter((g) => g.ai).map((g) => ({
   ...g, find: new RegExp(`(?<![\\w-])(${[...(EVERYDAY.has(g.term) ? [] : [g.term]), ...(g.also ?? [])].map(escape).join('|')})(?![\\w-])`, 'i'),
 }));
 
-/** Everything in the news feeds from the last five days, newest first. */
+/** Everything in the news feeds from the last five days: the reader's own outlets, then the rest, newest first. */
 export function recentHeadlines() {
   const items = ['wire', 'news', 'labPosts'].flatMap((k) => (getState(k).data ? mergeFeeds(getState(k).data, 5) : []));
-  return items.sort((a, b) => b.ts - a.ts);
+  return items.sort((a, b) => isMine(b.source) - isMine(a.source) || b.ts - a.ts);
 }
 
 /** AI terms used in recent headlines, rarest first, each with the newest headline that uses it. */

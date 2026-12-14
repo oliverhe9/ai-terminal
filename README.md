@@ -27,7 +27,7 @@ A new tab starts with the cursor in Chrome's own address bar, so you can search 
 
 Chrome's Back button, the **Home** button and the AI Terminal name also take you home.
 
-- **Top news** holds the 40 most important stories of the last days, newest first, in New York time. Bold means several outlets carried it or it is a major event. **Breaking** items stay pinned in red above it for two hours. **All news** has everything.
+- **Top news** holds the 40 most important stories of the last days, newest first, in New York time. Bold means several outlets carried it or it is a major event. **Breaking** items stay pinned in red above it for two hours. **All news** has everything. An outlet in **blue** (FT, WSJ, Globe and Mail) is one you can open; change the list in `MY_OUTLETS` in `config/sources.js`.
 - **Price chart:** scroll to zoom out into longer ranges, drag to move, right-click and drag to measure the change between two dates. Esc clears the measurement.
 - **Learn AI** offers a lesson on a current event and three more a day: one foundation and two a step harder, each with a reading, a worked example and exercises. Your answers stay in this browser.
 - **STALE, updated 14m ago** means the last refresh failed, so you are seeing saved data. It retries by itself.

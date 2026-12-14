@@ -1,9 +1,11 @@
 // Decides which articles are worth reading first. All the wording rules are in config/sources.js.
-import { CLICKBAIT, EXPLAINER, ON_TOPIC, OUTLET_TRUST, TECHNICAL } from '../../config/sources.js';
+import { CLICKBAIT, EXPLAINER, MY_OUTLETS, ON_TOPIC, OUTLET_TRUST, TECHNICAL } from '../../config/sources.js';
 
 const HOUR = 3_600_000;
 
 export const trustOf = (outlet = '') => OUTLET_TRUST.find((t) => t.names.test(outlet.trim()))?.score ?? 0;
+/** True for an outlet the reader can open. */
+export const isMine = (outlet = '') => MY_OUTLETS.test(outlet.trim());
 export const isClickbait = (title) => CLICKBAIT.test(title);
 
 /**
@@ -24,9 +26,11 @@ export function readScore(item, now = Date.now(), halfLifeHours = 18) {
   return score - age / halfLifeHours * 3;
 }
 
+const MINE = 1.5; // a light nudge: enough to settle a close call, not to push out bigger news
+
 /** Best first, with at most `perOutlet` from one outlet near the top. */
 export function rankStories(items, { now = Date.now(), perOutlet = 4 } = {}) {
-  const ranked = items.filter((i) => !isClickbait(i.title) && i.title.search(ON_TOPIC) >= 0).map((i) => ({ i, s: readScore(i, now) })).sort((a, b) => b.s - a.s);
+  const ranked = items.filter((i) => !isClickbait(i.title) && i.title.search(ON_TOPIC) >= 0).map((i) => ({ i, s: readScore(i, now) + (isMine(i.source) ? MINE : 0) })).sort((a, b) => b.s - a.s);
   const count = new Map();
   const first = [];
   const later = [];
@@ -50,6 +54,7 @@ export function explainMove(news, pct, { now = Date.now(), maxAgeDays = 4 } = {}
     .map((i) => {
       let s = readScore(i, now, 36) + (MONEY.test(i.title) ? 3 : 0);
       if ((pct > 0 ? UP : DOWN).test(i.title)) s += 2.5;
+      if (isMine(i.source)) s += MINE;
       if ((pct > 0 ? DOWN : UP).test(i.title) && !(pct > 0 ? UP : DOWN).test(i.title)) s -= 2;
       return { i, s };
     })

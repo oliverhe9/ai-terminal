@@ -11,7 +11,9 @@ import { fetchReleases } from '../providers/release.js';
 import { fetchWritten } from '../providers/written.js';
 import { fetchPapers } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
+import { mergeFeeds } from '../providers/feeds.js';
 import { pctChange } from './lib/format.js';
+import { isMine } from './lib/rank.js';
 
 const T = SETTINGS.refresh;
 export const PERIODS = ['1D', '5D', '1M', 'YTD'];
@@ -76,9 +78,12 @@ export function defineChart(ticker, range) {
   return key;
 }
 
+/** Everything loaded from the outlets the reader subscribes to. */
+const myStories = () => ['wire', 'news'].flatMap((k) => mergeFeeds(getState(k).data, 60)).filter((i) => isMine(i.source));
+
 export function defineCompanyNews(ticker) {
   const key = `company:${ticker}`;
-  define({ key, onDemand: true, ttl: T.companyNews, fetch: () => fetchCompanyNews(companyFor(ticker)) });
+  define({ key, onDemand: true, ttl: T.companyNews, fetch: () => fetchCompanyNews(companyFor(ticker), myStories()) });
   return key;
 }
 

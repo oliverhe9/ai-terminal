@@ -298,3 +298,15 @@ test('lessons have their extra depth, and a bad current-event lesson is rejected
   if (!lesson) return;
   for (const broken of [{ links: [] }, { date: 'soon' }, { tasks: [] }, { example: { title: 'x' } }]) assert.ok(problems('daily', { ...WRITTEN.daily, lesson: { ...lesson, ...broken } }).length);
 });
+
+test('outlets the reader can open win ties, not bigger news', () => {
+  const now = Date.now();
+  const item = (title, source, hours) => ({ title, source, url: `https://x.com/${source}/${hours}`, ts: now - hours * HOUR, category: 'news' });
+  const merged = dedupe([item('Nvidia partner cuts financing for China chip purchases', 'Bloomberg', 1), item('Key Nvidia China partner cuts financing for chip purchases', 'Financial Times', 2)]);
+  assert.deepEqual([merged.length, merged[0].source, merged[0].also[0].source], [1, 'Financial Times', 'Bloomberg']);
+  const ranked = rankStories([item('OpenAI signs a data center lease', 'CNBC', 1), item('OpenAI signs a large data center lease in Ohio', 'Financial Times', 2)], { now });
+  assert.deepEqual(ranked.map((i) => i.source), ['Financial Times', 'CNBC']);
+  const big = { ...item('Nvidia reinstates its CEO', 'Bloomberg', 1), also: [{}, {}] };
+  assert.equal(rankStories([item('Ada eyes growth in AI customer service', 'Globe & Mail', 1), big], { now })[0].source, 'Bloomberg');
+  assert.equal(rankStories([item('Canada\'s best credit cards', 'Globe & Mail', 1)], { now }).length, 0);
+});
