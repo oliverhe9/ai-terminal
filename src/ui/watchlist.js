@@ -1,5 +1,6 @@
 import { EDITION } from '../../config/edition.js';
 import { COMPANIES, SEGMENTS } from '../../config/companies.js';
+import { followed, onFollow } from '../core/following.js';
 import { getPref, setPref } from '../core/prefs.js';
 import { getState, subscribe } from '../core/scheduler.js';
 import { PERIODS, quoteFor } from '../resources.js';
@@ -42,10 +43,23 @@ export function createWatchlist(root, onOpen) {
       head.setAttribute('aria-expanded', String(!list.hidden));
     };
     sync();
-    return { members, avg, list, el: h('div', { class: 'segment' }, head, list) };
+    return { members, avg, list, head, el: h('div', { class: 'segment' }, head, list) };
   });
 
-  const body = h('div', { class: 'side-scroll' }, segments.map((s) => s.el));
+  // Followed companies move from their segment to the top.
+  const mine = h('div');
+  const mineHead = h('h3', { class: 'segment-head' }, 'Following');
+  const body = h('div', { class: 'side-scroll' }, EDITION.store && h('div', { class: 'segment' }, mineHead, mine), segments.map((s) => s.el));
+  if (EDITION.store) onFollow(() => {
+    const chosen = followed().filter((t) => rows.has(t));
+    mineHead.hidden = !chosen.length;
+    mine.replaceChildren(...chosen.map((t) => rows.get(t).el));
+    for (const s of segments) {
+      const rest = s.members.filter((c) => !chosen.includes(c.ticker));
+      s.list.replaceChildren(...rest.map((c) => rows.get(c.ticker).el));
+      s.head.hidden = !rest.length;
+    }
+  });
   const toggle = choice('Change over', PERIODS.map((p) => ({ id: p, label: PERIOD_LABELS[p] })), period, (p) => {
     period = p;
     setPref('period', p);

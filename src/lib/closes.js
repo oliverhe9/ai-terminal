@@ -64,7 +64,7 @@ export function fileNames(now, count) {
     const month = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - back, 1));
     const name = iso(month).slice(0, 7).replace('-', '');
     const half = (id, due) => { if (now >= due) out.push(`${name}${id}`); };
-    half('b', Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 14));
+    half('b', Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 17));
     half('a', Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0) - 2 * DAY);
   }
   return out.slice(0, count);

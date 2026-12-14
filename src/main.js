@@ -60,6 +60,7 @@ onNavigate(async (at) => {
     if (open !== opening) return;
     page.replaceChildren(built[at.page]);
     page.scrollTop = scroll[at.page] ?? 0;
+    if (at.id) showTerm(at.id);
     refreshAges();
     keepFocus();
     return;
@@ -78,6 +79,13 @@ onNavigate(async (at) => {
   page.scrollTop = 0;
   keepFocus();
 });
+/** Scrolls the glossary to a term chosen in the search, and marks it. */
+function showTerm(term) {
+  page.querySelector('.found')?.classList.remove('found');
+  const el = [...page.querySelectorAll('[data-term]')].find((x) => x.dataset.term === term);
+  el?.classList.add('found');
+  el?.scrollIntoView({ block: 'center' });
+}
 /** When the pressed button is gone with the old page, keyboard users continue from the new one. Never on load. */
 function keepFocus() {
   if (moved && document.activeElement === document.body) page.focus({ preventScroll: true });

@@ -10,6 +10,10 @@ export function newYork(ms) {
   return { date: `${p.year}-${p.month}-${p.day}`, weekday: p.weekday.slice(0, 3), minutes: +p.hour * 60 + +p.minute };
 }
 
+const DAY_HERE = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+/** The reader's own calendar day, as YYYY-MM-DD, and minutes after their midnight. */
+export const here = (ms) => ({ date: DAY_HERE.format(ms), minutes: new Date(ms).getHours() * 60 + new Date(ms).getMinutes() });
+
 /**
  * @param now      epoch ms
  * @param session  { pre, regular, post } each { start, end } in epoch ms, from Yahoo, or null

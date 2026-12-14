@@ -84,7 +84,7 @@ export function setupSearch() {
         go({ page: 'company', id: s.ticker, name: s.name });
       }, h('b', {}, s.ticker), h('span', { class: 'grow' }, s.name), h('span', { class: 'quiet' }, s.exchange)))),
       ...group('Articles', found.articles.map((a) => hit(() => open(a.url, '_blank', 'noopener'), h('span', { class: 'grow' }, a.title), h('span', { class: 'quiet' }, a.source)))),
-      ...group('Glossary', found.terms.map((g) => hit(() => go({ page: 'library' }), h('span', { class: 'grow' }, h('strong', {}, g.term), `: ${g.means}`)))),
+      ...group('Glossary', found.terms.map((g) => hit(() => go({ page: 'library', id: g.term }), h('span', { class: 'grow' }, h('strong', {}, g.term), `: ${g.means}`)))),
       ...group('Learn', found.reading.map((r) => hit(() => open(r.url, '_blank', 'noopener'), h('span', { class: 'grow' }, r.title), h('span', { class: 'quiet' }, r.note)))),
       ...group('News', !EDITION.pressSearch ? [] : [hit(() => go({ page: 'search', id: input.dataset.q }), h('span', { class: 'grow' }, `Search trusted news for “${input.dataset.q}”`))]),
     );

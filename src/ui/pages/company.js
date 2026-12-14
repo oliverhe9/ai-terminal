@@ -2,6 +2,7 @@
 import { EDITION } from '../../../config/edition.js';
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../../../config/companies.js';
 import { CHART_RANGES } from '../../../providers/stocks.js';
+import { followed, toggleFollow } from '../../core/following.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState } from '../../core/scheduler.js';
 import { h, extLink } from '../../lib/dom.js';
@@ -20,6 +21,17 @@ import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trac
 const RANGE_DAYS = { '1D': 1, '5D': 7, '1M': 31, '6M': 183, YTD: (Date.now() - Date.UTC(new Date().getFullYear(), 0, 1)) / 86_400_000, '1Y': 366, ALL: 400, '5Y': 1830, MAX: Infinity };
 const empty = (text) => h('p', { class: 'empty' }, text);
 export const backButton = () => h('button', { class: 'back', type: 'button', onclick: goHome }, '← Home');
+
+function followButton(ticker) {
+  const button = h('button', { class: 'back push', type: 'button', onclick: () => { toggleFollow(ticker); draw(); } });
+  const draw = () => {
+    const on = followed().includes(ticker);
+    button.textContent = on ? 'Following' : 'Follow';
+    button.setAttribute('aria-pressed', String(on));
+  };
+  draw();
+  return button;
+}
 
 /** Remembers everything a page follows, so closing the page stops all of it. */
 function createPage() {
@@ -131,7 +143,8 @@ export function companyPage({ id: ticker }, brief) {
   const change = h('span', { class: 'chg' });
   const after = h('span', { class: 'after' });
   const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), EDITION.prices && [price, change, after],
-    h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about));
+    h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about),
+    EDITION.store && followButton(ticker));
 
   // ---- Analysis: today's move, the quarter from the filings, then the written note
   const analysis = createBlock({ title: 'Analysis', area: 'analysis' });
@@ -236,7 +249,7 @@ export function companyPage({ id: ticker }, brief) {
     const best = rankStories(state.data, { perOutlet: 2 }).slice(0, 4);
     const rest = state.data.filter((i) => !best.includes(i));
     news.draw(state.data, () => (state.data.length ? [best.length > 0 && h('h3', { class: 'sub group' }, 'Most relevant'), ...best.map((s) => story(s)),
-      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty(EDITION.pressSearch ? 'No recent articles from trusted outlets.' : 'Nothing about this company in the loaded feeds.')));
+      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty(EDITION.pressSearch ? 'No recent articles from trusted outlets.' : `No headline has named ${company.name} lately. The Filings tab has its latest reports.`)));
   };
   let following = false;
   const drawFilings = (state) => {

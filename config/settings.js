@@ -38,10 +38,11 @@ export const SETTINGS = {
   // The public version's website: privacy policy, terms and help. Its source is in site/.
   siteUrl: 'https://oliverhe.com/ai-terminal/',
 
-  // The typed greeting. Times are New York and Toronto time, as minutes after midnight.
+  // The typed greeting. Times are minutes after midnight, in New York and Toronto, or where
+  // the reader is in the public version, which leaves out the personal ones.
   greetings: [
     { from: 0, text: 'Good evening' }, { from: 5 * 60, text: 'Good morning' }, { from: 12 * 60, text: 'Good afternoon' },
-    { from: 16 * 60 + 30, text: 'Good pre-evening' }, { from: 18 * 60, text: 'Good evening' },
+    { from: 16 * 60 + 30, text: 'Good pre-evening', personal: true }, { from: 18 * 60, text: 'Good evening' },
   ],
 
   // NYSE calendar. Extend it once a year: https://www.nyse.com/markets/hours-calendars

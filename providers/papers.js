@@ -35,7 +35,7 @@ async function arxiv() {
   const items = parseFeed(xml);
   if (!items.length) throw new Error('arXiv returned no papers');
   return items
-    .map((i) => ({ title: i.title, url: i.url.replace('http://', 'https://'), summary: i.summary, ts: i.ts, source: 'arXiv', score: scorePaper(i) }))
+    .map((i) => ({ title: i.title.replace(/\$([^$]+)\$/g, '$1'), url: i.url.replace('http://', 'https://'), summary: i.summary, ts: i.ts, source: 'arXiv', score: scorePaper(i) }))
     .sort((a, b) => b.score - a.score || b.ts - a.ts)
     .slice(0, PAPERS.arxivLimit);
 }

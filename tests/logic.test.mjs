@@ -377,7 +377,7 @@ test('SEC closing prices: dates, splits and file names', async () => {
   assert.deepEqual(joinCloses([['2026-11-02', 1]], [['2026-11-01', 2], ['2026-11-02', 3]]), [['2026-11-01', 2], ['2026-11-02', 3]]);
   assert.deepEqual(adjustSplits([['a', 1000], ['b', 101], ['c', 103]]).map((x) => Math.round(x[1])), [100, 101, 103]);
   assert.deepEqual(adjustSplits([['a', 162], ['b', 125]]), [['a', 162], ['b', 125]]);
-  assert.deepEqual(fileNames(Date.UTC(2026, 11, 14), 3), ['202611b', '202611a', '202610b']);
-  assert.deepEqual(fileNames(Date.UTC(2026, 11, 10), 2), ['202611a', '202610b']);
+  assert.deepEqual(fileNames(Date.UTC(2026, 11, 17), 3), ['202611b', '202611a', '202610b']);
+  assert.deepEqual(fileNames(Date.UTC(2026, 11, 16), 2), ['202611a', '202610b']);
   await assert.rejects(unzipText(new Uint8Array(40)), /zip/);
 });

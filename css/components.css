@@ -74,7 +74,7 @@ a.inline-link { text-decoration: underline; text-decoration-color: #6cb2f780; te
 .side-head h2 { font: 700 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .03em; }
 .side-scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .segment, .segment > div { display: contents; }
-.segment-head, .stock { flex: 1 1 0; min-height: 15px; max-height: 25px; width: 100%; padding: 0 var(--pad); align-items: center; line-height: 1; }
+.segment-head, .stock { flex: 1 1 0; min-height: 14px; max-height: 25px; width: 100%; padding: 0 var(--pad); align-items: center; line-height: 1; }
 .segment-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-2); background: var(--raised); }
 .segment-head:hover { color: var(--ink); }
 .segment-head .avg { font-weight: 600; }
@@ -305,3 +305,14 @@ table.data tr.ratio td.down, table.data td.down { color: var(--down); }
 .form input { height: 28px; padding: 0 9px; font: 13px var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--ink-3); margin-right: 8px; }
 .form label { display: block; }
 .form .prose { margin-bottom: 10px; }
+
+.company-head .push { margin-left: auto; flex: none; }
+.welcome { padding: 11px var(--pad) 13px; background: var(--raised); border-bottom: 1px solid var(--line-strong); }
+.welcome h3 { font: 600 14px/1.35 var(--sans); }
+.welcome p { color: var(--ink-2); margin-top: 4px; max-width: 72ch; }
+.welcome .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 14px; margin-bottom: 12px; }
+.choices fieldset { border: 0; min-width: 0; }
+.form .choices label { display: flex; align-items: center; gap: 6px; min-height: 24px; color: var(--ink-2); }
+.form .choices input { width: 14px; height: 14px; margin: 0; accent-color: var(--mark); }
+.glossary .found, .glossary .found + dd { background: #2e2410; }

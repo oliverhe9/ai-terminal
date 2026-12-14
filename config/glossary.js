@@ -1,6 +1,6 @@
 // Definitions. `also` holds other spellings. Entries marked `ai` are underlined on company pages,
 // listed in the Library and used to decode headlines on the home page; `why` says why it matters
-// and `lesson` links to data/lessons.json. The rest only appear in search.
+// and `lesson` links to data/lessons.json. The rest are finance terms: they appear in search, and in the public version's Library.
 const ai = (term, means, why, lesson, also) => ({ term, means, why, lesson, also, ai: true });
 
 export const GLOSSARY = [
@@ -49,6 +49,12 @@ export const GLOSSARY = [
   ai('Transformer', 'The design behind nearly all language models since 2017.', 'It runs in parallel, which is why GPUs became so valuable.', 'transformer', ['transformers']),
   ai('World model', 'A model that learns how an environment behaves, to predict what happens next.', 'Seen as a path to better robots, games and planning.', 'reasoning', ['world models']),
 
+  { term: 'Guidance', also: ['guide', 'outlook'], means: 'What a company says it expects to report, usually for the next quarter. “Guide vs. actual” compares it with what happened.' },
+  { term: 'y/y and q/q', also: ['year over year', 'quarter over quarter', 'y/y', 'q/q'], means: 'Change from the same period a year earlier, and from the quarter before.' },
+  { term: 'bps', also: ['basis points'], means: 'Basis points. 100 bps is one percentage point, so a margin that goes from 40% to 41% rose 100 bps.' },
+  { term: 'Gross margin', means: 'The share of revenue left after the direct cost of making what was sold.' },
+  { term: 'Operating margin', means: 'The share of revenue left after running costs as well, such as research, sales and offices.' },
+  { term: 'EPS', also: ['earnings per share'], means: 'Profit divided by the number of shares. Non-GAAP EPS leaves out items the company chooses, such as stock pay.' },
   { term: 'RPO', also: ['backlog', 'remaining performance obligations'], means: 'Remaining performance obligations: contracted revenue not yet recognized.' },
   { term: 'Capex', also: ['capital expenditures'], means: 'Capital expenditures, such as data centers, chips and factories.' },
   { term: 'FCF', also: ['free cash flow'], means: 'Operating cash flow less capital expenditures.' },

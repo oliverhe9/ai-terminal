@@ -5,6 +5,7 @@ import { FEED_LIMITS } from '../../../config/sources.js';
 import { DEFAULT_TOPIC, TOPICS } from '../../../config/topics.js';
 import { mergeFeeds } from '../../../providers/feeds.js';
 import { newYork } from '../../core/market.js';
+import { followed, onFollow } from '../../core/following.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState, subscribe } from '../../core/scheduler.js';
 import { loadDaily, onWritten } from '../../core/written.js';
@@ -18,7 +19,7 @@ import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
 import { deskPanel } from '../desk.js';
 import { priceTable } from '../tradingview.js';
-import { aiNote, choice, createBlock, expandable, flash, story, tabbed, timeline } from '../parts.js';
+import { aiNote, choice, createBlock, dayKey, expandable, flash, story, tabbed, timeline } from '../parts.js';
 import { go } from '../router.js';
 
 const PERIODS = [{ id: '1D', label: '1D' }, { id: '5D', label: '1W' }, { id: '1M', label: '1M' }];
@@ -143,14 +144,48 @@ export async function currentBriefing() {
   return daily && Date.now() - Date.parse(daily.updated) < BRIEFING_MAX_AGE ? daily : null;
 }
 
+const briefingDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+/** For someone who has just installed the public version. */
+const welcomeNote = (redraw) => h('section', { class: 'welcome', 'aria-label': 'Welcome' }, h('h3', {}, 'Welcome to AI Terminal'),
+  h('p', {}, 'This page is for following the AI industry and learning how it works. It opens with the day’s briefing, below. The panel beside it has three short lessons a day with exercises. The list on the left opens each company’s results, guidance, filings and price chart.'),
+  h('p', {}, 'Follow the companies you care about and they move to the top of the list.'),
+  h('div', { class: 'actions' }, h('button', { class: 'go', type: 'button', onclick: () => go({ page: 'settings' }) }, 'Choose companies'),
+    h('button', { class: 'go alt', type: 'button', onclick: () => { setPref('welcomed', true); redraw(); } }, 'Close this note')));
+
+/** New SEC filings from every company, newest first, or only from those the reader follows. */
+function filingsBlock() {
+  let which = getPref('filings') === 'mine' ? 'mine' : 'all';
+  const block = createBlock({ title: 'Filings', tools: choice('Companies', [{ id: 'all', label: 'All' }, { id: 'mine', label: 'Following' }], which, (id) => { which = id; setPref('filings', id); draw(); }) });
+  function draw() {
+    const state = getState('watch');
+    block.setStatus(state);
+    if (!state.data) return;
+    const mine = followed();
+    const rows = Object.entries(state.data.companies).filter(([ticker]) => which === 'all' || mine.includes(ticker))
+      .flatMap(([ticker, c]) => c.filings.map((f) => ({ ...f, ticker }))).sort((a, b) => b.filed.localeCompare(a.filed) || (b.at ?? 0) - (a.at ?? 0));
+    const row = (f) => extLink(f.url, { class: `filing${f.major || f.results || /^(10|20)-/.test(f.form) ? ' key' : ''}` },
+      h('span', { class: 'time' }, shortDate(f.filed)), h('span', { class: 'tick' }, f.ticker), h('span', { class: 'form' }, f.form), h('span', { class: 'what' }, f.what));
+    block.draw([which, mine, rows], () => (rows.length ? expandable(rows, row, 40)
+      : empty(which === 'mine' && !mine.length ? 'You are not following any company yet. Open one from the list and choose Follow.' : 'No filings in the last 45 days.')));
+  }
+  subscribe('watch', draw);
+  onFollow(draw);
+  return block;
+}
+
 function briefingBlock() {
   const block = createBlock({ title: 'Briefing' });
-  onWritten(async () => {
-    const daily = await currentBriefing();
-    block.draw([daily], () => (daily ? [aiNote(), daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
-    h('p', {}, h('b', {}, 'Read-through'), i.why),
-    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)]))))] : empty('No briefing in the last 60 hours.')));
-  });
+  // The public version keeps an older briefing up, with its date, rather than showing nothing.
+  const latest = EDITION.store ? loadDaily : currentBriefing;
+  const draw = async () => {
+    const daily = await latest();
+    const welcome = EDITION.store && !getPref('welcomed');
+    block.draw([daily, welcome], () => [welcome && welcomeNote(draw), ...(daily ? [aiNote(`${briefingDay.format(Date.parse(daily.updated))}. `), daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
+    h('p', {}, h('b', {}, EDITION.store ? 'Why it matters' : 'Read-through'), i.why),
+    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)]))))] : [empty(EDITION.store ? 'The briefing could not be loaded.' : 'No briefing in the last 60 hours.')])]);
+  };
+  onWritten(draw);
   return block;
 }
 
@@ -163,7 +198,7 @@ function newsPanel() {
   });
   const latest = createBlock({ title: 'All news' });
   function draw() {
-    const today = newYork(Date.now()).date; // the day headings change at midnight
+    const today = dayKey(Date.now()); // the day headings change at midnight
     const breaking = wireItems(stories, getState('watch').data).filter((i) => i.major && Date.now() - i.ts < BREAKING_FOR).slice(0, 3);
     const urgent = new Set(breaking.map((i) => i.url));
     // The ranking picks the stories. They are then shown newest first.
@@ -183,7 +218,7 @@ function newsPanel() {
     draw();
   }
   for (const key of ['wire', 'news', 'labPosts', 'watch']) subscribe(key, load);
-  const blocks = EDITION.prices ? [top, briefingBlock(), latest, calendarBlock()] : [briefingBlock(), top, ...(EDITION.widgets ? [priceTable()] : []), calendarBlock()];
+  const blocks = EDITION.prices ? [top, briefingBlock(), latest, calendarBlock()] : [briefingBlock(), top, ...(EDITION.widgets ? [priceTable()] : []), filingsBlock(), calendarBlock()];
   return tabbed(blocks, { area: 'news', label: 'News' }).el;
 }
 
@@ -219,7 +254,7 @@ function labsPanel() {
       block.setStatus(state);
       if (!state.data) return;
       const posts = mergeFeeds(state.data, 30);
-      block.draw([posts, newYork(Date.now()).date], () => timeline(posts));
+      block.draw([posts, dayKey(Date.now())], () => timeline(posts));
     });
     return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
   }
@@ -230,7 +265,7 @@ function labsPanel() {
       .sort((a, b) => b.item.ts - a.item.ts).slice(0, 24);
     if (!rows.length) return; // the first feeds are in, but none mentions a lab yet
     const chip = (r) => h('span', { class: 'chip', title: `Open ${r.name}`, onclick: (e) => { e.preventDefault(); openLab(r); } }, r.name);
-    block.draw([rows, newYork(Date.now()).date], () => timeline(rows.map((r) => ({ ...r.item, lab: r })), (item) => ({ extra: chip(item.lab) })));
+    block.draw([rows, dayKey(Date.now())], () => timeline(rows.map((r) => ({ ...r.item, lab: r })), (item) => ({ extra: chip(item.lab) })));
   });
   return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
 }

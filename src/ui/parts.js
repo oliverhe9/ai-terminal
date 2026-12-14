@@ -2,12 +2,14 @@
 import { EDITION } from '../../config/edition.js';
 import { extLink, h, svg } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
-import { newYork } from '../core/market.js';
+import { here, newYork } from '../core/market.js';
 import { isNew } from '../core/visits.js';
 import { isMajor } from '../lib/breaking.js';
 import { isMine } from '../lib/rank.js';
 
-const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: EDITION.store ? undefined : 'America/New_York' });
+/** The day headings follow New York, or the reader's own time zone in the public version. */
+export const dayKey = (ts) => (EDITION.store ? here(ts) : newYork(ts)).date;
 const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const ago = (ts, now) => {
@@ -24,7 +26,7 @@ export function refreshAges() {
 }
 
 /** Shown with everything the AI wrote, in the public version. */
-export const aiNote = () => EDITION.store && h('p', { class: 'ai-note' }, 'Written by AI from public sources. It can be wrong. Not investment advice.');
+export const aiNote = (before = '') => EDITION.store && h('p', { class: 'ai-note' }, before, 'Written by AI from public sources. It can be wrong. Not investment advice.');
 
 /** A row of mutually exclusive text buttons. `options` is [{ id, label }]. */
 export function choice(label, options, selected, onPick) {
@@ -144,13 +146,13 @@ export function story(item, { summary = false, extra = null, clock = false } = {
     h('div', {}, extra, h('span', { class: 'headline' }, item.title), summary && item.summary && h('p', {}, item.summary)));
 }
 
-/** The New York day of an article. Some sources give a date without a time. */
-const dayOf = (item) => (item.dateOnly ? new Date(item.ts).toISOString().slice(0, 10) : newYork(item.ts).date);
+/** The day of an article. Some sources give a date without a time. */
+const dayOf = (item) => (item.dateOnly ? new Date(item.ts).toISOString().slice(0, 10) : dayKey(item.ts));
 
 /** Articles newest first, under a heading for each New York day. */
 export function timeline(items, options = () => ({}), first = 40) {
-  const today = newYork(Date.now()).date;
-  const yesterday = newYork(Date.now() - 86_400_000).date;
+  const today = dayKey(Date.now());
+  const yesterday = dayKey(Date.now() - 86_400_000);
   const rows = (list, before) => list.flatMap((item, i) => {
     const day = dayOf(item);
     const last = i ? list[i - 1] : before;

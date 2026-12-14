@@ -1,9 +1,11 @@
 // Settings and the things a user of the public version should be able to find: what the
 // extension does with data, where its content comes from, and how to delete what it saved.
+import { COMPANIES, SEGMENTS } from '../../../config/companies.js';
 import { EDITION } from '../../../config/edition.js';
 import { SETTINGS } from '../../../config/settings.js';
 import { LAB_FEEDS, NEWS_FEEDS } from '../../../config/sources.js';
 import { clearAll } from '../../core/cache.js';
+import { followed, onFollow, toggleFollow } from '../../core/following.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { extLink, h } from '../../lib/dom.js';
 import { createBlock } from '../parts.js';
@@ -25,15 +27,21 @@ export function settingsPage() {
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
 
   const wipe = h('button', { class: 'go alt', type: 'button', onclick: () => {
-    wipe.replaceWith(h('div', {}, prose('This deletes your name, lesson progress and exercise answers. It cannot be undone.'),
+    wipe.replaceWith(h('div', {}, prose('This deletes your name, followed companies, lesson progress and exercise answers. It cannot be undone.'),
       h('button', { class: 'go', type: 'button', onclick: async () => { localStorage.clear(); await clearAll(); location.reload(); } }, 'Delete everything')));
   } }, 'Delete my data');
+
+  const boxes = new Map(COMPANIES.map((c) => [c.ticker, h('input', { type: 'checkbox', onchange: () => toggleFollow(c.ticker) })]));
+  onFollow(() => boxes.forEach((box, ticker) => { box.checked = followed().includes(ticker); }));
+  const companies = h('div', { class: 'choices' }, SEGMENTS.map((s) => h('fieldset', {}, h('legend', { class: 'sub' }, s.name),
+    COMPANIES.filter((c) => c.segment === s.id).map((c) => h('label', {}, boxes.get(c.ticker), ` ${c.name}`)))));
 
   you.draw(1, () => h('div', { class: 'pad form' },
     h('label', { for: 'your-name', class: 'sub' }, 'Name for the greeting (optional)'),
     h('div', {}, name, h('button', { class: 'go', type: 'button', onclick: save }, 'Save')), saved,
+    sub('Companies to follow'), prose('They move to the top of the list on the left, and Home can show only their filings.'), companies,
     sub('Your data'),
-    prose('Your name, view choices, lesson progress and exercise answers stay in this browser and are never sent to anyone. Removing the extension deletes them too.'),
+    prose('Your name, the companies you follow, view choices, lesson progress and exercise answers stay in this browser and are never sent to anyone. Removing the extension deletes them too.'),
     wipe));
 
   const privacy = createBlock({ title: 'Privacy' });

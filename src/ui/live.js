@@ -3,7 +3,7 @@ import { EDITION } from '../../config/edition.js';
 import { SETTINGS } from '../../config/settings.js';
 import { streaming } from '../core/live.js';
 import { getPref } from '../core/prefs.js';
-import { STATUS_LABELS, newYork } from '../core/market.js';
+import { STATUS_LABELS, here, newYork } from '../core/market.js';
 import { getState } from '../core/scheduler.js';
 import { h } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
@@ -11,7 +11,9 @@ import { currentStatus } from '../resources.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const greetingAt = (now = Date.now()) => SETTINGS.greetings.filter((g) => g.from <= newYork(now).minutes).at(-1).text;
+export const greetingAt = (now = Date.now()) => (EDITION.store
+  ? SETTINGS.greetings.filter((g) => !g.personal && g.from <= here(now).minutes)
+  : SETTINGS.greetings.filter((g) => g.from <= newYork(now).minutes)).at(-1).text;
 
 /** Types text one letter at a time. */
 function type(el, text, speed = 55) {
