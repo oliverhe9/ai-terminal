@@ -21,9 +21,9 @@ function pause(host, res) {
   if (inPage) localStorage.setItem(`pause:${host}`, until); else pauses.set(host, until);
 }
 
-async function request(url, timeout, headers) {
+async function request(url, timeout) {
   if (isGoogle(url)) throw new Error('Requests to Google are not allowed');
-  if (!isSec(url)) return send(url, timeout, headers);
+  if (!isSec(url)) return send(url, timeout);
   for (const pause of [1_500, 4_000, null]) {
     await takeTurn();
     try {
@@ -35,13 +35,12 @@ async function request(url, timeout, headers) {
   }
 }
 
-async function send(url, timeout = SETTINGS.fetchTimeout, headers = undefined) {
+async function send(url, timeout = SETTINGS.fetchTimeout) {
   const { hostname } = new URL(url);
   if (Date.now() < pausedUntil(hostname)) throw new Error(`Waiting before asking ${hostname} again`);
   // Cookies are never sent, so feeds cannot tie requests to a signed-in account.
   const res = await fetch(url, {
     credentials: 'omit',
-    headers,
     cache: 'no-cache',
     signal: AbortSignal.timeout(timeout),
   });
@@ -52,7 +51,7 @@ async function send(url, timeout = SETTINGS.fetchTimeout, headers = undefined) {
 }
 
 export const getText = async (url, timeout) => (await request(url, timeout)).text();
-export const getJSON = async (url, timeout, headers) => (await request(url, timeout, headers)).json();
+export const getJSON = async (url, timeout) => (await request(url, timeout)).json();
 export const getBytes = async (url, timeout) => new Uint8Array(await (await request(url, timeout)).arrayBuffer());
 
 /** Runs `fn` over `items` a few at a time. Resolves like Promise.allSettled. */

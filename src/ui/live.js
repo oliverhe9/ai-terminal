@@ -61,7 +61,7 @@ export function setupClock(root) {
     market.classList.toggle('live', live);
     market.textContent = live ? `${STATUS_LABELS[status]}, live` : STATUS_LABELS[status];
     const q = getState('quotes');
-    market.title = !EDITION.prices ? 'New York Stock Exchange hours' : live ? 'Prices are streaming' : EDITION.store ? 'Each price is updated about every 25 minutes while the market is open' : q.fetchedAt ? `Prices checked ${timeAgo(q.fetchedAt)} ago` : '';
+    market.title = !EDITION.prices ? 'New York Stock Exchange hours' : live ? 'Prices are streaming' : q.fetchedAt ? `Prices checked ${timeAgo(q.fetchedAt)} ago` : '';
   };
   draw();
   setInterval(draw, 1000);

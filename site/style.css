@@ -12,7 +12,6 @@ a { color: var(--link); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .skip { position: absolute; left: 10px; top: 6px; background: var(--bg); padding: 6px 10px; }
 .skip:not(:focus) { clip-path: inset(50%); }
-.draft { background: var(--note); border: 1px solid var(--mark); padding: 10px 14px; }
 .soft { color: var(--soft); }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }

@@ -20,7 +20,6 @@ WHAT YOU GET
 • AI lessons for people without a technical background, each with exercises
 • 30 company pages with results, guidance and filings from the US Securities and Exchange Commission
 • Price charts and quotes from TradingView, 15 minutes late
-• Prices in the company list if you add your own free Twelve Data key (optional)
 • Posts from OpenAI, Google DeepMind, Meta, NVIDIA and Mistral
 • AI research papers from arXiv, headlines from TechCrunch and discussions from Hacker News
 • A glossary of AI terms
@@ -32,7 +31,7 @@ GOOD TO KNOW
 • It is in English only.
 
 PRIVACY
-No account needed, no ads, no tracking. Your name, lesson progress and answers stay in your browser. If you add a Twelve Data key, it is sent only to Twelve Data. The extension cannot see the pages you visit. To show content, your browser contacts the sites above, which can see your IP address, as with any website.
+No account needed, no ads, no tracking. Your name, lesson progress and answers stay in your browser. The extension cannot see the pages you visit. To show content, your browser contacts the sites above, which can see your IP address, as with any website.
 
 It changes your New Tab page and nothing else. Your search engine and address bar stay the same. To undo it, remove the extension.
 
@@ -60,7 +59,7 @@ Replaces the New Tab page with a dashboard for following and learning about the 
 
 **Why `storage` is needed**
 ```
-Saves downloaded content so a new tab opens at once and works when a source is down. The optional name, view choices and lesson progress are also saved in the browser and sent nowhere. If the user adds their own Twelve Data key for share prices, it is saved in the browser and sent only to Twelve Data.
+Saves downloaded content so a new tab opens at once and works when a source is down. The optional name, view choices and lesson progress are also saved in the browser and sent nowhere.
 ```
 
 **Why the host permissions are needed**
@@ -78,7 +77,6 @@ The New Tab page shows public content that it downloads directly from these site
 
 **Data usage**
 - Nothing is sent to us. However, Google's [FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq) counts data kept only on the device as "handled". The cautious answer is to tick **Personally identifiable information**, for the optional name. `[CONFIRM: read the wording beside the boxes. If it asks only about data that leaves the device, tick nothing]`
-- Tick **Authentication information**: a user may save their own Twelve Data API key, which is sent only to Twelve Data to fetch prices for that user.
 - Leave every other category unticked.
 - Tick all three certifications. All are true of this code: no sale or transfer to third parties outside approved uses, no unrelated use, no use for creditworthiness or lending.
 
@@ -95,13 +93,12 @@ The New Tab page shows public content that it downloads directly from these site
 
 ## Test instructions
 ```
-Install and open a new tab. No account is needed. Content loads within about 10 seconds. Price charts are TradingView widgets shown in a frame; no TradingView code runs in the extension. Prices in the company list are optional and need a free key from twelvedata.com, entered in Settings. Click a company on the left for its page, "Learn AI" for lessons, and "Settings" for privacy information and data deletion.
+Install and open a new tab. No account is needed. Content loads within about 10 seconds. Price charts are TradingView widgets shown in a frame; no TradingView code runs in the extension. Click a company on the left for its page, "Learn AI" for lessons, and "Settings" for privacy information and data deletion.
 ```
 
 ## Before you press Submit
 1. TradingView: you decided on 14 December 2026 to launch without waiting for its answer. If it objects, turn the widgets off (`widgets` in `store/config/edition.js`) and send an update.
-2. Twelve Data has confirmed in writing that its free plan may be used this way. See `I_MUST_DO_MANUALLY.md`.
-3. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
-4. You have loaded `dist/store` yourself and used it for a day.
-5. The [program policies](https://developer.chrome.com/docs/webstore/program-policies/policies) have not changed in a way that matters.
-6. In the submission window, untick automatic publishing if you want to choose the moment yourself.
+2. The privacy policy page opens, shows your contact address and has no `[CONFIRM]` text.
+3. You have loaded `dist/store` yourself and used it for a day.
+4. The [program policies](https://developer.chrome.com/docs/webstore/program-policies/policies) have not changed in a way that matters.
+5. In the submission window, untick automatic publishing if you want to choose the moment yourself.

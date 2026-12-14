@@ -21,7 +21,7 @@
     "https://raw.githubusercontent.com/*"
   ],
   "content_security_policy": {
-    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://data.sec.gov https://www.sec.gov https://techcrunch.com https://openai.com https://deepmind.google https://about.fb.com https://engineering.fb.com https://blogs.nvidia.com https://mistral.ai https://hn.algolia.com https://export.arxiv.org https://raw.githubusercontent.com https://api.twelvedata.com; frame-src https://www.tradingview-widget.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://data.sec.gov https://www.sec.gov https://techcrunch.com https://openai.com https://deepmind.google https://about.fb.com https://engineering.fb.com https://blogs.nvidia.com https://mistral.ai https://hn.algolia.com https://export.arxiv.org https://raw.githubusercontent.com; frame-src https://www.tradingview-widget.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   },
   "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
 }

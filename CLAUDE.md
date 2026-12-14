@@ -11,10 +11,10 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 ## Two versions
 - This folder is the owner's **personal version**. The **store version** is the same code with the files in `store/` laid over it. `EDITION` (`config/edition.js`) says what each can do.
 - The store version must never contact Yahoo, or an outlet whose terms do not allow public use, and must never send typed text anywhere. Read a source's terms before adding it to `store/config/feeds.js`.
-- Without a key, its charts and quotes are TradingView's widgets in frames (`src/ui/tradingview.js`), which `EDITION.widgets` turns off. Keep their logo and credit. Load the frame address, never their script. `exchange` in `config/companies.js` must be right for each company.
-- Its own prices (`store/providers/stocks.js`) are SEC closing prices, from the fails-to-deliver files, or Twelve Data's with the reader's own key. `EDITION.prices` is true only with a key, so check both modes. The free plan allows 8 requests a minute and 800 a day: `take()` counts them.
+- Its charts and quotes are TradingView's widgets in frames (`src/ui/tradingview.js`), which `EDITION.widgets` turns off. Keep their logo and credit. Load the frame address, never their script. `exchange` in `config/companies.js` must be right for each company.
+- `store/providers/stocks.js` reads SEC closing prices from the fails-to-deliver files, for the "SEC closes" tab. The watchlist shows no prices.
 - Its content policy forbids inline styles, so set styles through `h()` or the CSSOM.
-- **A feature that reads, stores or sends something new** changes `DATA_MAP.md`, the privacy policy in `site/pages.mjs`, `src/ui/pages/settings.js` and `CHROME_WEB_STORE_SUBMISSION.md` in the same commit. Keep the "draft" marker on legal pages until the owner says a lawyer has reviewed them.
+- **A feature that reads, stores or sends something new** changes `DATA_MAP.md`, the privacy policy in `site/pages.mjs`, `src/ui/pages/settings.js` and `CHROME_WEB_STORE_SUBMISSION.md` in the same commit. The owner chose on 14 December 2026 to publish the legal pages without a lawyer's review: never say that one has read them.
 - Never write the contact email into a file. `build-site.mjs` reads it from `CONTACT_EMAIL`.
 - Keep both versions usable by keyboard and at 200% zoom, and text contrast at 4.5:1 or more.
 
@@ -24,7 +24,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **Never contact Google**, in the extension, scripts or tests, and never link to news.google.com. Google News searches got the owner's network blocked from Google Search in December 2026. `src/core/http.js` refuses Google addresses and a test checks it. A site that answers 429 is left alone for 30 minutes.
 - **Only `providers/` fetches**, through `src/core/http.js`. UI code reads resources from the scheduler.
 - **Feed text is untrusted.** Build elements with `h()` from `src/lib/dom.js`; never use `innerHTML`. Pass links through `safeUrl`.
-- **No keys in files.** The public version's price key is the reader's own, saved by `src/core/price-key.js`. Never ship one: sharing a key breaks Twelve Data's terms.
+- **No keys in files.** No source needs one.
 - **Finance language is professional** (guide, y/y, bps, RPO, capex, FCF): never explain it. **AI and software terms are explained**, through `config/glossary.js` and `data/lessons.json`.
 - **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills, gradients, shadows, em dashes or colored left stripes: use the `not-vibecoded` skill for any visual change. The watchlist must show every company without scrolling.
 - **Never take focus on load.** The address bar must stay empty with the cursor in it. No web search in the page.

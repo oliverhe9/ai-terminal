@@ -5,7 +5,7 @@ What each version reads, stores and sends. Checked against the code and a record
 **Keep this true.** When a feature starts to read, store or send something new, update this file, the privacy policy (`site/pages.mjs`), the Settings page (`src/ui/pages/settings.js`) and `CHROME_WEB_STORE_SUBMISSION.md` together.
 
 ## Store version
-Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`storage`), 12 sites, TradingView's frames, and Twelve Data if the user adds a key. No server, accounts, payments, analytics, cookies, AI calls, content scripts or message handlers. One third-party library: TradingView Lightweight Charts 5.4.0.
+Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`storage`), 12 sites, and TradingView's frames. No server, accounts, payments, analytics, cookies, AI calls, content scripts or message handlers. One third-party library: TradingView Lightweight Charts 5.4.0.
 
 **Single purpose:** Replaces the New Tab page with a dashboard for following and learning about the AI industry.
 
@@ -16,13 +16,12 @@ Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`
 | Optional name and view choices (`prefs`) | `localStorage` | Until deleted in Settings or the extension is removed |
 | Lessons done and exercise answers (`learning`) | `localStorage` | The same |
 | Time of the last visit (`visit`) | `localStorage` | The same |
-| Twelve Data key, if added (`price-key`), and a count of its requests | `localStorage` | Until "Remove key and its prices", or the same |
 | Sites that asked us to slow down (`pause:*`) | `localStorage` | Ignored after 30 minutes |
 | Downloaded content (`cache:*`) | `chrome.storage.local` | Until replaced or deleted. Company pages opened: dropped once 3 days old, when a new tab opens |
 | Pages visited inside the terminal | Tab history | Until the tab closes |
 
 ### Sent off the device
-Requests carry no cookies, and no identifier except the user's own Twelve Data key. Each site sees the IP address, browser type and file requested.
+Requests carry no cookies and no identifier. Each site sees the IP address, browser type and file requested.
 
 | Site | What is asked for | Reveals about the user |
 |---|---|---|
@@ -30,13 +29,12 @@ Requests carry no cookies, and no identifier except the user's own Twelve Data k
 | `raw.githubusercontent.com` | Briefing, notes and lessons, every 15 minutes | Nothing more |
 | `techcrunch.com`, `openai.com`, `deepmind.google`, `about.fb.com`, `engineering.fb.com`, `blogs.nvidia.com`, `mistral.ai` | Public feeds | Nothing more |
 | `export.arxiv.org`, `hn.algolia.com` | Fixed searches for AI papers and discussions | Nothing more |
-| `www.tradingview-widget.com`, in a frame, when a company page or the Prices tab is opened. Not used with a Twelve Data key | Price charts and quotes. `src/ui/tradingview.js` sends the companies shown and the extension's own address (`page-uri`), as TradingView's embed code does. Their page also loads from `widget-sheriff.tradingview-widget.com`. No cookies seen | Which companies are looked at, and what is clicked inside the frame |
-| `api.twelvedata.com`, **only with a key** | Prices of the companies shown. The key goes in a header, never in the address | The user's Twelve Data account, and which longer charts they open |
+| `www.tradingview-widget.com`, in a frame, when a company page or the Prices tab is opened. | Price charts and quotes. `src/ui/tradingview.js` sends the companies shown and the extension's own address (`page-uri`), as TradingView's embed code does. Their page also loads from `widget-sheriff.tradingview-widget.com`. No cookies seen | Which companies are looked at, and what is clicked inside the frame |
 
 Text typed in the search box is never sent.
 
 ### Chrome Web Store categories
-Personally identifiable information: only the optional name, kept on the device. Authentication information: the optional Twelve Data key, sent only to Twelve Data. Health, financial, communications, location, web history, user activity, website content: none.
+Personally identifiable information: only the optional name, kept on the device. Authentication, health, financial, communications, location, web history, user activity, website content: none.
 
 ## Personal version
 Loaded from the project folder and not distributed through the store. Everything above, plus:
@@ -73,7 +71,7 @@ Secrets: none. gitleaks 8.30.1 found nothing in the files or in any commit.
 | `providers/papers.js`, `community.js`, `written.js` | Papers; Hacker News; our content from GitHub |
 | `src/main.js`, `src/resources.js` | Start-up; list of everything downloaded and how often |
 | `src/core/http.js`, `scheduler.js`, `cache.js`, `live.js` | All requests; refreshing; storage; live prices |
-| `src/core/market.js`, `prefs.js`, `price-key.js`, `progress.js`, `visits.js`, `written.js` | Market hours; view choices; the user's price key; lesson progress; last visit; newest content |
+| `src/core/market.js`, `prefs.js`, `progress.js`, `visits.js`, `written.js` | Market hours; view choices; lesson progress; last visit; newest content |
 | `src/lib/dom.js`, `text.js`, `rss.js`, `content.js` | Safe page building; cleaning text and links; reading feeds; checking content |
 | `src/ui/tradingview.js` | TradingView's chart and quote table, in frames |
 | `src/lib/closes.js` | Reads closing prices out of SEC files |

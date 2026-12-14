@@ -68,7 +68,7 @@ function pricePanel(ticker, page) {
       const waiting = !state.data && view !== 'fit' && !state.error;
       canvas.style.visibility = state.data || waiting ? '' : 'hidden';
       message.hidden = Boolean(state.data) || waiting;
-      message.textContent = /No closing prices/.test(state.error) ? 'The SEC has not published prices for this company yet' : /limit/i.test(state.error) ? 'The free plan’s limit is reached for the moment. Trying again soon.' : state.error ? 'Chart not available right now' : 'Loading chart';
+      message.textContent = /No closing prices/.test(state.error) ? 'The SEC has not published prices for this company yet' : state.error ? 'Chart not available right now' : 'Loading chart';
       if (!state.data) return;
       const { points, base, sinceListing, meta } = state.data;
       chart.draw(state.data, placed ? null : view);

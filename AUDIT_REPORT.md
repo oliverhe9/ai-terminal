@@ -3,7 +3,7 @@
 14 December 2026, branch `launch-audit`. This is not legal advice.
 
 ## Result
-The store version is technically ready. Four things stand between it and launch: Twelve Data's answer about the optional key, a lawyer's view on the source terms, a public contact address, and the privacy, terms and help pages being online.
+The store version is technically ready. What is left is yours: a Chrome developer account, the fee and the submission. You decided on 14 December 2026 to launch without a lawyer's review and without TradingView's answer. Both remain open risks.
 
 There are now two versions from one codebase. Your personal version keeps everything. The store version is built by `scripts/build-store.mjs`, which replaces some files with those in `store/`.
 
@@ -11,12 +11,12 @@ There are now two versions from one codebase. Your personal version keeps everyt
 |---|---|---|
 | Closing prices from the SEC, weeks old | No need | Yes |
 | Price charts and quotes | Yahoo, live | TradingView's frames, 15 minutes late |
-| Prices in the watchlist, movers | Yahoo, live | With the user's own free Twelve Data key |
+| Prices in the watchlist, movers | Yahoo, live | No |
 | Major newspapers | Yes | No |
 | Google | Never | Never |
 | Lessons, briefing, notes, SEC filings, arXiv, lab posts, TechCrunch, Hacker News | Yes | Yes |
 | Search text sent out | To Yahoo | Never |
-| Sites contacted | 36, plus a live stream | 12, TradingView when a chart or the Prices tab is opened, and Twelve Data with a key |
+| Sites contacted | 36, plus a live stream | 12, and TradingView when a chart or the Prices tab is opened |
 | Third-party code | Chart library | Chart library |
 
 ## Findings
@@ -25,19 +25,18 @@ There are now two versions from one codebase. Your personal version keeps everyt
 |---|---|---|---|
 | 🔴 | Your version's Google News searches, about 80 an hour, very likely led Google to block your network from Google Search | Google removed from both versions. `src/core/http.js` refuses Google addresses and a test checks it. Any site that says "too many requests" is left alone for 30 minutes | Fixed |
 | 🟠 | TradingView's widgets are free, but its terms do not mention browser extensions, and do not allow commercial use without an agreement | Logo and credit kept; one setting turns them off | **Accepted by you on 14 December 2026.** Remove the widgets if TradingView objects |
-| 🟠 | It is unclear whether Twelve Data's free plan covers a published extension that uses each person's own key | Built, off until a user adds a key | **Open: ask Twelve Data** |
 | 🔴 | Yahoo and Google News terms do not allow public use | Left out of the store version (`store/`) | Fixed there |
 | 🔴 | FT, WSJ, Bloomberg, NYT, CNBC, Globe, The Verge, Ars Technica: feed terms could not be confirmed. MIT Technology Review, Anthropic's site and Hugging Face: terms restrict reuse or automated reading | Left out of the store version | Fixed there |
 | 🟠 | Terms of the sources that remain are not all clear. See "Sources kept" | Chosen conservatively | **Open: lawyer** |
 | 🟠 | Search text went to Yahoo while typing, without notice | Store version searches only in the browser (`src/ui/search.js`) | Fixed there |
-| 🟠 | No privacy policy or terms | Written, as drafts (`site/pages.mjs`), and linked from Settings | **Open: lawyer, publish** |
+| 🟠 | No privacy policy or terms | Written (`site/pages.mjs`) and linked from Settings. No lawyer has read them | **Accepted by you.** A review is still recommended |
 | 🟠 | AI-written text was not labelled | Notice on the briefing, notes and lessons; explained in Settings and the listing | Fixed |
 | 🟠 | Chrome's own icon on the tab | Store version uses its own icon and title | Fixed |
 | 🟠 | Whoever controls the GitHub or Claude account can change what users read | Cannot be fixed in code. Text is checked for format and cannot run | **Open: you** |
 | 🟠 | Everyone was greeted as Oliver | Optional name in Settings | Fixed |
 | 🟡 | No way to delete saved data | "Delete my data" in Settings | Fixed |
 | 🟡 | A bad search pattern in a lesson could freeze the page | Such patterns are refused (`src/lib/content.js`) | Fixed |
-| 🟡 | No explicit content policy | Strict one in `store/manifest.json`: own code only, connections to the 12 sites and Twelve Data only, and frames from TradingView only | Fixed |
+| 🟡 | No explicit content policy | Strict one in `store/manifest.json`: own code only, connections to the 12 sites only, and frames from TradingView only | Fixed |
 | 🟡 | Accessibility: tabs needed a mouse, faint focus outline, low contrast, unlabeled parts, broken at 200% zoom | Fixed in both versions (`src/ui/parts.js`, `search.js`, `css/`) | Fixed |
 | 🟡 | README said no cookies are sent, which is unproven for Yahoo's live stream | Corrected. The store version has no stream | Fixed |
 | 🟡 | Quebec is part of Canada, so French-language rules may apply | Not done | **Open: you decide** |
@@ -53,7 +52,6 @@ Correction to the first inventory: it reported about 100 quoted passages from re
 |---|---|---|
 | SEC | Free to use, at most 10 requests a second; the extension spaces them. It also asks automated tools to name a contact, which a page in a browser cannot do. Its content [may be copied](https://www.sec.gov/privacy.htm). It does not guarantee its closing prices: all 539 checked matched Yahoo's | Low |
 | TradingView widgets | [Free](https://www.tradingview.com/widget/), meant for other people's sites, and the credit must stay. Nothing on extensions | Medium until they answer |
-| Twelve Data | Free plan is for one person's own use. Nothing on published software that uses the reader's key | Medium until they answer |
 | arXiv | Paper details are free to use | Low |
 | TechCrunch | Feed may be shown with attribution and links, unchanged and without ads | Low |
 | NVIDIA | Feeds are offered free for non-commercial use. This rests on a summary of a long page; check it | Low while free |
@@ -63,7 +61,7 @@ Correction to the first inventory: it reported about 100 quoted passages from re
 | GitHub | Hosts our files. Heavy automated traffic is not allowed | Low at small scale |
 
 ## Your checklist items that do not apply
-There is no server, database, sign-in, payment, form, upload, user content, email list, analytics, cookie, advertising, embed, content script or message handler. The one key is the user's own, kept in their browser. So sections 1B, 3.3 (cookies), 3.4 (refunds), 3.5 (form consent) and 3.7 (analytics) need nothing now. The pages carry a content policy of their own, and Vercel supplies HTTPS.
+There is no server, database, sign-in, payment, form, upload, user content, email list, analytics, cookie, advertising, embed, content script or message handler. There are no keys. So sections 1B, 3.3 (cookies), 3.4 (refunds), 3.5 (form consent) and 3.7 (analytics) need nothing now. The pages carry a content policy of their own, and Vercel supplies HTTPS.
 
 ## Laws, in one line each
 Best reading, for the lawyer to confirm.

@@ -316,8 +316,7 @@ test('the public version asks only for the sites it uses', async () => {
   const allowed = manifest.host_permissions.map((p) => p.replace('/*', ''));
   const policy = manifest.content_security_policy.extension_pages;
   const connect = policy.match(/connect-src 'self' ([^;]+)/)[1].split(' ');
-  // Twelve Data accepts requests from any page, so it needs no permission. It is used only with the reader's key.
-  assert.deepEqual([...connect].sort(), [...allowed, 'https://api.twelvedata.com'].sort());
+  assert.deepEqual([...connect].sort(), [...allowed].sort());
   assert.doesNotMatch(policy, /unsafe|\*|http:/);
   assert.match(policy, /frame-src https:\/\/www\.tradingview-widget\.com;/); // the only page it may show in a frame
   assert.deepEqual(manifest.permissions, ['storage']);

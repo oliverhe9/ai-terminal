@@ -85,7 +85,7 @@ $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs NVDA AMD
 
 ## Two versions
 
-This folder is the personal version. `node scripts/build-store.mjs` builds a public one in `dist/store/`, plus a zip for the Chrome Web Store. It leaves out Yahoo and the major newspapers, whose terms do not allow public use, and adds a Settings page. Its charts and quotes are TradingView's widgets, 15 minutes late. The reader's own free Twelve Data key adds prices to the watchlist. The files that differ are in `store/`.
+This folder is the personal version. `node scripts/build-store.mjs` builds a public one in `dist/store/`, plus a zip for the Chrome Web Store. It leaves out Yahoo and the major newspapers, whose terms do not allow public use, and adds a Settings page. Its charts and quotes are TradingView's widgets, 15 minutes late. The files that differ are in `store/`.
 
 The website with the privacy policy and terms comes from `site/`. Build it with your contact address, which is not kept in the project:
 
