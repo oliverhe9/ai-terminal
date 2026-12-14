@@ -1,18 +1,29 @@
 {
-  "updated": "2026-12-13T23:38:11-05:00",
+  "updated": "2026-12-14T07:20:00-05:00",
   "items": [
     {
-      "headline": "NVIDIA files its delayed 10-Q and discloses control weaknesses and probes",
-      "what": "The December 9 filing follows Jensen Huang’s resignation and his reinstatement as CEO on November 23. It reports material weaknesses in internal controls and investigations by the SEC, DOJ, Commerce and several states. NVIDIA found no misstatement of earlier financials. Huang’s salary is cut to $1.",
-      "why": "The reported numbers stand for now, but the governance discount may not close until the special committee reports. NVIDIA says export-control fines are reasonably possible and could be material. The stock was 44% below its October record when it filed.",
+      "headline": "OpenAI ships GPT-6.3 Astra, 24 days after 6.2, at unchanged prices",
+      "what": "Released December 11 in ChatGPT, Codex and the API. API pricing is flat at $8 per million input tokens and $40 per million output tokens (a token is a word fragment). It is the first OpenAI model to take in audio and on-screen user actions, runs 25% faster, and Plus, Pro and Business users get 3x the usage. Altman said people disliked parts of 6.2.",
+      "why": "Flat price with 3x usage and a faster model is a cost cut per task for customers and lower gross margin per query for OpenAI unless inference costs fell too, which Altman says they did. Pressure on Anthropic and Google to answer on price or speed. Launch benchmarks are vendor-reported.",
       "links": [
         {
-          "title": "CNBC: the filing",
-          "url": "https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html"
+          "title": "Fortune: the launch",
+          "url": "https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/"
+        }
+      ]
+    },
+    {
+      "headline": "Anthropic raises two risk ratings and delays its next training run to January",
+      "what": "A December update to its August Risk Report moves catastrophic misalignment risk from very low to low, and automated AI R&D risk from low to uncertain. Both changes trace to Model 7, still internal, which one write-up says showed a 2.17x speed-up on an internal capability index. Pretraining of the next frontier model slips to January. Anthropic is testing a 14-day hold before researchers use new models for capabilities work. Secondary coverage; I did not read Anthropic’s document.",
+      "why": "Labs are now self-imposing gates that cost calendar time. A later training start pushes back the next model and the compute orders behind it. Amodei repeated the safety message on 60 Minutes on Sunday, naming Nvidia and Meta leaders as needing to take it more seriously.",
+      "links": [
+        {
+          "title": "AI Weekly: the update",
+          "url": "https://aiweekly.co/alerts/anthropic-lifts-misalignment-risk-to-low-delays-pretraining"
         },
         {
-          "title": "NBC News: pay and probes",
-          "url": "https://www.nbcnews.com/business/corporations/nvidia-cuts-jensen-huangs-salary-1-acknowledges-probes-rcna613779"
+          "title": "CNBC: Amodei on 60 Minutes",
+          "url": "https://www.cnbc.com/2026/12/13/anthropic-dario-amodei-ai-safety.html"
         }
       ]
     },
@@ -43,33 +54,18 @@
       ]
     },
     {
-      "headline": "NVIDIA moves toward renting chips to regional clouds",
-      "what": "Under the reported plan it would keep ownership of systems used by overseas and regional providers, in part to prevent smuggling. Large US technology companies would not be affected. Timing is unclear.",
-      "why": "Upfront sales become recurring revenue, and depreciation moves onto NVIDIA’s books. It could ease neocloud funding stress, but it also makes NVIDIA a competitor to the companies it supplies.",
-      "links": [
-        {
-          "title": "Reuters via The Standard",
-          "url": "https://www.thestandard.com.hk/finance/article/351148/Nvidia-trades-chip-sales-for-rentals-taking-on-risks-of-aging-hardware"
-        },
-        {
-          "title": "TrendForce",
-          "url": "https://trendforce.com/news/2026/12/11/news-nvidia-eyes-shift-to-ai-hardware-rentals-for-regional-clouds-whats-at-stake-for-neoclouds-and-team-green"
-        }
-      ]
-    },
-    {
       "headline": "Micron reports Thursday, December 17, after the close",
-      "what": "One preview puts consensus at $62.04B of revenue and $38.28 of adjusted EPS. Micron guided gross margin to about 86.25%.",
-      "why": "The February-quarter guide matters more than the print, because it is the first to include 2027 contract pricing. It is also the next read on memory costs for server makers.",
+      "what": "Guide was revenue of $61.5B ±$1.5B, non-GAAP EPS of $38.15 ±$1.00 and gross margin of about 86.25%, down from 87.0% in the August quarter. The article gives no consensus; other previews cited in search put it near $61.8B.",
+      "why": "The February-quarter guide matters more than the print: management says most 2027 HBM supply is contracted at higher prices, while industry DRAM supply is expected to grow in the low 20s % in 2027 and 2028. It is the next read on memory costs for server makers.",
       "links": [
         {
-          "title": "Earnings preview on Finviz",
-          "url": "https://finviz.com/news/432800/microns-whisper-sits-above-its-own-guidance-as-a-battered-stock-tests-the-memory-boom"
+          "title": "Gotrade: guidance and date",
+          "url": "https://www.heygotrade.com/en/news/micron-earnings-preview-revenue-guidance/"
         }
       ]
     }
   ],
-  "move": "Pick one AI startup you like and work out who supplies its compute and how that supplier is funded. After the Nscale news, “what happens to us if our cloud provider has a financing problem?” is a question founders are asking too.",
+  "move": "Read Anthropic’s risk-report update and write down, in three lines, what a startup customer would want to know when a lab delays a model: price, timing and safety rules. Founders who can explain that gap are useful in sales and partnerships roles.",
   "lesson": {
     "id": "event-2026-12-13",
     "date": "2026-12-13",
