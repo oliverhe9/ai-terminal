@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T23:38:11-05:00",
+  "updated": "2026-12-13T23:59:00-05:00",
   "tracks": {
     "models": "How models work",
     "build": "How AI products get built",
@@ -2553,6 +2553,102 @@
         "Choose stage as well as company. With fewer than 15 people you will do everything, with little guidance. At 15 to 80, roles appear and good generalists are scarce. Above that, jobs are narrower and hiring is more formal. Ask how much money is left in months, how revenue is growing, and what the last non-engineer they hired does now."
       ],
       "wrong": "That you need to learn to code first. You need to be able to build small things with AI, judge quality and talk clearly with engineers. Weeks of practice get you there."
+    },
+    {
+      "id": "custom-chips",
+      "track": "business",
+      "level": 3,
+      "minutes": 16,
+      "title": "Custom chips: why big buyers design their own",
+      "hook": "If NVIDIA's GPUs work, why do the largest AI buyers pay to design their own chips?",
+      "news": "custom (chip|silicon)|\\bASICs?\\b|\\bTPUs?\\b|Trainium|XPU|in-house chip",
+      "read": [
+        "A GPU is a general-purpose accelerator. It can run almost any model, which is why it is the default. A custom chip, often called an ASIC (application-specific integrated circuit), is built for one buyer's workloads. It gives up flexibility for lower cost and power per unit of work.",
+        "Designing a chip is a large fixed cost: engineers, design tools, test runs and manufacturing set-up, before one useful chip ships. A buyer with a small compute bill never earns that back. A buyer spending billions a year on compute can, if the savings per unit are large enough. So custom chips are a scale game.",
+        "Most buyers do not do it alone. A design partner supplies know-how in areas such as interconnect and packaging, and a foundry such as TSMC manufactures the result. That is why chip designers, foundries and memory makers can all gain when a lab goes custom, while the GPU vendor's share is what is contested.",
+        "The risks are real. A custom chip is tied to the software and models it was designed for, and design takes years while models change fast. Software matters too: GPUs come with a mature toolkit, and a custom chip needs its own. Many buyers therefore run both, using custom chips for steady, high-volume work and GPUs for flexibility."
+      ],
+      "terms": [
+        [
+          "ASIC",
+          "a chip built for one purpose or one buyer"
+        ],
+        [
+          "Design partner",
+          "a firm that helps a customer design a chip"
+        ],
+        [
+          "Foundry",
+          "a factory that manufactures chips designed by others"
+        ],
+        [
+          "Fixed cost",
+          "spent once, whatever the volume"
+        ],
+        [
+          "Software stack",
+          "the tools and libraries needed to run models on a chip"
+        ]
+      ],
+      "tasks": [
+        {
+          "type": "number",
+          "ask": "Made-up numbers: a lab spends $8 billion a year on GPU compute. A custom chip would cut that cost by 25%. How many billions does it save a year?",
+          "answer": 2,
+          "unit": "billion dollars",
+          "how": "$8B × 25% = $2B a year.",
+          "tolerance": 3
+        },
+        {
+          "type": "number",
+          "ask": "The custom chip costs $3 billion to design. At $2 billion of savings a year, how many years until the design cost is repaid?",
+          "answer": 1.5,
+          "unit": "years",
+          "how": "$3B ÷ $2B = 1.5 years. Ignoring the time value of money, and assuming the savings arrive in full from day one, which is optimistic.",
+          "tolerance": 3
+        },
+        {
+          "type": "number",
+          "ask": "At what yearly compute spend (in billions) would a 25% saving equal the $3 billion design cost in one year?",
+          "answer": 12,
+          "unit": "billion dollars",
+          "how": "$3B ÷ 0.25 = $12B. Below that spend the design takes more than a year to repay, and smaller buyers take far longer.",
+          "tolerance": 3
+        },
+        {
+          "type": "pick",
+          "ask": "Which buyer is the best candidate for a custom chip?",
+          "options": [
+            "A startup renting a few hundred GPUs",
+            "A company running one huge, stable workload around the clock",
+            "A team still testing which models to use"
+          ],
+          "right": 1,
+          "why": "Fixed design cost needs high volume, and a stable workload lets the chip be tuned to it. Uncertain workloads favour general-purpose GPUs."
+        },
+        {
+          "type": "write",
+          "ask": "A chip designer says four customers will take custom chips to high volume. In three sentences, give one reason that helps the designer and one risk to it.",
+          "model": "Each customer commits years of volume, which gives the designer visible revenue and justifies its investment. The risk is concentration: if one customer cancels or moves to a rival design partner, a large share of revenue goes with it. A buyer that is also designing in-house can bargain hard on price."
+        }
+      ],
+      "say": "“What share of your compute is custom silicon, and what is the software cost of moving a model onto it?”",
+      "edge": "Startups that build or rent compute need people who can compare chip options on cost and risk. Reading a chip deal as fixed cost against volume is a skill that finance people already have.",
+      "example": {
+        "title": "The break-even on a custom chip",
+        "steps": [
+          "A lab spends $8 billion a year on GPU compute. These numbers are made up.",
+          "A custom chip would do the same work for 25% less, saving $2 billion a year.",
+          "Designing it costs $3 billion, so the saving repays the cost in 1.5 years.",
+          "The chip is only useful for 4 years, so the lab keeps about $5 billion after the design cost ($2B × 4 − $3B).",
+          "If spending were $2 billion, the saving would be $0.5 billion, and repaying $3 billion would take 6 years. That is longer than the chip's life, so the lab should not build it."
+        ]
+      },
+      "deeper": [
+        "Custom chips shift where profit sits. The GPU vendor earns a high margin on a general-purpose product, while a custom design pays a design partner and a foundry for services. The buyer keeps the difference, which is why large buyers want the option even when they keep buying GPUs.",
+        "The threat also works as a negotiating tool. A buyer with a credible in-house chip can ask a GPU vendor for better prices or supply terms. Watch what a vendor does about it: cutting price, bundling software, or financing customers are all responses."
+      ],
+      "wrong": "That custom chips will replace GPUs. They work for large, stable workloads at big buyers. Most of the market, including startups and researchers, will keep using GPUs for flexibility and software support."
     }
   ]
 }
