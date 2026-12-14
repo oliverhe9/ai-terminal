@@ -39,7 +39,7 @@ Chrome's Back button, the **Home** button and the AI Terminal name also take you
 |---|---|---|
 | Prices | Streamed, drawn every second while trading, including before and after hours. Polling is the backup | An open tab |
 | CNBC, Bloomberg, WSJ and NYT headlines | 45 seconds | An open tab |
-| Other news, through Google News and publishers | 3 minutes (one company's news: 30) | An open tab |
+| Other news, from the publishers' own feeds | 5 minutes (one company's news: 30) | An open tab |
 | New 10-K, 10-Q and 8-K filings | 5 minutes on trading days, 30 otherwise | An open tab |
 | Financials, balance sheet | 30 minutes | An open tab |
 | Earnings releases, revenue guidance and beat or miss | Within 30 minutes of filing, read by fixed rules | An open tab |
@@ -85,7 +85,7 @@ $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs NVDA AMD
 
 ## Two versions
 
-This folder is the personal version. `node scripts/build-store.mjs` builds a public one in `dist/store/`, plus a zip for the Chrome Web Store. It leaves out prices, Google News and the major newspapers, whose terms do not allow public use, and adds a Settings page. The files that differ are in `store/`.
+This folder is the personal version. `node scripts/build-store.mjs` builds a public one in `dist/store/`, plus a zip for the Chrome Web Store. It leaves out Yahoo and the major newspapers, whose terms do not allow public use, and adds a Settings page. The files that differ are in `store/`.
 
 The website with the privacy policy and terms comes from `site/`. Build it with your contact address, which is not kept in the project:
 
@@ -103,10 +103,10 @@ With [Node](https://nodejs.org) 20 or newer, `node scripts/check-sources.mjs` ca
 |---|---|
 | Prices, charts, stock search | Yahoo Finance's unofficial endpoints |
 | Results and filings | The SEC's free EDGAR data |
-| Headlines | Google News, limited to trusted outlets, plus TechCrunch, The Verge, MIT Technology Review, Ars Technica and VentureBeat |
+| Headlines | The feeds of about 20 publishers, listed in `config/feeds.js`. Company news also comes from Yahoo Finance. Nothing is requested from Google |
 | Lab posts | OpenAI, DeepMind, NVIDIA, Mistral and Meta feeds; Anthropic's news page |
 | Papers and discussion | Hugging Face Daily Papers, arXiv, Hacker News |
 
-Requests go straight from your browser to these sites. They carry no cookies, except possibly Yahoo's own on its live price stream. The extension has no server and collects nothing, but text typed in its search box goes to Yahoo, and news searches go to Google News. It is for learning, not investment advice.
+Requests go straight from your browser to these sites. They carry no cookies, except possibly Yahoo's own on its live price stream. The extension has no server and collects nothing, but text typed in its search box goes to Yahoo. It is for learning, not investment advice.
 
 TSMC and ASML are based outside the US, so the SEC only has yearly numbers for them in a form the app can read, and their releases cannot be scored automatically. Microsoft, Alphabet and a few others give no quarterly revenue guidance in their releases, so those pages use the written notes. Next earnings dates are estimates based on last year.

@@ -10,7 +10,6 @@ import { readFeed } from '../providers/feeds.js';
 import { fetchCompanyNews } from '../providers/news.js';
 import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
 import { searchStocks } from '../providers/search.js';
-import { fetchLabNews } from '../providers/labs.js';
 import { PAPER_SOURCES } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
 
@@ -110,24 +109,25 @@ await check('New filings, whole watchlist', async () => {
   return `${Object.values(watch.companies).flatMap((c) => c.filings).length} filings in 45 days, next report about ${next?.[0]} ${next?.[1].next}`;
 });
 
-// Feeds are tested without their fallback, so a broken primary source still shows up.
+const loaded = []; // company pages combine these with Yahoo's news
+const feed = async (f, days) => {
+  const items = await readFeed(f);
+  loaded.push(...items);
+  return headline(items, days);
+};
 console.log('\nNews feeds');
-for (const f of NEWS_FEEDS) await check(f.name, async () => headline(await readFeed({ ...f, fallback: null }), 10));
+for (const f of NEWS_FEEDS) await check(f.name, () => feed(f, 10));
 
 console.log('\nFast news feeds');
-for (const f of FAST_FEEDS) await check(f.id, async () => headline(await readFeed(f), 3));
+for (const f of FAST_FEEDS) await check(f.id, () => feed(f, 3));
 
 console.log('\nLab blogs');
 for (const f of LAB_FEEDS) {
-  await check(f.name, async () => headline(await readFeed({ ...f, fallback: null }), 90));
-  if (f.fallback) await check(`${f.name} (fallback)`, async () => headline(await readFeed({ ...f, ...f.fallback, fallback: null }), 90));
+  await check(f.name, () => feed(f, 90));
 }
 
-console.log('\nCompany news (Google News)');
-for (const c of COMPANIES) await check(c.ticker, async () => headline(await fetchCompanyNews(c), 30));
-
-console.log('\nLabs (Google News)');
-for (const l of LABS) await check(l.name, async () => headline(await fetchLabNews(l), 60));
+console.log('\nCompany news (feeds and Yahoo Finance)');
+for (const c of COMPANIES) await check(c.ticker, async () => headline(await fetchCompanyNews(c, loaded), 30));
 
 console.log('\nResearch and community');
 for (const [, name, fn] of PAPER_SOURCES) await check(name, async () => headline(await fn(), 10));

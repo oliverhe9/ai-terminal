@@ -14,7 +14,6 @@ import { fetchPapers } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
 import { mergeFeeds } from '../providers/feeds.js';
 import { pctChange } from './lib/format.js';
-import { isMine } from './lib/rank.js';
 
 const T = SETTINGS.refresh;
 export const PERIODS = ['1D', '5D', '1M', 'YTD'];
@@ -40,7 +39,7 @@ export function defineAll() {
   define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });
   define({ key: 'labPosts', ttl: T.news, fetch: fetchLabPosts });
-  define({ key: 'labNews', ttl: newsTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
+  define({ key: 'labNews', ttl: localTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
   define({ key: 'watch', ttl: () => (currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch), fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
   define({ key: 'written', ttl: T.written, fetch: fetchWritten });
@@ -79,20 +78,20 @@ export function defineChart(ticker, range) {
   return key;
 }
 
-/** Articles already loaded: from the reader's own outlets, or all of them without a press search. */
-const loadedStories = () => ['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60)).filter((i) => !EDITION.pressSearch || isMine(i.source));
-// Without a press search this only picks from what is loaded, so it can run often.
-const newsTtl = ({ data }) => (EDITION.pressSearch ? T.companyNews : Object.keys(data?.labs ?? data ?? {}).length ? 60_000 : 4_000);
+/** Every article the feeds have brought in. */
+export const loadedStories = () => ['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60));
+// Picking from what is loaded costs nothing, so it can run often.
+const localTtl = ({ data }) => (Object.keys(data?.labs ?? data ?? {}).length ? 60_000 : 4_000);
 
 export function defineCompanyNews(ticker) {
   const key = `company:${ticker}`;
-  define({ key, onDemand: true, ttl: newsTtl, fetch: () => fetchCompanyNews(companyFor(ticker), loadedStories()) });
+  define({ key, onDemand: true, ttl: EDITION.pressSearch ? T.companyNews : localTtl, fetch: (prev) => fetchCompanyNews(companyFor(ticker), loadedStories(), prev) });
   return key;
 }
 
 export function defineLabNews(id) {
   const key = `lab:${id}`;
-  define({ key, onDemand: true, ttl: T.news, fetch: () => fetchLabNews(LABS.find((l) => l.id === id), loadedStories()) });
+  define({ key, onDemand: true, ttl: localTtl, fetch: async (prev) => fetchLabNews(LABS.find((l) => l.id === id), loadedStories(), prev ?? []) });
   return key;
 }
 

@@ -2,37 +2,46 @@
 // Add it to "host_permissions" there too, or Chrome will block the request.
 //
 //   type  rss            RSS or Atom feed at `url`
-//         google-news    Google News search for `query`
 //         anthropic-page the article list embedded in anthropic.com/news
 
 // Outlets the reader can open. They get a light nudge in the ranking, and their version of a
 // shared story is the one linked. Top news must still show the biggest stories from everyone.
-// "The Globe and Mail" in Google News is mostly republished stock tips, so the Globe is read only
-// through its own feeds, under the name used here.
+// Each outlet's name must match OUTLET_TRUST in sources.js.
 export const MY_OUTLETS = /^(financial times|wsj|the wall street journal|globe & mail)$/i;
 const GLOBE = 'https://www.theglobeandmail.com/arc/outboundfeeds/rss/category';
 const NEWSROOM = /\/(business|investing|politics|world|canada)\/(?!personal-finance|globe-advisor|education|investment-ideas).*article-/;
 
-// Outlets with real reporting. Company news comes only from these.
-export const PRESS_SITES = [
-  'reuters.com', 'cnbc.com', 'bloomberg.com', 'wsj.com', 'apnews.com', 'nytimes.com', 'ft.com',
-  'theverge.com', 'techcrunch.com', 'bbc.com', 'axios.com', 'fortune.com', 'barrons.com', 'marketwatch.com',
-  'businessinsider.com',
-];
-
+// Read straight from the publishers. Never use Google News: it blocked the reader's network from
+// Google Search in December 2026, and src/core/http.js now refuses any request to Google.
+// `keepDays` holds on to older items, since a feed lists only its newest. `relevant` keeps only our
+// subjects, for feeds that cover more than AI. `only` filters links.
+const press = (id, name, url, more) => ({ id, name, category: 'news', type: 'rss', url, keepDays: 30, relevant: true, ...more });
 export const NEWS_FEEDS = [
-  { id: 'press-ai', name: 'Major press', category: 'news', type: 'google-news', press: true, days: 3, query: '"artificial intelligence" OR OpenAI OR Anthropic OR "AI chips" OR "data centers"' },
-  { id: 'press-stocks', name: 'Major press: markets', category: 'news', type: 'google-news', press: true, days: 3, query: '"tech stocks" OR "AI stocks" OR "chip stocks" OR Nvidia' },
   { id: 'techcrunch', name: 'TechCrunch', category: 'news', type: 'rss', url: 'https://techcrunch.com/category/artificial-intelligence/feed/' },
   { id: 'verge', name: 'The Verge', category: 'news', type: 'rss', url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' },
-  // VentureBeat's own feeds answer automated requests with a bot check, so use Google News.
-  { id: 'venturebeat', name: 'VentureBeat', category: 'news', type: 'google-news', query: 'site:venturebeat.com', days: 7 },
   { id: 'mittr', name: 'MIT Tech Review', category: 'news', type: 'rss', url: 'https://www.technologyreview.com/topic/artificial-intelligence/feed/' },
-  // `keepDays` holds on to older items, since a feed lists only its newest. `only` filters links.
   { id: 'ft-markets', name: 'Financial Times', category: 'news', type: 'rss', url: 'https://www.ft.com/markets?format=rss', keepDays: 21, relevant: true },
   { id: 'globe-business', name: 'Globe & Mail', category: 'news', type: 'rss', url: `${GLOBE}/business/?outputType=xml`, keepDays: 21, relevant: true, only: NEWSROOM },
   { id: 'globe-investing', name: 'Globe & Mail', category: 'news', type: 'rss', url: `${GLOBE}/investing/?outputType=xml`, keepDays: 21, relevant: true, only: NEWSROOM },
   { id: 'ars', name: 'Ars Technica', category: 'news', type: 'rss', url: 'https://arstechnica.com/ai/feed/' },
+  press('wsj-markets', 'WSJ', 'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'),
+  press('wsj-business', 'WSJ', 'https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness'),
+  press('marketwatch', 'MarketWatch', 'https://feeds.content.dowjones.io/public/rss/mw_topstories'),
+  press('nyt-business', 'The New York Times', 'https://rss.nytimes.com/services/xml/rss/nyt/Business.xml'),
+  press('cnbc-business', 'CNBC', 'https://www.cnbc.com/id/10001147/device/rss/rss.html'),
+  press('cnbc-earnings', 'CNBC', 'https://www.cnbc.com/id/15839135/device/rss/rss.html'),
+  press('bbg-industries', 'Bloomberg', 'https://feeds.bloomberg.com/industries/news.rss'),
+  press('axios', 'Axios', 'https://api.axios.com/feed/'),
+  press('fortune', 'Fortune', 'https://fortune.com/feed/'),
+  press('insider', 'Business Insider', 'https://feeds.businessinsider.com/custom/all'),
+  press('bbc', 'BBC', 'https://feeds.bbci.co.uk/news/technology/rss.xml'),
+  press('guardian', 'The Guardian', 'https://www.theguardian.com/technology/artificialintelligenceai/rss'),
+  press('wired', 'Wired', 'https://www.wired.com/feed/tag/ai/latest/rss'),
+  press('semafor', 'Semafor', 'https://www.semafor.com/rss.xml'),
+  press('toms', "Tom's Hardware", 'https://www.tomshardware.com/feeds.xml'),
+  press('dcd', 'Data Center Dynamics', 'https://www.datacenterdynamics.com/en/rss/'),
+  press('siliconangle', 'SiliconANGLE', 'https://siliconangle.com/category/ai/feed/'),
+  press('betakit', 'BetaKit', 'https://betakit.com/feed/'),
 ];
 
 // Feeds that update within minutes, read every 45 seconds. They cover more than AI, so only
@@ -53,9 +62,8 @@ export const FAST_FEEDS = [
 export const LAB_FEEDS = [
   { id: 'openai', name: 'OpenAI', category: 'lab', type: 'rss', url: 'https://openai.com/news/rss.xml' },
   {
-    // No RSS feed exists, so read the news page. If that breaks, fall back to a search.
+    // No RSS feed exists, so read the news page.
     id: 'anthropic', name: 'Anthropic', category: 'lab', type: 'anthropic-page', url: 'https://www.anthropic.com/news',
-    fallback: { type: 'google-news', query: 'site:anthropic.com/news', days: 60 },
   },
   { id: 'deepmind', name: 'DeepMind', category: 'lab', type: 'rss', url: 'https://deepmind.google/blog/rss.xml' },
   // ai.meta.com has no feed. These are the AI posts from Meta's newsroom and engineering blog.

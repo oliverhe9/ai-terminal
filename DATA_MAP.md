@@ -40,8 +40,8 @@ Loaded from the project folder and not distributed through the store. Everything
 | Also | Detail |
 |---|---|
 | Yahoo (`query1.finance.yahoo.com` and the live stream `streamer.finance.yahoo.com`) | Prices, charts and stock search. **Receives text typed in the search box** 0.25 s after a pause in typing. The stream may carry Yahoo cookies, because it cannot be told not to |
-| Google News | Company and topic searches. Receives news searches typed by the user |
-| 12 more sites | FT, Globe and Mail, CNBC, Bloomberg (2), WSJ, NYT, The Verge, MIT Technology Review, Ars Technica, Anthropic and Hugging Face |
+| News searches | Text of a news search also goes to Yahoo. Nothing is sent to Google |
+| 23 more sites | Publishers' feeds (`config/feeds.js`), Anthropic and Hugging Face |
 | Stored as well | Tickers looked up, for 3 days |
 | Third-party code | TradingView Lightweight Charts 5.4.0 |
 
@@ -66,7 +66,7 @@ Secrets: none. gitleaks 8.30.1 found nothing in the files or in any commit.
 | `data/daily.json`, `briefs.json`, `lessons.json` | Packaged copy of the briefing, company notes and lessons |
 | `providers/stocks.js`, `stream.js`, `search.js` | Yahoo prices; live prices; stock search |
 | `providers/filings.js`, `release.js` | SEC numbers and filings; earnings releases |
-| `providers/news.js`, `google-news.js`, `feeds.js`, `labs.js` | News searches; Google News; feed reading; AI lab posts |
+| `providers/news.js`, `press.js`, `feeds.js`, `labs.js` | Company and article news; Yahoo news; feed reading; AI lab posts |
 | `providers/papers.js`, `community.js`, `written.js` | Papers; Hacker News; our content from GitHub |
 | `src/main.js`, `src/resources.js` | Start-up; list of everything downloaded and how often |
 | `src/core/http.js`, `scheduler.js`, `cache.js`, `live.js` | All requests; refreshing; storage; live prices |

@@ -36,7 +36,7 @@ const story = (title, source, hoursAgo = 0, url = `https://${source}.com/${hours
 
 test('dedupe merges one story from several outlets and prefers the publisher link', () => {
   const out = dedupe([
-    story('OpenAI raises $40 billion in new funding round', 'CNBC', 0, 'https://news.google.com/x'),
+    story('OpenAI raises $40 billion in new funding round', 'CNBC', 0, 'https://finance.yahoo.com/x'),
     story('OpenAI raises $40 billion in a funding round led by SoftBank', 'TechCrunch', 2),
     story('Nvidia unveils a new data center chip', 'Ars', 3),
   ]);
@@ -335,4 +335,34 @@ test('a lesson pattern that could freeze the page is refused', () => {
   assert.deepEqual(problems('lessons', data), []);
   data.lessons[0].news = '(a+)+$';
   assert.equal(problems('lessons', data).length, 1);
+});
+
+test('nothing can contact Google, which would block the reader from Google Search', async () => {
+  const { getText } = await import('../src/core/http.js');
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked += 1; return new Response('ok'); };
+  try {
+    for (const url of ['https://news.google.com/rss/search?q=ai', 'https://www.google.com/', 'https://google.ca/', 'https://www.google.co.uk/', 'https://fonts.googleapis.com/x']) {
+      await assert.rejects(getText(url), /not allowed/);
+    }
+    assert.equal(asked, 0);
+    assert.equal(await getText('https://deepmind.google/blog/rss.xml'), 'ok');
+  } finally { globalThis.fetch = real; }
+  for (const file of ['../manifest.json', '../store/manifest.json']) {
+    const { host_permissions: hosts } = JSON.parse(readFileSync(new URL(file, import.meta.url)));
+    assert.ok(hosts.every((x) => !/google\.com/.test(x)));
+  }
+});
+
+test('a site that asks us to slow down is left alone', async () => {
+  const { getText } = await import('../src/core/http.js');
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked += 1; return new Response('', { status: 429 }); };
+  try {
+    await assert.rejects(getText('https://busy.example/feed'), /429/);
+    await assert.rejects(getText('https://busy.example/feed'), /Waiting/);
+    assert.equal(asked, 1);
+  } finally { globalThis.fetch = real; }
 });

@@ -1,11 +1,10 @@
 import { EDITION } from '../config/edition.js';
 import { BACKUP_OUTLETS, FAST_FEEDS, NEWS_FEEDS, ON_TOPIC } from '../config/sources.js';
-import { pooled } from '../src/core/http.js';
 import { aboutWhom } from '../src/lib/breaking.js';
 import { dedupe } from '../src/lib/dedupe.js';
 import { trustOf } from '../src/lib/rank.js';
 import { readFeeds } from './feeds.js';
-import { searchNews } from './google-news.js';
+import { searchPress } from './press.js';
 
 const isRelevant = (i) => i.title.search(ON_TOPIC) >= 0 || Boolean(aboutWhom(i.title));
 
@@ -28,35 +27,32 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const mentions = (company) => company.match ?? new RegExp(`\\b${escape(company.name)}`, 'i');
 
 const FEW = 8;
+const KEEP = 60 * 86_400_000;
 
 /**
- * Headlines that name the company, from outlets we trust, newest first. Looks back two
- * months. If hardly anyone covered it, adds other outlets so the page is not empty.
- * `extra` is articles already loaded: from the reader's own outlets, or all of them when
- * this version has no press search.
+ * Headlines that name the company, from outlets we trust, newest first. If hardly anyone
+ * covered it, adds other outlets so the page is not empty. `loaded` is articles the feeds
+ * already brought in, and `prev` the last result, which is kept for two months.
  */
-export async function fetchCompanyNews(company, extra = []) {
-  const name = company.search ?? `"${company.name}"`;
+export async function fetchCompanyNews(company, loaded = [], prev = []) {
   const named = mentions(company);
-  if (!EDITION.pressSearch) return dedupe(extra.filter((i) => named.test(i.title)).sort((a, b) => b.ts - a.ts)).slice(0, 60);
-  const results = await pooled([
-    () => searchNews(name, 60, { press: true }),
-    () => searchNews(`(${name}) (shares OR stock OR earnings)`, 14),
-  ], 2, (run) => run());
-  const ok = results.filter((r) => r.status === 'fulfilled');
-  if (!ok.length) throw results[0].reason;
-  let items = [...extra, ...ok.flatMap((r) => r.value)].filter((i) => named.test(i.title) && trustOf(i.source) > 0);
-  if (items.length < FEW) {
-    const wider = await searchNews(name, 30).catch(() => []);
-    items = items.concat(wider.filter((i) => named.test(i.title) && (trustOf(i.source) > 0 || BACKUP_OUTLETS.test(i.source))));
-  }
-  return dedupe(items.sort((a, b) => b.ts - a.ts)).slice(0, 60);
+  const about = (items) => items.filter((i) => named.test(i.title));
+  const newest = (items) => dedupe(items.sort((a, b) => b.ts - a.ts)).slice(0, 60);
+  if (!EDITION.pressSearch) return newest(about(loaded));
+  // If the search fails, the feeds may still have something.
+  const found = await searchPress(company.ticker).catch((err) => { if (loaded.length) return []; throw err; });
+  const old = (prev ?? []).filter((i) => Date.now() - i.ts < KEEP);
+  const known = new Set();
+  const all = about([...loaded, ...found, ...old]).filter((i) => !known.has(i.url) && known.add(i.url));
+  const trusted = all.filter((i) => trustOf(i.source) > 0);
+  return newest(trusted.length >= FEW ? trusted : [...trusted, ...all.filter((i) => trustOf(i.source) === 0 && BACKUP_OUTLETS.test(i.source))]);
 }
 
-/** Free-text search across trusted outlets. */
-export async function searchArticles(text) {
-  const items = await searchNews(text, 60, { press: true });
-  const words = text.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+/** Free-text search: every loaded headline, and Yahoo Finance. The best match comes first. */
+export async function searchArticles(text, loaded = []) {
+  const words = text.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
   const hits = (i) => words.filter((w) => i.title.toLowerCase().includes(w)).length;
-  return dedupe(items.filter((i) => trustOf(i.source) > 0)).sort((a, b) => hits(b) - hits(a) || b.ts - a.ts).slice(0, 50);
+  const found = await searchPress(text).catch((err) => { if (loaded.length) return []; throw err; });
+  const items = [...loaded, ...found].filter((i) => hits(i) >= Math.max(1, words.length / 2) && (i.category === 'lab' || trustOf(i.source) > 0));
+  return dedupe(items.sort((a, b) => b.ts - a.ts)).sort((a, b) => hits(b) - hits(a) || b.ts - a.ts).slice(0, 50);
 }

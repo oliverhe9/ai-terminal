@@ -5,6 +5,13 @@ const area = chrome.storage.local;
 /** Reads every cached entry in one call. Returns a Map of key -> { data, fetchedAt }. */
 export async function readAll() {
   const all = await area.get(null);
+  // Stories saved by versions before 3.4 link to Google News. Remove them once.
+  if (!localStorage.getItem('no-google')) {
+    const old = Object.keys(all).filter((k) => JSON.stringify(all[k]).includes('news.google.com'));
+    if (old.length) await area.remove(old);
+    for (const k of old) delete all[k];
+    localStorage.setItem('no-google', '1');
+  }
   const map = new Map();
   for (const [k, v] of Object.entries(all)) {
     if (k.startsWith(PREFIX) && v && v.fetchedAt) map.set(k.slice(PREFIX.length), v);

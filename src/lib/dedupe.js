@@ -24,12 +24,12 @@ export function sameStory(a, b) {
 }
 
 const WINDOW = 72 * 3_600_000;
-const isDirect = (item) => !item.url.includes('news.google.com');
+const isDirect = (item) => !item.url.includes('finance.yahoo.com');
 
 /**
  * Takes items newest first. Returns one item per story with `also`, the list of
  * { source, url } for the other outlets. The reader's own outlets lead,
- * then publisher links win over Google News links.
+ * then publisher links win over Yahoo's copies.
  */
 export function dedupe(items) {
   const groups = [];

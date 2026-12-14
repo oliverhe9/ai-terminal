@@ -3,7 +3,6 @@ import { getText, pooled } from '../src/core/http.js';
 import { parseFeed } from '../src/lib/rss.js';
 import { plainText, safeUrl, truncate } from '../src/lib/text.js';
 import { FEED_LIMITS } from '../config/sources.js';
-import { searchNews } from './google-news.js';
 
 /** anthropic.com/news has no feed, but the page embeds its article list as JSON. */
 export function parseAnthropicPage(html) {
@@ -32,22 +31,15 @@ export function parseAnthropicPage(html) {
 
 const READERS = {
   rss: async (f) => parseFeed(await getText(f.url)),
-  'google-news': (f) => searchNews(f.query, f.days, { press: f.press }),
   'anthropic-page': async (f) => parseAnthropicPage(await getText(f.url)),
 };
 
 export async function readFeed(feed) {
-  let items;
-  try {
-    items = await READERS[feed.type](feed);
-  } catch (err) {
-    if (!feed.fallback) throw err;
-    items = await READERS[feed.fallback.type](feed.fallback);
-  }
+  let items = await READERS[feed.type](feed);
   if (feed.only) items = items.filter((i) => feed.only.test(i.url));
-  return items.slice(0, feed.keepDays ? FEED_LIMITS.perKept : feed.press ? FEED_LIMITS.perSearch : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary, source }) => ({
+  return items.slice(0, feed.keepDays ? FEED_LIMITS.perKept : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary }) => ({
     title, url, ts, ...(dateOnly && { dateOnly }), ...(summary && { summary: truncate(summary, 190) }),
-    source: feed.press ? source : feed.name, category: feed.category,
+    source: feed.name, category: feed.category,
   }));
 }
 

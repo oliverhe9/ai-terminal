@@ -2,7 +2,6 @@
 // 14 December 2026, do not rule out this use. AUDIT_REPORT.md has the reasons. Check a source's
 // terms before adding it, and add its host to store/manifest.json (twice: permissions and CSP).
 export const MY_OUTLETS = /^$/;
-export const PRESS_SITES = [];
 export const FAST_FEEDS = [];
 
 export const NEWS_FEEDS = [

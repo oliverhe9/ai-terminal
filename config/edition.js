@@ -3,6 +3,6 @@
 export const EDITION = {
   store: false,
   prices: true,       // Yahoo quotes, charts and stock search
-  pressSearch: true,  // Google News searches
+  pressSearch: true,  // company news and article search through Yahoo
   name: 'Oliver',     // who the greeting addresses, unless one is saved on the Settings page
 };
