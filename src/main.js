@@ -1,51 +1,71 @@
 import { SETTINGS } from '../config/settings.js';
 import { loadCache, prune, start } from './core/scheduler.js';
 import { startVisit } from './core/visits.js';
-import { defineAll, ON_DEMAND } from './resources.js';
+import { addVisitor, defineAll, ON_DEMAND } from './resources.js';
 import { h } from './lib/dom.js';
-import { createDetail } from './ui/detail.js';
+import { setupIndices, setupMasthead } from './ui/masthead.js';
 import { refreshAges } from './ui/parts.js';
-import { setupClocks, setupSearch, setupStrip } from './ui/topbar.js';
+import { go, goHome, onNavigate } from './ui/router.js';
+import { setupSearch } from './ui/search.js';
 import { createWatchlist } from './ui/watchlist.js';
-import { storiesPanel } from './ui/panels/stories.js';
-import { releasesPanel } from './ui/panels/releases.js';
-import { labsPanel } from './ui/panels/labs.js';
-import { papersPanel } from './ui/panels/papers.js';
-import { discussPanel } from './ui/panels/discuss.js';
-import { learnPanel } from './ui/panels/learn.js';
+import { todayPage } from './ui/pages/today.js';
+import { labsPage } from './ui/pages/labs.js';
+import { learnPage } from './ui/pages/learn.js';
 
-/** Draws one part of the page. If it breaks, the rest still loads. */
+/** Runs one part of the page. If it breaks, the rest still works. */
 function attempt(name, fn) {
   try {
     return fn();
   } catch (err) {
     console.error(`[${name}]`, err);
-    return h('section', { class: 'panel', id: `panel-${name}` }, h('p', { class: 'empty' }, 'This panel could not be drawn. See the console for details.'));
+    return null;
   }
 }
+const broken = () => h('div', { class: 'view' }, h('p', { class: 'empty' }, 'This page could not be shown. Reload the tab to try again.'));
 
-setupSearch();
 startVisit(SETTINGS.visitGap);
-
 // One read brings back everything, so the first draw already has the last known data.
 await loadCache();
 defineAll();
 
-const grid = document.getElementById('grid');
-let watchlist;
-const detail = createDetail({ root: document.getElementById('detail'), grid, onChange: (ticker) => watchlist?.select(ticker) });
+const page = document.getElementById('page');
+const watchlist = attempt('watchlist', () => createWatchlist(document.getElementById('watchlist'), (id) => go({ page: 'company', id })));
+attempt('search', setupSearch);
+attempt('indices', setupIndices);
+attempt('masthead', setupMasthead);
 
-attempt('clocks', setupClocks);
-attempt('strip', setupStrip);
-attempt('watchlist', () => { watchlist = createWatchlist(document.getElementById('watchlist'), detail.openCompany); });
-grid.append(
-  attempt('stories', storiesPanel),
-  attempt('releases', releasesPanel),
-  attempt('labs', () => labsPanel(detail.openLab)),
-  attempt('learn', learnPanel),
-  attempt('papers', papersPanel),
-  attempt('discuss', discussPanel),
-);
+// These are built once and kept, so going back is instant and keeps your place.
+const KEPT = { today: todayPage, labs: labsPage, learn: learnPage };
+const built = {};
+const scroll = {};
+let open = { page: null, close() {} };
+
+onNavigate(async (at) => {
+  if (open.page in KEPT) scroll[open.page] = page.scrollTop;
+  open.close();
+  const opening = { page: at.page, close() {} };
+  open = opening;
+  watchlist?.select(at.page === 'company' ? at.id : null);
+  if (at.page in KEPT) {
+    built[at.page] ??= attempt(at.page, KEPT[at.page]) ?? broken();
+    page.replaceChildren(built[at.page]);
+    page.scrollTop = scroll[at.page] ?? 0;
+    refreshAges();
+    return;
+  }
+  // Company pages are loaded when first needed, which keeps a new tab fast.
+  const [{ companyPage, labPage }, { searchPage }, { BRIEFS }] = await Promise.all([
+    import('./ui/pages/company.js'), import('./ui/pages/search.js'), import('../data/briefs.js'),
+  ]);
+  if (open !== opening) return; // moved on while loading
+  if (at.name) addVisitor(at.id, at.name);
+  const build = { company: () => companyPage(at, BRIEFS[at.id]), lab: () => labPage(at), search: () => searchPage(at) }[at.page];
+  const view = attempt(at.page, build) ?? { el: broken(), close() {} };
+  opening.close = view.close;
+  page.replaceChildren(view.el);
+  page.scrollTop = 0;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') goHome(); });
 performance.mark('drawn');
 
 start();

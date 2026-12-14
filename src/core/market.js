@@ -38,4 +38,4 @@ export function marketStatus(now, session, { holidays, earlyCloses }) {
   return ny.minutes < close ? 'open' : 'after';
 }
 
-export const STATUS_LABELS = { pre: 'Pre-market', open: 'Open', after: 'After-hours', closed: 'Closed' };
+export const STATUS_LABELS = { pre: 'Market opens soon', open: 'Market open', after: 'After hours', closed: 'Market closed' };

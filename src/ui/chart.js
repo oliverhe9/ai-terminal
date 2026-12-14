@@ -7,11 +7,11 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 export function priceChart(el) {
   const chart = createChart(el, {
     autoSize: true,
-    layout: { background: { type: ColorType.Solid, color: css('--panel') }, textColor: css('--text-dim'), fontFamily: css('--mono'), fontSize: 11 },
-    grid: { vertLines: { color: css('--panel-head') }, horzLines: { color: css('--panel-head') } },
-    crosshair: { mode: CrosshairMode.Magnet, vertLine: { color: css('--accent-dim'), labelBackgroundColor: css('--accent-dim') }, horzLine: { color: css('--accent-dim'), labelBackgroundColor: css('--accent-dim') } },
-    rightPriceScale: { borderColor: css('--border') },
-    timeScale: { borderColor: css('--border'), rightOffset: 2 },
+    layout: { background: { type: ColorType.Solid, color: css('--bg') }, textColor: css('--ink-3'), fontFamily: css('--sans'), fontSize: 11 },
+    grid: { vertLines: { color: css('--raised') }, horzLines: { color: css('--raised') } },
+    crosshair: { mode: CrosshairMode.Magnet, vertLine: { color: css('--line-strong'), labelBackgroundColor: css('--line-strong') }, horzLine: { color: css('--line-strong'), labelBackgroundColor: css('--line-strong') } },
+    rightPriceScale: { borderColor: css('--line') },
+    timeScale: { borderColor: css('--line'), rightOffset: 2 },
     localization: { priceFormatter: formatPrice },
   });
   const series = chart.addSeries(AreaSeries, { lineWidth: 2, priceLineVisible: false });
@@ -23,7 +23,7 @@ export function priceChart(el) {
       series.applyOptions({ lineColor: color, topColor: `${color}40`, bottomColor: `${color}00` });
       series.setData(points);
       if (baseline) series.removePriceLine(baseline);
-      baseline = base > 0 ? series.createPriceLine({ price: base, color: css('--text-faint'), lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false }) : null;
+      baseline = base > 0 ? series.createPriceLine({ price: base, color: css('--ink-3'), lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false }) : null;
       chart.applyOptions({ timeScale: { timeVisible: intraday, secondsVisible: false } });
       if (fit) chart.timeScale().fitContent();
     },

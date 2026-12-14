@@ -10,6 +10,10 @@ import { plainText, safeUrl } from '../src/lib/text.js';
 import { parseFeed } from '../src/lib/rss.js';
 import { parseAnthropicPage } from '../providers/feeds.js';
 import { fetchBaselines, fetchQuotes, thin } from '../providers/stocks.js';
+import { buildFinancials, splitPeriods } from '../providers/filings.js';
+import { explainMove, rankStories } from '../src/lib/rank.js';
+import { BRIEFS } from '../data/briefs.js';
+import { COMPANIES, LABS } from '../config/companies.js';
 import { TOPICS } from '../config/topics.js';
 import { SETTINGS } from '../config/settings.js';
 
@@ -113,4 +117,53 @@ test('stock provider handles empty quotes and mid-period listings', async (t) =>
   assert.equal(b.GONE, undefined);
   const q = await fetchQuotes(['OLD', 'GONE'], { GONE: { price: 7 } });
   assert.equal(q.GONE.price, 7, 'keeps the previous price');
+});
+
+test('a missing quarter is worked out from year-to-date totals', () => {
+  const e = (start, end, val) => ({ start, end, val, filed: end });
+  const { quarters, years } = splitPeriods([e('2025-01-01', '2025-03-31', 10), e('2025-01-01', '2025-06-30', 25), e('2025-01-01', '2025-09-30', 45), e('2025-01-01', '2025-12-31', 80)]);
+  assert.deepEqual([...quarters.values()], [10, 15, 20, 35]);
+  assert.equal(years.get('2025-12-31'), 80);
+});
+
+test('revenue uses the total, not only customer contracts', () => {
+  const tag = (vals) => ({ units: { USD: vals.map(([start, end, val]) => ({ start, end, val, filed: end })) } });
+  const q = [['2026-01-01', '2026-03-31'], ['2026-04-01', '2026-06-30']];
+  const fin = buildFinancials({ 'us-gaap': {
+    NetIncomeLoss: tag(q.map((x) => [...x, 5])),
+    RevenueFromContractWithCustomerExcludingAssessedTax: tag(q.map((x) => [...x, 60])),
+    Revenues: tag(q.map((x) => [...x, 63])),
+  } });
+  assert.equal(fin.period, 'quarter');
+  assert.equal(fin.rows.at(-1).revenue, 63);
+});
+
+test('stock tips are dropped and trusted outlets lead', () => {
+  const now = Date.now();
+  const at = (title, source) => ({ title, source, ts: now - 3_600_000 });
+  const ranked = rankStories([at('3 AI Stocks to Buy Now', 'Reuters'), at('Nvidia signs AI chip deal', 'Some Blog'), at('Nvidia unveils new AI chip', 'Reuters')], { now });
+  assert.deepEqual(ranked.map((i) => i.source), ['Reuters', 'Some Blog']);
+});
+
+test('a price drop is explained by a fitting, trusted headline', () => {
+  const ts = Date.now() - 3_600_000;
+  const [best] = explainMove([{ title: 'Dell opens new office', source: 'Reuters', ts }, { title: 'Dell shares slide on financing worries', source: 'Reuters', ts }, { title: 'Dell shares fall', source: 'Unknown Blog', ts }], -8);
+  assert.match(best.title, /slide/);
+});
+
+test('company summaries are complete and point to real companies', () => {
+  const ids = new Set([...COMPANIES.map((c) => c.ticker), ...LABS.map((l) => l.id)]);
+  assert.deepEqual(COMPANIES.map((c) => c.ticker).filter((t) => !BRIEFS[t]), []);
+  for (const [ticker, b] of Object.entries(BRIEFS)) {
+    assert.ok(ids.has(ticker), ticker);
+    for (const key of ['quarter', 'covers', 'written', 'source', 'business']) assert.ok(b[key], `${ticker} ${key}`);
+    for (const key of ['summary', 'drivers', 'meaning', 'watch', 'related', 'changes']) assert.ok(b[key]?.length, `${ticker} ${key}`);
+    assert.ok(b.covers < b.written, ticker);
+    for (const r of b.related) assert.ok(ids.has(r.id) && r.id !== ticker, `${ticker} -> ${r.id}`);
+    assert.ok(b.guidance.next || b.guidance.note, ticker);
+    for (const p of b.guidance.past ?? []) {
+      assert.ok(['beat', 'met', 'missed'].includes(p.result) && p.said && p.actual && p.why, `${ticker} ${p.period}`);
+      for (const l of p.links ?? []) assert.match(l.url, /^https:/);
+    }
+  }
 });

@@ -1,11 +1,12 @@
 import { COMPANIES, SEGMENTS } from '../../config/companies.js';
-import { SETTINGS } from '../../config/settings.js';
 import { getPref, setPref } from '../core/prefs.js';
 import { getState, subscribe } from '../core/scheduler.js';
 import { PERIODS, quoteFor } from '../resources.js';
 import { h } from '../lib/dom.js';
 import { direction, formatPct, formatPrice } from '../lib/format.js';
 import { choice, flash, renderStatus, sparkline } from './parts.js';
+
+const PERIOD_LABELS = { '1D': 'Day', '5D': 'Week', '1M': 'Month', YTD: 'This year' };
 
 export function createWatchlist(root, onOpen) {
   let period = PERIODS.includes(getPref('period')) ? getPref('period') : '1D';
@@ -16,8 +17,8 @@ export function createWatchlist(root, onOpen) {
     const cells = {
       spark: h('span'), px: h('span', { class: 'px' }, '—'), pct: h('span', { class: 'pct flat' }, '—'),
     };
-    const el = h('button', { class: 'stock', type: 'button', 'data-ticker': c.ticker, title: `${c.name}: ${c.about}`, onclick: () => onOpen(c.ticker) },
-      h('span', { class: 'sym' }, c.ticker), h('span', { class: 'name' }, c.name), cells.spark, cells.px, cells.pct);
+    const el = h('button', { class: 'stock', type: 'button', 'data-ticker': c.ticker, title: `${c.ticker}: ${c.about}`, onclick: () => onOpen(c.ticker) },
+      h('span', { class: 'name' }, c.name), cells.spark, cells.px, cells.pct);
     return [c.ticker, { ...cells, el, last: NaN }];
   }));
 
@@ -41,14 +42,13 @@ export function createWatchlist(root, onOpen) {
     return { members, avg, list, el: h('div', { class: 'segment' }, head, list) };
   });
 
-  const body = h('div', { class: 'panel-body' }, segments.map((s) => s.el));
-  const toggle = choice('seg', 'Period', PERIODS.map((p) => ({ id: p, label: p })), period, (p) => {
+  const body = h('div', { class: 'side-scroll' }, segments.map((s) => s.el));
+  const toggle = choice('Change over', PERIODS.map((p) => ({ id: p, label: PERIOD_LABELS[p] })), period, (p) => {
     period = p;
     setPref('period', p);
     draw();
   });
-  root.replaceChildren(h('section', { class: 'panel' },
-    h('div', { class: 'panel-head' }, h('h2', {}, 'Watchlist'), h('span', { class: 'spacer' }), status, toggle), body));
+  root.replaceChildren(h('div', { class: 'side-head' }, toggle, status), body);
 
   function draw() {
     for (const seg of segments) {
@@ -58,9 +58,8 @@ export function createWatchlist(root, onOpen) {
         const dir = direction(q.pct);
         row.px.textContent = formatPrice(q.price);
         row.pct.textContent = formatPct(q.pct);
-        row.pct.className = `pct ${dir}${q.partial ? ' partial' : ''}`;
+        row.pct.className = `pct ${dir}`;
         row.pct.title = q.partial ? 'Listed during this period: change since its first trade' : '';
-        row.pct.style.setProperty('--tint', Number.isFinite(q.pct) ? Math.round(6 + 34 * Math.min(1, Math.abs(q.pct) / SETTINGS.tintFullAt[period])) : 0);
         row.spark.className = dir;
         row.spark.replaceChildren(sparkline(q.spark));
         flash(row.px, row.last, q.price);

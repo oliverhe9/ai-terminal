@@ -9,6 +9,8 @@ export const SETTINGS = {
     baselines: 1 * HOUR,      // 5D / 1M / YTD reference prices
     session: 1 * HOUR,        // today's trading hours from Yahoo
     news: 10 * MIN,
+    companyNews: 30 * MIN,
+    filings: 6 * HOUR,        // SEC numbers and filings
     community: 10 * MIN,
     papers: 6 * HOUR,
     longCharts: 1 * HOUR,     // detail charts longer than 1D
@@ -23,9 +25,6 @@ export const SETTINGS = {
 
   fetchTimeout: 8_000,       // one slow source holds its panel back at most this long
   slowFetchTimeout: 15_000,  // for arXiv, which often takes several seconds
-
-  // % move at which the green/red tint reaches full strength, per period.
-  tintFullAt: { '1D': 5, '5D': 12, '1M': 25, YTD: 80 },
 
   clocks: [
     { label: 'TOR', zone: 'America/Toronto' },

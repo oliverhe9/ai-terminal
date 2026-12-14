@@ -5,7 +5,16 @@
 //         google-news    Google News search for `query`
 //         anthropic-page the article list embedded in anthropic.com/news
 
+// Outlets with real reporting. Company news comes only from these.
+export const PRESS_SITES = [
+  'reuters.com', 'cnbc.com', 'bloomberg.com', 'wsj.com', 'apnews.com', 'nytimes.com', 'ft.com',
+  'theverge.com', 'techcrunch.com', 'bbc.com', 'axios.com', 'fortune.com', 'barrons.com', 'marketwatch.com',
+  'businessinsider.com',
+];
+
 export const NEWS_FEEDS = [
+  { id: 'press-ai', name: 'Major press', category: 'news', type: 'google-news', press: true, days: 3, query: '"artificial intelligence" OR OpenAI OR Anthropic OR "AI chips" OR "data centers"' },
+  { id: 'press-stocks', name: 'Major press: markets', category: 'news', type: 'google-news', press: true, days: 3, query: '"tech stocks" OR "AI stocks" OR "chip stocks" OR Nvidia' },
   { id: 'techcrunch', name: 'TechCrunch', category: 'news', type: 'rss', url: 'https://techcrunch.com/category/artificial-intelligence/feed/' },
   { id: 'verge', name: 'The Verge', category: 'news', type: 'rss', url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml' },
   // VentureBeat's own feeds answer automated requests with a bot check, so use Google News.
@@ -32,15 +41,38 @@ export const LAB_FEEDS = [
 
 export const FEED_LIMITS = {
   perFeed: 25,            // newest items kept from each feed
-  maxAgeDays: 30,         // older items are dropped from Top Stories
+  perSearch: 70,          // and from each major-press search
+  maxAgeDays: 5,          // older items are dropped from Today's reading
   labMaxAgeDays: 90,      // lab blogs post less often
 };
 
-// Outlets to hide from Google News results (low-effort or auto-generated pages).
-export const BLOCKED_OUTLETS = ['FourWeekMBA', 'Fello AI', 'Celebrity Net Worth'];
+// How much to trust an outlet, matched against its name. Anything not listed scores 0,
+// and is hidden wherever the app asks for trusted news only.
+export const OUTLET_TRUST = [
+  { score: 3, names: /^(reuters|associated press|ap news|bloomberg(\.com)?|wsj|the wall street journal|financial times|the new york times|cnbc|bbc|the washington post|the economist|mit tech(nology)? review|the information)$/i },
+  { score: 2, names: /^(the verge|techcrunch|ars technica|wired|axios|fortune|barron's|marketwatch|npr|pbs|the guardian|cnn|cnn business|business insider|politico|semafor|quartz|qz\.com|forbes|the globe and mail \(news\)|cbc|bnn bloomberg|nikkei asia|geekwire|scientific american|ieee spectrum|al jazeera|nbc news|abc news.*|cbs news)$/i },
+  { score: 1, names: /^(venturebeat|tom's hardware|the register|engadget|cnet|pcmag|zdnet|investor's business daily|data center dynamics|utility dive|siliconangle|techradar|digitimes|south china morning post|betakit|sifted|the logic|toronto star|ctv news|global news|euronews.*|sky news|the next web|techspot|inc\.com|fast company)$/i },
+];
 
-// Headlines to hide from Google News results (quote pages and broken titles).
-export const BLOCKED_HEADLINES = /stock price, news, quote|stock quote price and forecast|^[a-z]+(_[a-z]+)+$/i;
+// Used only for companies the trusted outlets rarely cover.
+export const BACKUP_OUTLETS = /^(yahoo finance|investing\.com|constellation research|sdxcentral|network world|data ?cent(er|re) ?dynamics|dcd|data center knowledge|crn( magazine)?|the next platform|futurum.*)$/i;
+
+// Headlines to hide: stock tips, price pages, live blogs, promotions and broken titles.
+export const CLICKBAIT = new RegExp([
+  'stock price', 'exact price', 'markets wrap', 'set for .{0,30}range', 'price today', 'stock quote', '^[a-z]+(_[a-z]+)+$', 'prediction:', 'should you (buy|sell|invest)', 'stocks? to buy', 'buy (now|today|right now)',
+  'better buy', 'best .{0,30}stocks?\\b', 'is (it|now|this) .{0,20}(a buy|time to buy)', 'millionaire', 'billionaire .{0,40}(buy|sell|bought|sold|bet)', 'here.s (why i|where i|how much)', 'i.d (buy|put|invest)',
+  'could (soar|skyrocket|surge)', 'no[- ]brainer', 'hint:', 'price target', '\\d+ (top|best|unstoppable|monster|incredible|magnificent)', 'motley fool', 'zacks', 'cramer', 'options? (trader|activity)',
+  'dividend', 'watch(list)?: ', '^watch ', 'podcast', 'newsletter', 'coupon', 'deals?:', 'best .{0,40}deals', '% off', 'gift guide', 'how to watch', 'horoscope', 'minute briefing', 'appoints .{0,60}board', 'wordle', 'the athletic$', 'company announcement', '^not \\w+\\. not', 'stock movers', 'options chain', 'compared to competitors', 'underperforms', 'outperforms', '\\bDCF\\b', 'investor attention', 'worth betting', 'hedge funds', 'most-watched', '\\((nasdaq|nyse)\\s*:', 'stock recover', 'stocks? (is|are) trending', 'earnings call transcript', '\\(CAD HEDGED\\)', '^bloomberg talks', '^opinion \\|', 'bulls? (and|see)', 'bears? (are|see)',
+].join('|'), 'i');
+
+// Top Stories from the general press must be about tech. Each match also adds a little weight.
+export const ON_TOPIC = /\bA\.?I\.?\b|artificial intelligence|nvidia|openai|anthropic|claude|chatgpt|gemini|deepmind|microsoft|google|alphabet|amazon|\bmeta\b|zuckerberg|altman|musk|\bxai\b|grok|tesla|spacex|apple|oracle|palantir|broadcom|\bamd\b|\bintel\b|tsmc|asml|micron|\bdell\b|coreweave|chip(s|maker)?\b|semiconductor|data cent(er|re)|robot|jensen|huang|\btech\b|mistral|cohere|deepseek/gi;
+
+// Wording that suggests a story explains something to a general reader.
+export const EXPLAINER = /\bwhy\b|\bhow\b|what to know|what (it|this|that) means|explained|explainer|takeaways|what.s (next|behind)|\bguide\b|a look at|here.s what/i;
+
+// Wording that suggests a story is written for engineers or specialists.
+export const TECHNICAL = /\bCVE|zero[- ]day|\bSDK\b|\bAPI\b|quantiz|kernel|firmware|\bRAG\b|inference|fine-?tun|benchmark|open[- ]weight|parameter|token(s|izer)\b|latency|throughput|orchestrat|\bMCP\b|PyTorch|CUDA|Omniverse|simulation|developers?\b|pipeline|schema|retrieval|agentic|\bSQL\b|middleware|observability/i;
 
 export const HACKER_NEWS = {
   // Each term is searched in story titles only, then the results are merged.

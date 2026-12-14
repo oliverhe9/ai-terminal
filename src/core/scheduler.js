@@ -1,9 +1,10 @@
 // Owns every piece of remote data. The UI defines resources, subscribes to them and
 // never fetches anything itself.
 //
-// A resource is { key, ttl, fetch }:
+// A resource is { key, ttl, fetch, onDemand }:
 //   ttl    milliseconds, or a function (state) => milliseconds
 //   fetch  async (previousData) => data. Throw only if nothing useful came back.
+//   onDemand  refresh only while a page is following it
 //
 // Cached data is always shown, however old. The TTL only decides when to refetch.
 import * as cache from './cache.js';
@@ -20,14 +21,14 @@ export async function loadCache() {
   return cached;
 }
 
-export function define({ key, ttl, fetch }) {
+export function define({ key, ttl, fetch, onDemand = false }) {
   if (resources.has(key)) return resources.get(key).state;
   const entry = cached.get(key);
   resources.set(key, {
     key,
     ttl: typeof ttl === 'function' ? ttl : () => ttl,
     fetch,
-    active: true,
+    users: onDemand ? 0 : 1, // refreshes while above zero
     running: null,
     nextTry: 0,
     failures: 0,
@@ -39,6 +40,9 @@ export function define({ key, ttl, fetch }) {
 
 export const getState = (key) => resources.get(key)?.state ?? { data: null, fetchedAt: 0, error: null, failedAt: 0 };
 
+/** [key, state] for everything defined so far. */
+export const allStates = () => [...resources].map(([key, r]) => [key, r.state]);
+
 /** Calls fn(state) now and after every change. Returns an unsubscribe function. */
 export function subscribe(key, fn) {
   const r = resources.get(key);
@@ -47,12 +51,16 @@ export function subscribe(key, fn) {
   return () => r.listeners.delete(fn);
 }
 
-/** Inactive resources keep their cached data but stop refreshing (closed detail views). */
-export function setActive(key, active) {
+/**
+ * Like subscribe, for on-demand data: refreshes only while at least one page follows it.
+ * Returns a function that stops following.
+ */
+export function follow(key, fn) {
   const r = resources.get(key);
-  if (!r) return;
-  r.active = active;
-  if (active) refreshIfDue(r);
+  const stop = subscribe(key, fn);
+  r.users += 1;
+  refreshIfDue(r);
+  return () => { stop(); r.users -= 1; };
 }
 
 const notify = (r) => r.listeners.forEach((fn) => {
@@ -96,7 +104,7 @@ async function run(r) {
 }
 
 function refreshIfDue(r) {
-  if (!r.active || r.running || document.hidden) return;
+  if (!r.users || r.running || document.hidden) return;
   if (Date.now() < r.nextTry || isFresh(r)) return;
   r.running = run(r)
     .catch((err) => console.error(`[${r.key}]`, err))

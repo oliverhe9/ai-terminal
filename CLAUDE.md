@@ -1,9 +1,9 @@
 # AI Terminal
 
-Chrome extension (Manifest V3) that replaces the New Tab page with an AI industry dashboard. See README.md for use and structure.
+Chrome extension (Manifest V3) that replaces the New Tab page with an AI industry dashboard for someone still learning the industry. See README.md for use.
 
 ## Commands
-- `node scripts/check-sources.mjs`: calls every live source. Must pass before calling work done.
+- `node scripts/check-sources.mjs`: calls every live source. Must pass before calling work done. Several runs in a row make Google News return 429; wait a few minutes.
 - `npm test`: logic tests (no network).
 - To see a change: reload the extension in `chrome://extensions`, then open a new tab.
 
@@ -13,6 +13,8 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **Only `providers/` fetches**, through `src/core/http.js`. UI code reads resources from the scheduler.
 - **Feed text is untrusted.** Build elements with `h()` from `src/lib/dom.js`; never use `innerHTML`. Pass links through `safeUrl`.
 - **No keys in files.** `API_KEYS_STORAGE_KEY` in `config/settings.js` reserves the storage slot for a future options page.
+- **Plain words in the UI.** Explain jargon or add it to `config/glossary.js`. Hairline rules and type, not cards, pills or gradients.
+- **Never take focus on load.** The address bar must stay empty with the cursor in it. No web search in the page.
 - Content and tuning go in `config/`; colors and sizes go in `css/tokens.css`.
 - A new host needs an entry in `host_permissions`.
 
@@ -22,10 +24,21 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - Cached data is always shown. TTL only decides when to refetch.
 - `fetch(prev)` gets the previous data, so multi-source providers keep old items for a source that failed and list it in `failed`. Throw only when nothing came back; that produces the "stale" badge.
 - Refresh runs only in visible tabs. Web Locks stop two tabs fetching the same thing; `storage.onChanged` shares the result.
-- Company charts and news are defined on demand, stop refreshing when closed, and are pruned after 3 days.
+- Charts, company news, filings and looked-up quotes are defined on demand. They refresh only while a page uses `follow(key, fn)`, and are pruned after 3 days.
+- `src/ui/router.js` shows one page at a time and uses `history.pushState`, so Chrome's Back button works. The URL never changes.
+
+## Company summaries (`data/briefs.js`)
+- Written by hand from results releases, SEC data and press reports. The format is described at the top of the file, and `npm test` checks it.
+- **Every figure, reason and link must come from a source you read this session.** Leave out what you cannot support. If sources disagree, say so in the text.
+- `covers` is the period end and `written` the date. The page warns when a newer report exists.
+- `beat` means above the forecast range, `met` inside it, `missed` below it.
+- `scripts/download-filings.mjs` saves full filing text to `.filings/`. The user runs it, because it sends their email address to the SEC.
 
 ## Decisions worth knowing
-- **`src/focus.js` reloads the page once as `?f=1`.** Chrome otherwise keeps focus in the address bar. Confirmed on Chrome 158 with a control test. It must stay a classic script, first in `<head>`.
+- **Article ranking** (`src/lib/rank.js`): company news counts only from outlets in `OUTLET_TRUST`. `BACKUP_OUTLETS` are used when a company has fewer than 8 stories.
+- **SEC numbers** (`providers/filings.js`): companies use different tags for one line, so metrics list several. Revenue takes the largest, because power companies tag customer contracts apart from the total. Quarters missing from filings are worked out from year-to-date totals. Foreign filers have yearly data only.
+- **SEC access:** `data.sec.gov` is open to scripts. `www.sec.gov` refuses scripts that give no contact address, but works from the extension.
+- **Chrome's footer** on the New Tab page cannot be removed by an extension.
 - **% change:** Yahoo's `chartPreviousClose` is the close before the *requested range*. 1D uses the 1D request; other periods use their own `base:*` resource against the live price.
 - **Recent listings:** for ranges that begin before a company listed, `chartPreviousClose` is its first trade. These are flagged `partial` / `sinceListing`.
 - **Yahoo `spark`** takes at most 20 symbols per request.

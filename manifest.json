@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "AI Terminal",
-  "version": "1.0.0",
-  "description": "A dense AI industry dashboard for your New Tab page: stocks, news, research and things to learn.",
+  "version": "2.0.0",
+  "description": "See what is moving in tech and why, every time you open a new tab.",
   "minimum_chrome_version": "120",
   "chrome_url_overrides": { "newtab": "newtab.html" },
-  "permissions": ["storage", "search"],
+  "permissions": ["storage"],
   "host_permissions": [
     "https://query1.finance.yahoo.com/*",
     "https://news.google.com/*",
@@ -22,7 +22,9 @@
     "https://mistral.ai/*",
     "https://hn.algolia.com/*",
     "https://huggingface.co/*",
-    "https://export.arxiv.org/*"
+    "https://export.arxiv.org/*",
+    "https://www.sec.gov/*",
+    "https://data.sec.gov/*"
   ],
   "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
 }

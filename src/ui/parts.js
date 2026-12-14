@@ -1,20 +1,23 @@
-// Pieces shared by every panel.
-import { h, extLink, svg } from '../lib/dom.js';
+// Pieces shared by every page.
+import { extLink, h, svg } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
 import { isNew } from '../core/visits.js';
 
-/** A time-ago label. refreshAges() keeps all of them current. */
-export const age = (ts) => h('time', { class: 'age', 'data-ts': ts, title: new Date(ts).toLocaleString() }, timeAgo(ts));
+const ago = (ts, now) => {
+  const t = timeAgo(ts, now);
+  return t === 'now' ? 'just now' : `${t} ago`;
+};
+
+/** A "3h ago" label. refreshAges() keeps all of them current. */
+export const age = (ts) => h('time', { 'data-ts': ts, title: new Date(ts).toLocaleString() }, ago(ts));
 
 export function refreshAges() {
   const now = Date.now();
-  for (const el of document.querySelectorAll('[data-ts]')) {
-    el.textContent = (el.dataset.format ?? '{}').replace('{}', timeAgo(+el.dataset.ts, now));
-  }
+  for (const el of document.querySelectorAll('[data-ts]')) el.textContent = (el.dataset.before ?? '') + ago(+el.dataset.ts, now);
 }
 
-/** A row of mutually exclusive buttons. `options` is [{ id, label }]. */
-export function choice(className, label, options, selected, onPick) {
+/** A row of mutually exclusive text buttons. `options` is [{ id, label }]. */
+export function choice(label, options, selected, onPick) {
   const buttons = options.map((o) => h('button', {
     type: 'button', 'data-id': o.id, 'aria-pressed': String(o.id === selected),
     onclick: () => {
@@ -22,10 +25,10 @@ export function choice(className, label, options, selected, onPick) {
       onPick(o.id);
     },
   }, o.label));
-  return h('div', { class: className, role: 'group', 'aria-label': label }, buttons);
+  return h('div', { class: 'pick', role: 'group', 'aria-label': label }, buttons);
 }
 
-/** Shows how current a panel is. Takes one or more resource states. */
+/** Says when data is out of date. Takes one or more resource states. */
 export function renderStatus(el, ...states) {
   const broken = states.find((s) => s.error && s.fetchedAt);
   const dead = states.find((s) => s.error && !s.fetchedAt);
@@ -37,59 +40,58 @@ export function renderStatus(el, ...states) {
   if (broken) {
     el.classList.add('stale');
     el.dataset.ts = broken.fetchedAt;
-    el.dataset.format = 'stale · updated {} ago';
-    el.textContent = `stale · updated ${timeAgo(broken.fetchedAt)} ago`;
-    el.title = `Last refresh failed: ${broken.error}. Retrying automatically.`;
+    el.dataset.before = 'Out of date, last updated ';
+    el.textContent = el.dataset.before + ago(broken.fetchedAt);
+    el.title = `The last refresh failed (${broken.error}). Trying again automatically.`;
   } else if (dead) {
     el.classList.add('stale');
-    el.textContent = 'unavailable · retrying';
+    el.textContent = 'Can’t load this right now. Trying again.';
     el.title = dead.error;
   } else if (down.length) {
-    el.textContent = `${down.length} source${down.length > 1 ? 's' : ''} down`;
-    el.title = `Not responding: ${down.join(', ')}. Showing their last known items.`;
+    el.textContent = `${down.length} source${down.length > 1 ? 's' : ''} not responding`;
+    el.title = `${down.join(', ')}. Showing their last known items.`;
   }
 }
 
-const WIDTHS = [72, 88, 64, 80, 58, 76, 90, 68];
-export const skeleton = (n = 8) => Array.from({ length: n }, (_, i) => h('div', { class: 'skeleton', '--w': `${WIDTHS[i % WIDTHS.length]}%` }));
-
-export function createPanel({ id, title, tools }) {
-  const count = h('span', { class: 'new-count', hidden: true });
+/** A titled section of a page. */
+export function createBlock({ title, note, tools, waiting = 'Loading…' }) {
   const status = h('span', { class: 'status' });
-  const body = h('div', { class: 'panel-body' }, skeleton());
-  const heading = h('h2', {}, title);
-  const head = h('div', { class: 'panel-head' }, heading, count, h('span', { class: 'spacer' }), status, tools);
-  const el = h('section', { class: 'panel', id: id && `panel-${id}`, 'aria-label': title }, head, body);
+  const noteEl = h('span', { class: 'note' }, note);
+  const body = h('div', {}, h('p', { class: 'empty' }, waiting));
+  const el = h('section', { class: 'block', 'aria-label': title },
+    h('div', { class: 'head' }, h('h2', {}, title), noteEl, status, tools && h('div', { class: 'push' }, tools)), body);
   let drawn = '';
   return {
-    el, head, body, heading,
+    el, body,
+    setNote: (text) => { noteEl.textContent = text; },
     setStatus: (...states) => renderStatus(status, ...states),
-    setNew(n) {
-      count.hidden = !n;
-      count.textContent = `${n} new`;
-      count.title = 'Since your last visit';
-    },
-    /** Redraws only if `items` changed, and keeps the scroll position. */
-    setRows(items, row, emptyText, resetScroll = false) {
-      const signature = JSON.stringify(items);
+    /** Redraws only if `data` changed, so reading is never interrupted. */
+    draw(data, build) {
+      const signature = JSON.stringify(data);
       if (signature === drawn) return;
       drawn = signature;
-      const top = resetScroll ? 0 : body.scrollTop;
-      body.replaceChildren(...(items.length ? items.map(row) : [h('p', { class: 'empty' }, emptyText)]));
-      body.scrollTop = top;
+      body.replaceChildren(...[build(data)].flat().filter(Boolean));
     },
   };
 }
 
-/** A standard headline row. `lead` is an optional bold label shown before the title. */
-export function newsRow(item, { lead, source = true } = {}) {
-  const also = item.also?.length;
-  return extLink(item.url, { class: `item${isNew(item) ? ' is-new' : ''}`, title: item.title },
-    age(item.ts),
-    lead && h('span', { class: 'lead' }, lead),
-    h('span', { class: 'title' }, item.title),
-    also > 0 && h('span', { class: 'also', title: `Also covered by ${item.also.map((a) => a.source).join(', ')}` }, `+${also} source${also > 1 ? 's' : ''}`),
-    source && h('span', { class: 'src' }, item.source));
+const dot = (item) => isNew(item) && h('span', { class: 'new-dot', title: 'New since your last visit' });
+
+function byline(item) {
+  const n = item.also?.length ?? 0;
+  return h('div', { class: 'by' }, dot(item), item.source, ' · ', age(item.ts),
+    n > 0 && h('span', { title: item.also.map((a) => a.source).join(', ') }, ` · also in ${n === 1 ? item.also[0].source : `${n} other outlets`}`));
+}
+
+/** One article. `lead` makes it the big one at the top. */
+export const story = (item, { lead = false, summary = true } = {}) => extLink(item.url, { class: lead ? 'lead-story' : 'story' },
+  h('div', { class: 'headline' }, item.title), summary && item.summary && h('p', {}, item.summary), byline(item));
+
+/** A list that starts short and can be expanded. */
+export function expandable(items, row, first = 10) {
+  if (items.length <= first) return items.map(row);
+  const button = h('button', { class: 'more', type: 'button', onclick: () => button.replaceWith(...items.slice(first).map(row)) }, `Show ${items.length - first} more`);
+  return [...items.slice(0, first).map(row), button];
 }
 
 export function sparkline(values) {

@@ -2,18 +2,21 @@ import { LAB_FEEDS } from '../config/sources.js';
 import { LABS } from '../config/companies.js';
 import { pooled } from '../src/core/http.js';
 import { dedupe } from '../src/lib/dedupe.js';
+import { trustOf } from '../src/lib/rank.js';
 import { readFeeds } from './feeds.js';
 import { searchNews } from './google-news.js';
 
 /** Posts from the official lab blogs: { feeds: { id: items }, failed }. */
 export const fetchLabPosts = (prev) => readFeeds(LAB_FEEDS, prev);
 
-const relevant = (lab, title) => lab.match.test(title) && !lab.exclude?.test(title);
+const relevant = (lab, i) => lab.match.test(i.title) && !lab.exclude?.test(i.title);
 
 /** Recent headlines that name the lab, newest first. */
 export async function fetchLabNews(lab) {
-  const items = await searchNews(lab.query, lab.days);
-  return dedupe(items.filter((i) => relevant(lab, i.title))).slice(0, 40);
+  let items = (await searchNews(lab.query, 60, { press: true })).filter((i) => relevant(lab, i) && trustOf(i.source) > 0);
+  // Big outlets rarely cover the quieter labs.
+  if (!items.length) items = (await searchNews(lab.query, 60)).filter((i) => relevant(lab, i));
+  return dedupe(items.sort((x, y) => y.ts - x.ts)).slice(0, 40);
 }
 
 /** The latest headlines for every lab: { labs: { id: items }, failed }. */

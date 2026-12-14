@@ -1,7 +1,7 @@
 // Reads a list of feeds from config/sources.js. Shared by the news and labs providers.
 import { getText, pooled } from '../src/core/http.js';
 import { parseFeed } from '../src/lib/rss.js';
-import { plainText, safeUrl } from '../src/lib/text.js';
+import { plainText, safeUrl, truncate } from '../src/lib/text.js';
 import { FEED_LIMITS } from '../config/sources.js';
 import { searchNews } from './google-news.js';
 
@@ -32,7 +32,7 @@ export function parseAnthropicPage(html) {
 
 const READERS = {
   rss: async (f) => parseFeed(await getText(f.url)),
-  'google-news': (f) => searchNews(f.query, f.days),
+  'google-news': (f) => searchNews(f.query, f.days, { press: f.press }),
   'anthropic-page': async (f) => parseAnthropicPage(await getText(f.url)),
 };
 
@@ -44,8 +44,9 @@ export async function readFeed(feed) {
     if (!feed.fallback) throw err;
     items = await READERS[feed.fallback.type](feed.fallback);
   }
-  return items.slice(0, FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly }) => ({
-    title, url, ts, ...(dateOnly && { dateOnly }), source: feed.name, category: feed.category,
+  return items.slice(0, feed.press ? FEED_LIMITS.perSearch : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary, source }) => ({
+    title, url, ts, ...(dateOnly && { dateOnly }), ...(summary && { summary: truncate(summary, 190) }),
+    source: feed.press ? source : feed.name, category: feed.category,
   }));
 }
 

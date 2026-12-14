@@ -8,6 +8,8 @@ import { timeAgo, formatPct, pctChange } from '../src/lib/format.js';
 import { CHART_RANGES, fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
 import { readFeed } from '../providers/feeds.js';
 import { fetchCompanyNews } from '../providers/news.js';
+import { fetchFilings } from '../providers/filings.js';
+import { searchStocks } from '../providers/search.js';
 import { fetchLabNews } from '../providers/labs.js';
 import { PAPER_SOURCES } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
@@ -85,6 +87,22 @@ for (const range of Object.keys(CHART_RANGES)) {
 }
 await check('Trading hours', async () => `regular session opens ${new Date((await fetchSession()).regular.start).toISOString()}`);
 
+await check('Stock search', async () => {
+  const hits = await searchStocks('intel');
+  must(hits.some((h) => h.ticker === 'INTC'), 'INTC not found');
+  return hits.map((h) => h.ticker).join(', ');
+});
+
+console.log('\nSEC filings');
+for (const c of COMPANIES) {
+  await check(c.ticker, async () => {
+    const { financials, filings } = await fetchFilings(c);
+    must(filings.length, 'no filings');
+    const last = financials?.rows.at(-1);
+    return `${filings.length} filings, ${last ? `${financials.period} to ${last.end}, revenue ${(last.revenue / 1e9).toFixed(2)}B ${financials.currency}` : 'no numbers published yet'}`;
+  });
+}
+
 // Feeds are tested without their fallback, so a broken primary source still shows up.
 console.log('\nNews feeds');
 for (const f of NEWS_FEEDS) await check(f.name, async () => headline(await readFeed({ ...f, fallback: null }), 10));
@@ -96,10 +114,10 @@ for (const f of LAB_FEEDS) {
 }
 
 console.log('\nCompany news (Google News)');
-for (const c of COMPANIES) await check(c.ticker, async () => headline(await fetchCompanyNews(c), 14));
+for (const c of COMPANIES) await check(c.ticker, async () => headline(await fetchCompanyNews(c), 30));
 
-console.log('\nLabs Tracker (Google News)');
-for (const l of LABS) await check(l.name, async () => headline(await fetchLabNews(l), l.days));
+console.log('\nLabs (Google News)');
+for (const l of LABS) await check(l.name, async () => headline(await fetchLabNews(l), 60));
 
 console.log('\nResearch and community');
 for (const [, name, fn] of PAPER_SOURCES) await check(name, async () => headline(await fn(), 10));

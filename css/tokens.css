@@ -1,41 +1,29 @@
-/* Every color, size and spacing value lives here. */
+/* Every color, font and spacing value lives here. */
 :root {
   color-scheme: dark;
 
-  --bg: #0b0d10;
-  --panel: #0f1216;
-  --panel-head: #13171c;
-  --hover: #1a1f26;
-  --border: #222831;
-  --border-strong: #343c48;
+  --bg: #181a1b;
+  --raised: #202324;
+  --hover: #25292a;
+  --line: #313637;
+  --line-strong: #555b5b;
 
-  --text: #d7dce2;
-  --text-strong: #f3f5f7;
-  --text-dim: #8b95a3;
-  --text-faint: #697382;
+  --ink: #ebe8e1;
+  --ink-2: #b9b8b1;
+  --ink-3: #8d8f8a;
 
-  --accent: #ff9f1c;
-  --accent-dim: #b8731a;
-  --accent-bg: #ff9f1c1f;
-  --up: #22c55e;
-  --down: #ef4444;
-  --flat: #8b95a3;
-  --warn: #eab308;
+  --mark: #e6c36a;   /* new items, the current selection */
+  --up: #74bd8b;
+  --down: #e58274;
 
-  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  --mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, ui-monospace, monospace;
-  --size-xs: 10.5px;
-  --size-sm: 11.5px;
-  --size-md: 12.5px;
-  --size-lg: 15px;
-  --size-xl: 26px;
+  --serif: "Sitka Text", Charter, "Iowan Old Style", Georgia, serif;
+  --serif-display: "Sitka Heading", Charter, "Iowan Old Style", Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
 
-  --row: 25px;
-  --watch-row: 24px;
-  --panel-title: 26px;
-  --topbar: 52px;
-  --watchlist-width: 320px;
-  --gap: 6px;
-  --pad: 8px;
-  --radius: 2px;
+  --small: 12px;
+  --body: 13.5px;
+  --read: 15px;
+
+  --gutter: 28px;
+  --side: 318px;
 }

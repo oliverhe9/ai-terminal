@@ -12,7 +12,7 @@ async function request(url, timeout = SETTINGS.fetchTimeout) {
 }
 
 export const getText = async (url, timeout) => (await request(url, timeout)).text();
-export const getJSON = async (url) => (await request(url)).json();
+export const getJSON = async (url, timeout) => (await request(url, timeout)).json();
 
 /** Runs `fn` over `items` a few at a time. Resolves like Promise.allSettled. */
 export async function pooled(items, limit, fn) {
