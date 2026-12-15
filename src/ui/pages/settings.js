@@ -46,7 +46,7 @@ export function settingsPage() {
 
   const privacy = createBlock({ title: 'Privacy' });
   privacy.draw(1, () => h('div', { class: 'pad' },
-    prose('AI Terminal has no accounts, ads, analytics or tracking, and it cannot see the pages you visit. What you type in its search box is matched in your browser and goes nowhere.'),
+    prose('AI Terminal has no accounts, ads, analytics or tracking, and it cannot see the pages you visit. What you type in its search box is matched in your browser and goes nowhere, unless you choose Search the web, which sends it to your own search engine.'),
     prose('To show content, your browser requests it from the sites listed under Sources. As with any website, each one can see your IP address and browser type. Opening a company page asks the SEC for that company’s filings. Opening a company page or the Prices tab shows a frame from TradingView, which sees your IP address and which companies are shown. No cookies are sent.'),
     h('p', { class: 'prose' }, site('privacy.html', 'Privacy policy'), ' · ', site('terms.html', 'Terms of use'), ' · ', site('accessibility.html', 'Accessibility'), ' · ', site('support.html', 'Help and contact')),
     sub('Not advice'),

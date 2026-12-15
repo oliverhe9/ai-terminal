@@ -5,7 +5,7 @@ What each version reads, stores and sends. Checked against the code and a record
 **Keep this true.** When a feature starts to read, store or send something new, update this file, the privacy policy (`site/pages.mjs`), the Settings page (`src/ui/pages/settings.js`) and `CHROME_WEB_STORE_SUBMISSION.md` together.
 
 ## Store version
-Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`storage`), 12 sites, and TradingView's frames. No server, accounts, payments, analytics, cookies, AI calls, content scripts or message handlers. One third-party library: TradingView Lightweight Charts 5.4.0.
+Built from `store/` by `scripts/build-store.mjs`. Manifest V3, two permissions (`storage`, and `search` for a web search the reader chooses), 12 sites, and TradingView's frames. A background worker opens one tab after install and when the toolbar button is pressed, and does nothing else. No server, accounts, payments, analytics, cookies, AI calls, content scripts or message handlers. One third-party library: TradingView Lightweight Charts 5.4.0.
 
 **Single purpose:** Replaces the New Tab page with a dashboard for following and learning about the AI industry.
 
@@ -13,7 +13,7 @@ Built from `store/` by `scripts/build-store.mjs`. Manifest V3, one permission (`
 
 | Data | Where | How long |
 |---|---|---|
-| Optional name and view choices (`prefs`) | `localStorage` | Until deleted in Settings or the extension is removed |
+| Optional name, followed companies and view choices (`prefs`) | `localStorage` | Until deleted in Settings or the extension is removed |
 | Lessons done and exercise answers (`learning`) | `localStorage` | The same |
 | Time of the last visit (`visit`) | `localStorage` | The same |
 | Sites that asked us to slow down (`pause:*`) | `localStorage` | Ignored after 30 minutes |
@@ -31,7 +31,7 @@ Requests carry no cookies and no identifier. Each site sees the IP address, brow
 | `export.arxiv.org`, `hn.algolia.com` | Fixed searches for AI papers and discussions | Nothing more |
 | `www.tradingview-widget.com`, in a frame, when a company page or the Prices tab is opened. | Price charts and quotes. `src/ui/tradingview.js` sends the companies shown and the extension's own address (`page-uri`), as TradingView's embed code does. Their page also loads from `widget-sheriff.tradingview-widget.com`. No cookies seen | Which companies are looked at, and what is clicked inside the frame |
 
-Text typed in the search box is never sent.
+Text typed in the search box is matched on the device and never sent while typing. If the reader picks "Search the web", `chrome.search.query` hands it to the browser's default search engine, in the same tab, as the address bar would. The extension keeps no copy.
 
 ### Chrome Web Store categories
 Personally identifiable information: only the optional name, kept on the device. Authentication, health, financial, communications, location, web history, user activity, website content: none.

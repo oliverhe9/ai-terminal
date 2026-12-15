@@ -8,13 +8,29 @@ import { createBlock } from './parts.js';
 
 const symbolOf = (company) => `${company.exchange ?? 'NASDAQ'}:${company.ticker}`;
 
+/**
+ * A widget in a frame. Offline, Chrome would fill the frame with its own error page, so a
+ * message stands in for it and the frame loads again once the connection is back.
+ */
 function widget(kind, title, options) {
   const settings = { colorTheme: 'dark', isTransparent: true, width: '100%', height: '100%', ...options, 'page-uri': location.host + location.pathname };
-  return h('iframe', {
-    class: 'widget', title, loading: 'lazy', // not requested while its tab is closed
+  const src = `https://www.tradingview-widget.com/embed-widget/${kind}/?locale=en#${encodeURIComponent(JSON.stringify(settings))}`;
+  const box = h('div', { class: 'widget' });
+  const frame = () => h('iframe', {
+    title, loading: 'lazy', src, // not requested while its tab is closed
     sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox', // it may open links, but not move this page
-    src: `https://www.tradingview-widget.com/embed-widget/${kind}/?locale=en#${encodeURIComponent(JSON.stringify(settings))}`,
   });
+  const offline = () => h('p', { class: 'empty', role: 'status' }, 'Prices need a connection. They will appear when you are back online.');
+  let online = null;
+  const show = () => {
+    if (online === navigator.onLine) return;
+    online = navigator.onLine;
+    box.replaceChildren(online ? frame() : offline());
+  };
+  show();
+  addEventListener('online', show);
+  addEventListener('offline', show);
+  return box;
 }
 
 const credit = (url, text) => h('p', { class: 'credit' }, extLink(url, { class: 'inline-link' }, text), ' by TradingView. US prices are 15 minutes late.');

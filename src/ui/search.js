@@ -41,7 +41,7 @@ function localMatches(q) {
 export function setupSearch() {
   const root = document.getElementById('find');
   const input = h('input', {
-    type: 'text', placeholder: EDITION.prices ? 'Ticker, company, article or term' : 'Company, article or term', 'aria-label': 'Search companies, stocks and articles', autocomplete: 'off', spellcheck: 'false',
+    type: 'text', placeholder: EDITION.prices ? 'Ticker, company, article or term' : EDITION.webSearch ? 'Search companies, terms or the web' : 'Company, article or term', 'aria-label': EDITION.webSearch ? 'Search this page, or the web' : 'Search companies, stocks and articles', autocomplete: 'off', spellcheck: 'false',
     role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'results',
   });
   const list = h('div', { class: 'results', id: 'results', role: 'listbox', hidden: true });
@@ -87,6 +87,8 @@ export function setupSearch() {
       ...group('Glossary', found.terms.map((g) => hit(() => go({ page: 'library', id: g.term }), h('span', { class: 'grow' }, h('strong', {}, g.term), `: ${g.means}`)))),
       ...group('Learn', found.reading.map((r) => hit(() => open(r.url, '_blank', 'noopener'), h('span', { class: 'grow' }, r.title), h('span', { class: 'quiet' }, r.note)))),
       ...group('News', !EDITION.pressSearch ? [] : [hit(() => go({ page: 'search', id: input.dataset.q }), h('span', { class: 'grow' }, `Search trusted news for “${input.dataset.q}”`))]),
+      // Only this sends what was typed anywhere, and only when chosen: to the reader's default search engine.
+      ...group('Web', !EDITION.webSearch ? [] : [hit(() => chrome.search.query({ text: input.dataset.q, disposition: 'CURRENT_TAB' }), h('span', { class: 'grow' }, `Search the web for “${input.dataset.q}”`), h('span', { class: 'quiet' }, 'Your search engine'))]),
     );
     if (!list.childElementCount) list.append(h('div', { class: 'empty', role: 'option', 'aria-disabled': 'true', 'aria-selected': 'false' }, 'Nothing here matches.'));
     hits = [...list.querySelectorAll('.hit')];

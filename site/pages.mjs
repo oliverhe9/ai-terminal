@@ -50,7 +50,7 @@ ${DATED}
 <h2>The short version</h2>
 <ul>
   <li>We do not collect personal information through the extension. We run no server that receives anything from it.</li>
-  <li>What you enter stays in your browser.</li>
+  <li>What you enter stays in your browser. A web search you choose goes to your own search engine.</li>
   <li>To show content, your browser contacts the sites listed below, and they can see your IP address, as with any website.</li>
   <li>There are no accounts, ads, analytics or tracking. The extension cannot see the pages you visit.</li>
 </ul>
@@ -61,11 +61,14 @@ ${DATED}
 ${table('Data kept in your browser', ['What', 'Why', 'How long'], [
     ['The name you enter, if any', 'The greeting', 'Until you press “Delete my data” on the Settings page or remove the extension'],
     ['Lessons finished and answers to exercises', 'To show your progress', 'The same'],
+    ['Companies you follow', 'To show them first, and their filings', 'The same'],
     ['View choices, such as closed groups', 'To keep the page as you left it', 'The same'],
     ['The time of your last visit', 'To mark new items', 'The same'],
     ['Downloaded news, filings, papers and lessons', 'To show the page at once', 'Until replaced or deleted as above. Company pages you opened are dropped once about 3 days old, the next time you open a tab'],
   ])}
-<p>None of this is sent to us or anyone else. Text typed in the extension’s search box is matched inside your browser and is not sent anywhere.</p>
+<p>None of this is sent to us or anyone else. Text typed in the extension’s search box is matched inside your browser and is not sent anywhere while you type. Only if you choose “Search the web” does Chrome send it to your default search engine, as it would from the address bar. That engine’s own privacy policy applies, and the extension does not keep the search.</p>
+<h3>When it opens</h3>
+<p>After you install it, the extension opens one new tab so that you can see it, and the toolbar button opens it in a new tab. It does nothing else in the background.</p>
 <h3>Sites your browser contacts</h3>
 <p>The extension asks these sites for public content while a tab is open. Each receives your IP address, your browser type and which file was requested. The extension sends no cookies, name or identifier. Those sites handle the request under their own privacy policies.</p>
 ${table('Sites your browser contacts', ['Site', 'For'], [

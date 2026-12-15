@@ -25,17 +25,16 @@ export function streak(done = doneLessons(), now = new Date()) {
 }
 
 /**
- * Three lessons for the day, one from each track: one foundation, two a step harder.
- * Unfinished ones first, changing daily and leaning toward whatever is in the news.
+ * Three lessons for the day, one from each track, each from the easiest level not yet finished,
+ * so a beginner starts with the foundations. They change daily and lean toward the news.
  */
 export function choosePicks(lessons, tracks, done, headlines, dayNumber) {
-  return tracks.flatMap((track, t) => {
+  return tracks.flatMap((track) => {
     const all = lessons.filter((l) => l.track === track);
     const left = all.filter((l) => !done[l.id]);
     const open = left.length ? left : all;
-    const easy = t === dayNumber % tracks.length;
-    const fits = open.filter((l) => (l.level === 1) === easy);
-    const pool = fits.length ? fits : open;
+    const level = Math.min(...open.map((l) => l.level));
+    const pool = open.filter((l) => l.level === level);
     if (!pool.length) return [];
     const start = (dayNumber * 2) % pool.length;
     const few = [0, 1].map((i) => pool[(start + i) % pool.length]);

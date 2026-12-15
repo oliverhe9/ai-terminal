@@ -5,37 +5,46 @@ Text to paste into the [developer dashboard](https://chrome.google.com/webstore/
 ## Package
 Build it with `node scripts/build-store.mjs`. For each update, first raise `version` in `store/manifest.json`.
 
-The name and the short description come from the manifest:
-- **Name:** AI Terminal
-- **Short description:** Follow and learn about the AI industry in every new tab: lessons, a daily briefing, company filings and AI lab news.
+The name and the short description come from `store/manifest.json`:
+- **Name (40 characters):** AI Terminal: New Tab for the AI Industry
+- **Short description (131 characters):** Follow the AI industry from your New Tab page: a daily briefing, lessons with exercises, and filings from 30 companies. No account.
 
 ## Store listing
 
+Written to avoid the most common rejections: it names only the three services it must credit, uses "AI" five times outside the name, and makes no claim such as "best" or "free".
+
 **Description**
 ```
-AI Terminal replaces your New Tab page with one screen for following and learning about the AI industry.
+AI Terminal replaces your New Tab page with one screen for following the AI industry and learning how it works. It is a reading page, not a coding tool or a command line.
 
-WHAT YOU GET
-• A daily briefing on the main AI industry news, with links to the sources
-• AI lessons for people without a technical background, each with exercises
-• 30 company pages with results, guidance and filings from the US Securities and Exchange Commission
-• Price charts and quotes from TradingView, 15 minutes late
-• Posts from OpenAI, Google DeepMind, Meta, NVIDIA and Mistral
-• AI research papers from arXiv, headlines from TechCrunch and discussions from Hacker News
-• A glossary of AI terms
+WHAT IT DOES
+• A daily briefing on the industry's main news, with links to the sources
+• Short lessons with exercises, starting from the basics, and a glossary
+• Pages for 30 companies: results, guidance and US securities filings
+• Headlines, posts from the main research labs' own blogs, and new papers
+• A search box that finds companies, articles and terms on the page, and sends a search to your usual search engine only when you ask it to
 
-GOOD TO KNOW
-• The briefing, company notes and lessons are written by AI (Claude, made by Anthropic) from public sources. They can be wrong, so check the source before relying on them.
-• This is general information for learning. It is not investment advice.
-• Share prices are delayed. They are not for trading.
-• It is in English only.
+WHO IT IS FOR
+People who know business or finance and want to understand AI without a technical background. Financial terms are not explained; technical ones are.
+
+SETUP
+1. Add the extension and open a new tab.
+2. If your browser asks, keep the new page.
+3. In Settings, choose the companies to follow. A name for the greeting is optional.
 
 PRIVACY
-No account needed, no ads, no tracking. Your name, lesson progress and answers stay in your browser. The extension cannot see the pages you visit. To show content, your browser contacts the sites above, which can see your IP address, as with any website.
+There is no account, advertising or analytics. Your name, followed companies, lesson progress and answers stay in your browser. The extension cannot see the pages you visit. Content comes directly from public sources, which see your IP address and, on a company page, which company you opened.
 
-It changes your New Tab page and nothing else. Your search engine and address bar stay the same. To undo it, remove the extension.
+PLEASE NOTE
+• The briefing, company notes and lessons are written by AI (Claude, made by Anthropic) from public sources. A person does not review each line. They can be wrong, so check the linked source.
+• Charts and quotes come from TradingView. US prices are 15 minutes late.
+• This is general information, not investment advice.
+• English only.
 
-AI Terminal is free and independent. It is not affiliated with or endorsed by Google, Anthropic or any company or publisher it covers. Names and trademarks belong to their owners.
+TO UNDO IT
+It changes your New Tab page, adds a toolbar button that opens it, and opens it once after installing. Remove the extension and your previous New Tab page returns; the data saved in your browser is deleted with it.
+
+AI Terminal is independent and is not endorsed by the companies it covers or the services it uses.
 ```
 
 | Field | Value |
@@ -43,12 +52,14 @@ AI Terminal is free and independent. It is not affiliated with or endorsed by Go
 | Category | News & Weather, or Education if that is not offered `[CONFIRM: what the list shows]` |
 | Language | English |
 | Store icon | `icons/icon128.png` |
-| Screenshots (1280×800) | The five files in `store-assets/`, in order |
+| Small promo tile (440×280) | `store/listing/tile-440x280.png` |
+| Marquee (1400×560) | `store/listing/marquee-1400x560.png` |
+| Screenshots (1280×800) | The five `screenshot-*.png` files in `store/listing/`, in order |
 | Homepage URL | `https://oliverhe.com/ai-terminal/` |
 | Support URL | `https://oliverhe.com/ai-terminal/support.html` |
 | Mature content | No |
 
-**Screenshot captions**, if you want them: 1. Briefing, AI labs and lessons on one screen. 2. Lessons with exercises. 3. Price charts, results and guidance for 30 companies. 4. Glossary, reading list and papers. 5. Your data stays in your browser.
+**Screenshot captions:** 1. The day's AI industry news, with sources. 2. Short lessons, with exercises. 3. Results, guidance and filings for 30 companies. 4. New filings from the companies you follow. 5. No account; your choices stay in your browser.
 
 ## Privacy practices
 
@@ -59,7 +70,12 @@ Replaces the New Tab page with a dashboard for following and learning about the 
 
 **Why `storage` is needed**
 ```
-Saves downloaded content so a new tab opens at once and works when a source is down. The optional name, view choices and lesson progress are also saved in the browser and sent nowhere.
+Caches downloaded public content (feeds, SEC data, the briefing and lessons) in chrome.storage.local, so a new tab opens at once and still shows content when a source is down.
+```
+
+**Why `search` is needed**
+```
+Lets the user send a search from the New Tab page's search box to the browser's default search engine. It runs only when the user chooses "Search the web". The extension does not change the search engine, and does not store or receive the query.
 ```
 
 **Why the host permissions are needed**
@@ -73,7 +89,7 @@ The New Tab page shows public content that it downloads directly from these site
 • raw.githubusercontent.com: the briefing, company notes and lessons, as JSON text files
 ```
 
-**Remote code:** No, I am not using remote code. The files from GitHub are text in JSON. They are checked before use, shown as plain text and never run.
+**Remote code:** No, I am not using remote code. The files from GitHub are text in JSON. They are checked before use, shown as plain text and never run. Price charts are TradingView pages shown in a sandboxed iframe (www.tradingview-widget.com); the frame is isolated from extension APIs and the extension cannot read it.
 
 **Data usage**
 - Nothing is sent to us. However, Google's [FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq) counts data kept only on the device as "handled". The cautious answer is to tick **Personally identifiable information**, for the optional name. `[CONFIRM: read the wording beside the boxes. If it asks only about data that leaves the device, tick nothing]`

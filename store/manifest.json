@@ -9,7 +9,7 @@
   "background": { "service_worker": "src/background.js" },
   "action": { "default_title": "Open AI Terminal" },
   "chrome_url_overrides": { "newtab": "newtab.html" },
-  "permissions": ["storage"],
+  "permissions": ["storage", "search"],
   "host_permissions": [
     "https://data.sec.gov/*",
     "https://www.sec.gov/*",

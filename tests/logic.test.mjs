@@ -242,8 +242,10 @@ test('daily picks cover each track, mix levels and skip finished lessons', () =>
   for (let day = 0; day < 30; day++) {
     const picks = choosePicks(LESSONS, tracks, {}, [], day).map((id) => LESSONS.find((l) => l.id === id));
     assert.deepEqual(picks.map((p) => p.track), tracks);
-    assert.equal(picks.filter((p) => p.level === 1).length, 1);
+    assert.ok(picks.every((p) => p.level === 1), 'a beginner gets the foundations first');
   }
+  const basics = Object.fromEntries(LESSONS.filter((l) => l.level === 1).map((l) => [l.id, '2026-12-01']));
+  assert.ok(choosePicks(LESSONS, tracks, basics, [], 0).every((id) => LESSONS.find((l) => l.id === id).level === 2));
   const [first] = choosePicks(LESSONS, tracks, {}, [], 0);
   assert.ok(!choosePicks(LESSONS, tracks, { [first]: '2026-12-13' }, [], 0).includes(first));
   assert.equal(streak({ a: '2026-12-12', b: '2026-12-11', c: '2026-12-09' }, new Date(2026, 11, 13)), 2);
@@ -319,14 +321,14 @@ test('the public version asks only for the sites it uses', async () => {
   assert.deepEqual([...connect].sort(), [...allowed].sort());
   assert.doesNotMatch(policy, /unsafe|\*|http:/);
   assert.match(policy, /frame-src https:\/\/www\.tradingview-widget\.com;/); // the only page it may show in a frame
-  assert.deepEqual(manifest.permissions, ['storage']);
+  assert.deepEqual(manifest.permissions, ['storage', 'search']); // search: only when the reader chooses a web search
   const { FAST_FEEDS, LAB_FEEDS, NEWS_FEEDS } = await import('../store/config/feeds.js');
   for (const f of [...FAST_FEEDS, ...LAB_FEEDS, ...NEWS_FEEDS]) assert.ok(allowed.includes(new URL(f.url).origin), f.url);
 });
 
-test('the public version is nobody\'s in particular and sends no searches', async () => {
+test('the public version is nobody\'s in particular and sends nothing while you type', async () => {
   const { EDITION } = await import('../store/config/edition.js');
-  assert.deepEqual(EDITION, { store: true, prices: false, widgets: true, pressSearch: false, name: '' });
+  assert.deepEqual(EDITION, { store: true, prices: false, widgets: true, pressSearch: false, webSearch: true, name: '' });
   const { searchStocks } = await import('../store/providers/search.js');
   assert.deepEqual(await searchStocks('anything'), []);
 });

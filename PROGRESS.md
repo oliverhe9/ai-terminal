@@ -38,3 +38,34 @@ The one job: in two minutes a day, what happened in AI, why it matters, and the 
 - Icon: the 128 px file has no padding. Use 96x96 amber at (16,16) with three near-black bars: x 34, 58, 82; width 12; tops 70, 52, 34; bottom 94. 16 px: x 3, 7, 11; width 2; tops 9, 6, 3; bottom 13. 48 px: x 9, 21, 33; width 6; tops 27, 18, 9; bottom 39. Amber #f5a524 on #0e1012, no green.
 - Tiles: left part amber with the bars, right part near-black. 440x280: "AI / TERMINAL". 1400x560: "AI TERMINAL" and "The AI industry in every new tab".
 - Screenshots are out of date. Retake: Home briefing; a lesson with an exercise answered; a company page; Filings set to Following; Settings.
+
+### 9. Security (0 high)
+- Medium: the `news` pattern check in `src/lib/content.js` can be bypassed (`.*.*.*.*.*.*.*.*Z` freezes the tab on a 40-character headline). Fix: `news` becomes a list of plain words, escaped locally. Format change: land in `main` first, then the daily task's instructions.
+- Low: `TASKS[t.type]` accepts inherited keys such as `constructor`; use `Object.hasOwn`. Same for tracks and levels.
+- Hardening: response size caps in `http.js`; `extLink` should call `safeUrl` itself.
+- Fine: no secrets, strict content policy, every link through `safeUrl`, no `innerHTML`, sandboxed frame, `npm audit` clean.
+
+### 8. Policy (store listing and disclosures)
+- The `storage` justification wrongly listed name and progress (those are localStorage). Fixed in the submission notes.
+- Disclose followed companies, the background worker, the toolbar button and the tab opened on install. Fixed in DATA_MAP, privacy policy and listing.
+- Brand list in the listing; fixed. Ship the Lightweight Charts NOTICE file in `vendor/` if the library has one.
+- Show disclosure in the interface (welcome note), a "not investment advice" note by prices, and the full list in the delete warning. Document `welcomed` and `no-google` keys.
+- No published Featured checklist: editors judge performance, design, usefulness; tiles, marquee and a right category matter.
+
+### 5. UX
+- Welcome note: can never come back, and must say how to undo. Proposed: "AI Terminal replaces your New Tab page. Read the day's briefing below, take a short lesson on the right, or pick a company on the left for its results and filings. To get Chrome's own New Tab back, turn this extension off at chrome://extensions."
+- Links all open new tabs: open in the same tab by default (setting for new tab).
+- Company list is ~35 Tab stops: make it one (roving tabindex).
+- At 200% zoom the list sits above the content: put content first.
+- "Next results" estimates explained only on hover: "Next results (est.)".
+- Escape jumps Home and loses a lesson: let Escape only close things.
+- Remember the last tab of each Home frame.
+- Web search first when nothing matches; Alt+Enter always searches the web.
+- Theme via a classic script in head (no flash); TradingView `colorTheme` must follow.
+- Not-advice line in the masthead; shorten `aiNote`.
+
+### 4. Visual
+- Rows: make segment heads plain labels, rows grow to 30 px when there is room, rely on WCAG 2.5.8's equivalent-control exception (search) below ~870 px height.
+- 15 raw colors bypass tokens; control borders `--line-strong` are 1.98:1 (need 3:1): add `--edge: #62707c`.
+- Font and spacing scales proposed; delete the duplicate reduced-motion rule.
+- Light palette (measured, all text >= 4.5:1): bg #dcd8cd, panel #f6f4ee, bar #ebe7dd, raised #efebe2, hover #e5e0d4, line #d8d3c6, line-faint #e6e2d8, line-strong #c4beb0, edge #868070, ink #17191b, ink-2 #3e444a, ink-3 #5b6168, mark #d98a00, mark-ink #8a5200, on-mark #17191b, mark-hover #c27a00, link #0a58a8, up #11703a, down #b42a24, up-bg #dcefe2, down-bg #f7dedb, selected #f4e2bb, selection #f0d28f, now #ece8de, bars #6a8296, scroll #b5afa0, tip-bg #26282b, tip-ink #f1ede2, arrive #f3dca6. Dark additions: line-faint #15181b, edge #62707c, mark-ink #f5a524, on-mark #0b0c0d, mark-hover #ffbb4d, selected #2e2410, selection #5a4312, now #14181b, bars #4a6f8a, scroll #39414a, tip-bg #f1ede2, tip-ink #1c1e1a, arrive #4a3a12.
