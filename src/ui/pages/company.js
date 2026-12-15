@@ -9,6 +9,8 @@ import { h, extLink } from '../../lib/dom.js';
 import { describeMove, describeResults, longDate, shortDate } from '../../lib/explain.js';
 import { direction, formatPct, formatPrice, pctChange } from '../../lib/format.js';
 import { reportedSince, trackRecord } from '../../lib/guidance.js';
+// Chart times are dates (SEC closes) or seconds (live prices).
+const isoOf = (t) => (typeof t === 'number' ? new Date(t * 1000).toISOString() : t);
 import { explainMove, rankStories } from '../../lib/rank.js';
 import { companyFor, currentStatus, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
 import { createExplainer } from '../glossary.js';
@@ -86,6 +88,9 @@ function pricePanel(ticker, page) {
       chart.draw(state.data, placed ? null : view);
       placed = true;
       const pct = pctChange(points.at(-1).value, base);
+      // A summary for screen readers, which cannot read the drawing.
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `Price chart from ${longDate(isoOf(points[0].time))} to ${longDate(isoOf(points.at(-1).time))}: ${points[0].value.toFixed(2)} to ${points.at(-1).value.toFixed(2)}, ${Number.isFinite(pct) ? `${pct >= 0 ? 'up' : 'down'} ${Math.abs(pct).toFixed(1)}%` : 'change unknown'}.`);
       const fact = (label, value, tone) => h('div', { class: tone }, h('span', {}, label), value);
       const fromHigh = pctChange(points.at(-1).value, meta.yearHigh);
       const from = meta.source && h('p', { class: 'source' }, extLink(meta.source.url, { class: 'inline-link' }, meta.source.name), meta.asOf && ', published weeks late', '. Chart by ', extLink('https://www.tradingview.com/', { class: 'inline-link' }, 'TradingView'), '.');

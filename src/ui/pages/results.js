@@ -51,7 +51,7 @@ export function resultsTable(fin) {
 export function revenueBars(fin) {
   const rows = fin.rows.filter((r) => r.revenue > 0).slice(-9);
   const max = Math.max(...rows.map((r) => r.revenue));
-  return h('div', { class: 'bars', title: `Revenue by ${fin.period}` }, rows.map((r) => h('div', { title: `Revenue, period ended ${longDate(r.end)}` },
+  return h('div', { class: 'bars', role: 'figure', 'aria-label': `Revenue by ${fin.period}, oldest first`, title: `Revenue by ${fin.period}` }, rows.map((r) => h('div', { title: `Revenue, period ended ${longDate(r.end)}` },
     money(r.revenue, fin.currency), h('i', { style: `height:${(r.revenue / max * 60).toFixed(1)}%` }), fin.period === 'year' ? r.end.slice(0, 4) : quarterName(r.end))));
 }
 

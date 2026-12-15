@@ -2,22 +2,20 @@
 
 Read `SWARM_AUDIT_PROMPT.md` first, then `docs/PROJECT_MAP.md`. All work is on the branch `launch-polish`.
 
-**Current step:** 2, the eight stopped audits rerun (9:30 PM). Then step 3, fixing.
-**Restart:** none scheduled; the session is running.
+**Current step:** 4, fresh QA, then the final zip and SUMMARY.md.
+**Restart:** none scheduled.
 
 ## Done
-- Google's policies and rejection stories read: a New Tab-only dashboard is an allowed single purpose; naming many brands or repeating a keyword more than 5 times is rejected (Yellow Argon); so is "Free" on images (Red Nickel) and any unused permission (Purple Potassium).
-- Store version: welcome note, followed companies, Filings tab on Home, opens on install, toolbar button, local times, dated briefing, finance glossary.
-- `npm run verify`: lint, unit tests, store build, browser tests with mocked sources. Lighthouse is installed but not wired in.
-- Bugs fixed: damaged saved settings emptied the company list; a panel whose source never answered loaded forever; an empty panel on AI labs with no headlines; a console warning every time GitHub could not be reached.
+- Policies and rejection stories read; listing name, summary and justifications written to fit them.
+- All ten audits ran; results below. Bugs, accessibility, performance, security and content findings fixed, each with a test where it can have one (see CHANGELOG.md).
+- `npm run verify`: lint, 38 logic tests, store build, 17 browser tests (axe in both themes), Lighthouse 100/100 on every page.
+- Icons, tile, marquee and three screenshots in `store/listing/`.
 
-## Next
-1. Run the eight audits that were stopped before reporting (2 bugs, 3 performance, 4 visual, 5 UX, 6 content and code, 7 accessibility, 8 policy, 9 security). Audits 1 and 10 are below.
-2. Company rows are 20 px tall at 1440x800; axe wants 24 px (WCAG 2.2, 2.5.8). That conflicts with "every company visible without scrolling". Its test is marked `todo`; remove that once settled.
-3. Offline: TradingView's frame shows Chrome's dinosaur page; show a message instead.
-4. Web search through `chrome.search`; light theme; hide panels; reorder followed companies; "not advice, prices delayed" notice where prices show.
-5. Update DATA_MAP.md, `site/pages.mjs`, `settings.js` and CHROME_WEB_STORE_SUBMISSION.md for followed companies, the toolbar button and opening on install (not done yet).
-6. Listing, images, fresh QA, final zip, SUMMARY.md.
+## Still open
+- Screenshots 3 and 4 need the owner's Chrome (the SEC refuses automated browsers).
+- Hide panels and reorder followed companies (nice to have).
+- One scheduled job could publish the filings list for all readers (performance audit, item 3).
+- SEC price chart and revenue bars still lack a text summary (accessibility audit, items 9 and 10).
 
 ## Decisions
 - "The product" is the store version. The personal version keeps the owner's own choices where the two differ.
