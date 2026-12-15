@@ -43,7 +43,7 @@ First public version. Decisions are in `PROGRESS.md`; the plain-English report i
 - Every outside link is checked; oversized responses are refused.
 
 **Tooling**
-- `npm run verify`: lint, logic tests, store build, 17 browser tests with every source mocked, Lighthouse.
+- `npm run verify`: lint, logic tests, store build, 19 browser tests with every source mocked, Lighthouse.
 - `scripts/build-listing.mjs` draws the icons and promo art; `scripts/take-screenshots.mjs` takes the store screenshots.
 
 **From the final QA pass**
