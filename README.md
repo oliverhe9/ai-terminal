@@ -21,7 +21,7 @@ A new tab starts with the cursor in Chrome's own address bar, so you can search 
 
 | Key | Action |
 |---|---|
-| `/` | Jump to the terminal's search box |
+| `/` or `` ` `` (the key left of 1) | Jump to the terminal's search box |
 | `↑` `↓` `Enter` | Move through the company list and open one |
 | `Esc` | Go back to the home page |
 

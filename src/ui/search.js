@@ -41,7 +41,7 @@ function localMatches(q) {
 export function setupSearch() {
   const root = document.getElementById('find');
   const input = h('input', {
-    type: 'text', placeholder: EDITION.prices ? 'Ticker, company, article or term' : EDITION.webSearch ? 'Search companies, terms or the web' : 'Company, article or term', 'aria-label': EDITION.webSearch ? 'Search this page, or the web' : 'Search companies, stocks and articles', autocomplete: 'off', spellcheck: 'false',
+    type: 'text', placeholder: EDITION.prices ? 'Ticker, company, article or term' : EDITION.webSearch ? 'Search companies, terms or the web' : 'Company, article or term', 'aria-label': EDITION.webSearch ? 'Search this page, or the web' : 'Search companies, stocks and articles', autocomplete: 'off', spellcheck: 'false', 'aria-keyshortcuts': '/ `',
     role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'results',
   });
   const list = h('div', { class: 'results', id: 'results', role: 'listbox', hidden: true });
@@ -128,7 +128,8 @@ export function setupSearch() {
   input.addEventListener('focus', () => { if (input.value.trim()) input.dispatchEvent(new Event('input')); });
   document.addEventListener('mousedown', (e) => { if (!root.contains(e.target)) close(); });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea')) return;
+    // `/` or the key left of 1 (` or ~ on US keyboards), as in Bloomberg. e.code names the physical key on any layout.
+    if ((e.key !== '/' && e.code !== 'Backquote') || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea')) return;
     e.preventDefault();
     input.focus();
   });
