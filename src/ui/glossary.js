@@ -26,6 +26,7 @@ export function termFor(word, entry = lookup.get(word.toLowerCase())) {
   el.addEventListener('focus', () => showTip(el, entry.means));
   el.addEventListener('mouseleave', hideTip);
   el.addEventListener('blur', hideTip);
+  el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !tip.hidden) { e.stopPropagation(); hideTip(); } });
   return el;
 }
 

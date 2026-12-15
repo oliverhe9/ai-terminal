@@ -24,7 +24,7 @@ export const symbolOf = (currency) => SYMBOLS[currency] ?? `${currency} `;
 
 /** 115840000000 -> "$115.8B" */
 export function money(n, currency = 'USD') {
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return 'n/a';
   const sign = n < 0 ? '−' : '';
   const abs = Math.abs(n);
   const [div, unit] = abs >= 1e12 ? [1e12, 'T'] : abs >= 1e9 ? [1e9, 'B'] : abs >= 1e6 ? [1e6, 'M'] : [1, ''];

@@ -45,17 +45,30 @@ const TASKS = {
   write: (t) => isText(t.model),
 };
 /** The parts that the curriculum and the current-event lesson share. */
+/**
+ * Patterns come from the internet and run on every headline, so a slow one would freeze every
+ * tab. Refused: a repeated group, more than two open-ended repeats (each one multiplies the work
+ * by the headline's length), and a counted repeat above 100.
+ */
+export function safePattern(p) {
+  if (!isText(p) || p.length >= 300 || /\)[*+{]/.test(p)) return false;
+  const plain = p.replace(/\\./g, 'x'); // escaped characters are literal
+  const open = (plain.match(/[*+]|\{\d+,\}/g) ?? []).length;
+  const counts = [...plain.matchAll(/\{(\d+)(?:,(\d+))?\}/g)].map((m) => Number(m[2] ?? m[1]));
+  return open <= 2 && counts.every((n) => n <= 100);
+}
+
 function lessonBody(l) {
   const out = [];
   const need = (ok, what) => { if (!ok) out.push(`${l.id}: ${what}`); };
   need([l.id, l.title, l.hook, l.say, l.edge].every(isText) && l.minutes > 0, 'a field is empty');
   need(texts(l.read, 3), 'read');
   need(isList(l.terms, 3) && l.terms.every((t) => texts(t, 2)), 'terms');
-  need(isList(l.tasks, 3) && l.tasks.every((t) => isText(t.ask) && TASKS[t.type]?.(t)), 'tasks');
+  need(isList(l.tasks, 3) && l.tasks.every((t) => isText(t.ask) && Object.hasOwn(TASKS, t.type) && TASKS[t.type](t)), 'tasks');
   need(!l.example || (isText(l.example.title) && texts(l.example.steps, 2)), 'example');
   need(!l.deeper || texts(l.deeper), 'deeper');
   need(l.wrong === undefined || isText(l.wrong), 'wrong');
-  try { need(isText(l.news) && new RegExp(l.news, 'i'), 'news'); } catch { need(false, 'news is not a valid pattern'); }
+  try { need(safePattern(l.news) && new RegExp(l.news, 'i'), 'news'); } catch { need(false, 'news is not a valid pattern'); }
   return out;
 }
 
@@ -64,7 +77,7 @@ function lessons({ tracks, levels, lessons: list }) {
   const out = [];
   if (new Set(list.map((l) => l.id)).size !== list.length) out.push('two lessons share an id');
   for (const l of list) {
-    if (!isText(tracks[l.track]) || !isText(levels[l.level])) out.push(`${l.id}: track or level`);
+    if (!Object.hasOwn(tracks, l.track) || !isText(tracks[l.track]) || !Object.hasOwn(levels, l.level) || !isText(levels[l.level])) out.push(`${l.id}: track or level`);
     out.push(...lessonBody(l));
   }
   return out;

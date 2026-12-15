@@ -3,7 +3,6 @@ import { getText, pooled } from '../src/core/http.js';
 import { parseFeed } from '../src/lib/rss.js';
 import { plainText, safeUrl, truncate } from '../src/lib/text.js';
 import { FEED_LIMITS } from '../config/sources.js';
-import { searchNews } from './google-news.js';
 
 /** anthropic.com/news has no feed, but the page embeds its article list as JSON. */
 export function parseAnthropicPage(html) {
@@ -32,21 +31,25 @@ export function parseAnthropicPage(html) {
 
 const READERS = {
   rss: async (f) => parseFeed(await getText(f.url)),
-  'google-news': (f) => searchNews(f.query, f.days, { press: f.press }),
   'anthropic-page': async (f) => parseAnthropicPage(await getText(f.url)),
 };
 
+/**
+ * False when Chrome has not granted the feed's site, as after an update that added one and before
+ * the extension is reloaded. Asking anyway would only log an error.
+ */
+async function permitted(url) {
+  const ask = globalThis.chrome?.permissions?.contains;
+  return !ask || ask.call(chrome.permissions, { origins: [`${new URL(url).origin}/*`] });
+}
+
 export async function readFeed(feed) {
-  let items;
-  try {
-    items = await READERS[feed.type](feed);
-  } catch (err) {
-    if (!feed.fallback) throw err;
-    items = await READERS[feed.fallback.type](feed.fallback);
-  }
-  return items.slice(0, feed.press ? FEED_LIMITS.perSearch : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary, source }) => ({
+  if (!await permitted(feed.url)) throw new Error('Chrome has not granted this site yet');
+  let items = await READERS[feed.type](feed);
+  if (feed.only) items = items.filter((i) => feed.only.test(i.url));
+  return items.slice(0, feed.keepDays ? FEED_LIMITS.perKept : FEED_LIMITS.perFeed).map(({ title, url, ts, dateOnly, summary }) => ({
     title, url, ts, ...(dateOnly && { dateOnly }), ...(summary && { summary: truncate(summary, 190) }),
-    source: feed.press ? source : feed.name, category: feed.category,
+    source: feed.name, category: feed.category,
   }));
 }
 
@@ -67,6 +70,12 @@ export async function readFeeds(list, prev) {
     }
   });
   if (out.failed.length === list.length) throw new Error('No feeds could be reached');
+  for (const { id, keepDays } of list) {
+    if (!keepDays || !out.feeds[id]) continue;
+    const oldest = Date.now() - keepDays * 86_400_000;
+    const seen = new Set();
+    out.feeds[id] = [...out.feeds[id], ...(prev?.feeds?.[id] ?? [])].filter((i) => i.ts >= oldest && !seen.has(i.url) && seen.add(i.url)).slice(0, FEED_LIMITS.perKept);
+  }
   return out;
 }
 

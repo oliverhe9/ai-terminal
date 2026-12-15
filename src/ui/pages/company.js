@@ -1,23 +1,39 @@
 // A company's page: one screen of panels covering the move, the quarter, guidance, filings and news.
+import { EDITION } from '../../../config/edition.js';
 import { COMPANIES, INDICES, LABS, SEGMENTS } from '../../../config/companies.js';
 import { CHART_RANGES } from '../../../providers/stocks.js';
+import { followed, toggleFollow } from '../../core/following.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState } from '../../core/scheduler.js';
 import { h, extLink } from '../../lib/dom.js';
 import { describeMove, describeResults, longDate, shortDate } from '../../lib/explain.js';
 import { direction, formatPct, formatPrice, pctChange } from '../../lib/format.js';
 import { reportedSince, trackRecord } from '../../lib/guidance.js';
+// Chart times are dates (SEC closes) or seconds (live prices).
+const isoOf = (t) => (typeof t === 'number' ? new Date(t * 1000).toISOString() : t);
 import { explainMove, rankStories } from '../../lib/rank.js';
 import { companyFor, currentStatus, defineChart, defineCompanyNews, defineFilings, defineLabNews, defineReleases, quoteFor, quoteKey, segmentMove } from '../../resources.js';
 import { createExplainer } from '../glossary.js';
-import { choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
+import { priceWidget } from '../tradingview.js';
+import { aiNote, choice, createBlock, expandable, flash, story, tabbed } from '../parts.js';
 import { go, goHome } from '../router.js';
 import { balanceTable, changesList, releaseView, resultsTable, revenueBars, trackTable, varianceNotes, writtenTable } from './results.js';
 
 // Roughly how many days each chart range covers, for moving to the next one when zooming out.
-const RANGE_DAYS = { '1D': 1, '5D': 7, '1M': 31, '6M': 183, YTD: (Date.now() - Date.UTC(new Date().getFullYear(), 0, 1)) / 86_400_000, '1Y': 366, '5Y': 1830, MAX: Infinity };
+const RANGE_DAYS = { '1D': 1, '5D': 7, '1M': 31, '6M': 183, YTD: (Date.now() - Date.UTC(new Date().getFullYear(), 0, 1)) / 86_400_000, '1Y': 366, ALL: 400, '5Y': 1830, MAX: Infinity };
 const empty = (text) => h('p', { class: 'empty' }, text);
 export const backButton = () => h('button', { class: 'back', type: 'button', onclick: goHome }, '← Home');
+
+function followButton(ticker) {
+  const button = h('button', { class: 'back push', type: 'button', onclick: () => { toggleFollow(ticker); draw(); } });
+  const draw = () => {
+    const on = followed().includes(ticker);
+    button.textContent = on ? 'Following' : 'Follow';
+    button.setAttribute('aria-pressed', String(on));
+  };
+  draw();
+  return button;
+}
 
 /** Remembers everything a page follows, so closing the page stops all of it. */
 function createPage() {
@@ -32,12 +48,12 @@ function createPage() {
 
 function pricePanel(ticker, page) {
   const names = Object.keys(CHART_RANGES);
-  let range = names.includes(getPref('range')) ? getPref('range') : '1M';
+  let range = names.includes(getPref('range')) ? getPref('range') : EDITION.prices ? '1M' : 'ALL';
   const canvas = h('div', { class: 'chart' });
   const message = h('div', { class: 'chart-message' }, 'Loading chart');
   const facts = h('div', { class: 'facts' });
   const buttons = choice('Chart range', names.map((n) => ({ id: n, label: n })), range, (r) => { setPref('range', r); show(r); });
-  const block = createBlock({ title: 'Price', area: 'price-panel', tools: buttons });
+  const block = createBlock({ title: EDITION.prices ? 'Price' : 'SEC closes', area: 'price-panel', tools: buttons });
   block.draw(1, () => h('div', { class: 'chart-fill' }, h('div', { class: 'chart-box', title: 'Scroll to zoom out to longer ranges. Drag to move. Right-click and drag to measure a change.' }, canvas, message), facts));
   let chart = null;
   let open = true;
@@ -61,28 +77,41 @@ function pricePanel(ticker, page) {
     chart ??= priceChart(canvas, { onPastEdge: widen });
     let placed = false;
     stop = follow(defineChart(ticker, range), (state) => {
-      block.setStatus(state);
+      // A company with no SEC price file yet is not an outage; the chart says so in words.
+      block.setStatus(/No closing prices/.test(state.error) ? { ...state, error: null } : state);
       // While a longer range loads, the old one stays up.
       const waiting = !state.data && view !== 'fit' && !state.error;
       canvas.style.visibility = state.data || waiting ? '' : 'hidden';
       message.hidden = Boolean(state.data) || waiting;
-      message.textContent = state.error ? 'Chart not available right now' : 'Loading chart';
+      message.textContent = /No closing prices/.test(state.error) ? 'The SEC has not published prices for this company yet.' : state.error ? 'Chart not available right now' : 'Loading chart';
       if (!state.data) return;
       const { points, base, sinceListing, meta } = state.data;
       chart.draw(state.data, placed ? null : view);
       placed = true;
       const pct = pctChange(points.at(-1).value, base);
+      // A summary for screen readers, which cannot read the drawing.
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `Price chart from ${longDate(isoOf(points[0].time))} to ${longDate(isoOf(points.at(-1).time))}: ${points[0].value.toFixed(2)} to ${points.at(-1).value.toFixed(2)}, ${Number.isFinite(pct) ? `${pct >= 0 ? 'up' : 'down'} ${Math.abs(pct).toFixed(1)}%` : 'change unknown'}.`);
       const fact = (label, value, tone) => h('div', { class: tone }, h('span', {}, label), value);
       const fromHigh = pctChange(points.at(-1).value, meta.yearHigh);
-      facts.replaceChildren(
+      const from = meta.source && h('p', { class: 'source' }, extLink(meta.source.url, { class: 'inline-link' }, meta.source.name), meta.asOf && ', published weeks late', '. Chart by ', extLink('https://www.tradingview.com/', { class: 'inline-link' }, 'TradingView'), '.');
+      if (meta.asOf) {
+        facts.replaceChildren(fact(`Close, ${shortDate(meta.asOf)}`, formatPrice(points.at(-1).value)), fact(`Since ${shortDate(points[0].time)}`, formatPct(pct), direction(pct)), from);
+        return;
+      }
+      facts.replaceChildren(...[
         fact(sinceListing ? 'Since listing' : wanted, formatPct(pct), direction(pct)),
         fact('Day range', `${formatPrice(meta.dayLow)}–${formatPrice(meta.dayHigh)}`),
         fact('52-week range', `${formatPrice(meta.yearLow)}–${formatPrice(meta.yearHigh)}`),
-        fact('vs. 52-week high', formatPct(fromHigh), direction(fromHigh)));
+        fact('vs. 52-week high', formatPct(fromHigh), direction(fromHigh)), from].filter(Boolean));
     });
   }
   page.follow(quoteKey(ticker), () => { if (currentStatus() === 'open') chart?.tick(quoteFor(ticker, '1D').price); });
   page.onClose(() => { open = false; stop(); chart?.destroy(); });
+  if (EDITION.widgets) { // the SEC's prices are loaded only if their tab is opened
+    block.onShow = () => { if (!chart) show(); };
+    return tabbed([priceWidget(companyFor(ticker)), block], { area: 'price-panel', label: 'Price' }).el;
+  }
   show();
   return block.el;
 }
@@ -96,7 +125,7 @@ function relatedBlock(company, brief) {
     const lab = LABS.find((l) => l.id === id);
     const { pct } = quoteFor(id, '1D');
     return h('button', { class: 'related', type: 'button', onclick: () => go(stock ? { page: 'company', id } : { page: 'lab', id }) },
-      h('span', { class: 'tick' }, stock ? id : lab?.name ?? id), h('span', { class: 'how' }, how), h('span', { class: `num ${direction(pct)}` }, stock ? formatPct(pct) : 'private'));
+      h('span', { class: 'tick' }, stock ? id : lab?.name ?? id), h('span', { class: 'how' }, how), h('span', { class: `num ${direction(pct)}` }, !stock ? 'private' : EDITION.prices ? formatPct(pct) : ''));
   }) : empty('No related companies recorded.')));
   return block;
 }
@@ -119,8 +148,9 @@ export function companyPage({ id: ticker }, brief) {
   const price = h('span', { class: 'price' });
   const change = h('span', { class: 'chg' });
   const after = h('span', { class: 'after' });
-  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), price, change, after,
-    h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about));
+  const head = h('div', { class: 'company-head' }, backButton(), h('span', { class: 'tick' }, ticker), h('h1', {}, company.name), EDITION.prices && [price, change, after],
+    h('span', { class: 'about', title: brief?.business ?? company.about }, brief?.business ?? company.about),
+    EDITION.store && followButton(ticker));
 
   // ---- Analysis: today's move, the quarter from the filings, then the written note
   const analysis = createBlock({ title: 'Analysis', area: 'analysis' });
@@ -146,15 +176,15 @@ export function companyPage({ id: ticker }, brief) {
     const recent = (sec?.filings ?? []).slice(0, 5);
     moveEl.textContent = move;
     analysis.draw([why, fin?.rows.at(-1), newer, releases[0]?.id, recent], () => h('div', { class: 'pad' },
-      h('h3', { class: 'sub' }, 'Last session'), moveEl,
-      why?.length > 0 && h('div', { class: 'bleed' }, why.map((a) => story(a))),
+      EDITION.prices && [h('h3', { class: 'sub' }, 'Last session'), moveEl],
+      EDITION.prices && why?.length > 0 && h('div', { class: 'bleed' }, why.map((a) => story(a))),
       brief?.events?.length > 0 && [h('h3', { class: 'sub' }, 'Key events'), h('ul', { class: 'points' }, brief.events.map((e) => h('li', {}, h('b', { class: 'num' }, `${shortDate(e.date)} `), explain(e.what), ' ', extLink(e.url, { class: 'inline-link' }, e.source))))],
       fin && [h('h3', { class: 'sub' }, `${fin.period === 'year' ? 'Fiscal year' : 'Quarter'} to ${longDate(fin.rows.at(-1).end)}`), h('p', { class: 'prose' }, describeResults(fin))],
       recent.length > 0 && [h('h3', { class: 'sub' }, 'Recent filings'), h('div', { class: 'bleed' }, recent.map(filingRow))],
       newer && h('p', { class: 'flag' }, 'New results are out. The figures and release on this page are current; the written note below covers the quarter before and is due for a refresh.'),
       newer && releases[0]?.highlights.length > 0 && points('From the new release', releases[0].highlights.slice(0, 5), (t) => t),
       brief && [
-        h('h3', { class: 'sub' }, newer ? `Previous note, ${brief.quarter}` : 'Takeaways'), brief.summary.map((t) => h('p', { class: 'prose' }, explain(t))),
+        aiNote(), h('h3', { class: 'sub' }, newer ? `Previous note, ${brief.quarter}` : 'Takeaways'), brief.summary.map((t) => h('p', { class: 'prose' }, explain(t))),
         points('Drivers', brief.drivers, explain), points('Implications', brief.meaning, explain), points('Watch', brief.watch, explain),
         h('p', { class: 'foot' }, `Written ${longDate(brief.written)} from ${brief.basis ?? 'the results release, SEC data and press reports'}. `, brief.source && extLink(brief.source, { class: 'inline-link' }, 'Source release'))]));
   }
@@ -225,7 +255,7 @@ export function companyPage({ id: ticker }, brief) {
     const best = rankStories(state.data, { perOutlet: 2 }).slice(0, 4);
     const rest = state.data.filter((i) => !best.includes(i));
     news.draw(state.data, () => (state.data.length ? [best.length > 0 && h('h3', { class: 'sub group' }, 'Most relevant'), ...best.map((s) => story(s)),
-      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty('No recent articles from trusted outlets.')));
+      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty(EDITION.pressSearch ? 'No recent articles from trusted outlets.' : `None of the headlines loaded so far names ${company.name}.`)));
   };
   let following = false;
   const drawFilings = (state) => {

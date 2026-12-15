@@ -2,7 +2,7 @@
 // so the "new" markers stay put until you have been away for `gap` milliseconds.
 
 export function nextVisit(saved, now, gap) {
-  if (!saved) return { lastActive: now, newSince: now, first: true }; // nothing is "new" yet
+  if (!(saved?.lastActive > 0)) return { lastActive: now, newSince: now, first: true }; // nothing is "new" yet
   if (now - saved.lastActive > gap) return { lastActive: now, newSince: saved.lastActive };
   return { lastActive: now, newSince: saved.newSince, first: saved.first };
 }

@@ -1,5 +1,5 @@
 import { SETTINGS } from '../config/settings.js';
-import { PAPERS } from '../config/sources.js';
+import { PAPER_FEEDS, PAPERS } from '../config/sources.js';
 import { getJSON, getText, pooled } from '../src/core/http.js';
 import { parseFeed } from '../src/lib/rss.js';
 import { plainText, truncate } from '../src/lib/text.js';
@@ -35,12 +35,12 @@ async function arxiv() {
   const items = parseFeed(xml);
   if (!items.length) throw new Error('arXiv returned no papers');
   return items
-    .map((i) => ({ title: i.title, url: i.url.replace('http://', 'https://'), summary: i.summary, ts: i.ts, source: 'arXiv', score: scorePaper(i) }))
+    .map((i) => ({ title: i.title.replace(/\$([^$]+)\$/g, '$1'), url: i.url.replace('http://', 'https://'), summary: i.summary, ts: i.ts, source: 'arXiv', score: scorePaper(i) }))
     .sort((a, b) => b.score - a.score || b.ts - a.ts)
     .slice(0, PAPERS.arxivLimit);
 }
 
-export const PAPER_SOURCES = [['hf', 'Hugging Face', huggingFace], ['arxiv', 'arXiv', arxiv]];
+export const PAPER_SOURCES = [['hf', 'Hugging Face', huggingFace], ['arxiv', 'arXiv', arxiv]].filter(([id]) => PAPER_FEEDS.includes(id));
 
 /** { hf: items, arxiv: items, failed: [names] } */
 export async function fetchPapers(prev) {

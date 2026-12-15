@@ -1,4 +1,5 @@
 // Every piece of remote data the page uses, and how often it refreshes.
+import { EDITION } from '../config/edition.js';
 import { SETTINGS } from '../config/settings.js';
 import { COMPANIES, INDICES, LABS } from '../config/companies.js';
 import { define, getState } from './core/scheduler.js';
@@ -6,11 +7,12 @@ import { marketStatus, newYork } from './core/market.js';
 import { fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
 import { fetchCompanyNews, fetchNews, fetchWire } from '../providers/news.js';
 import { fetchLabHeadlines, fetchLabNews, fetchLabPosts } from '../providers/labs.js';
-import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
+import { fetchFilings, fetchFilingWatch, staleCompanies } from '../providers/filings.js';
 import { fetchReleases } from '../providers/release.js';
 import { fetchWritten } from '../providers/written.js';
 import { fetchPapers } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
+import { mergeFeeds } from '../providers/feeds.js';
 import { pctChange } from './lib/format.js';
 
 const T = SETTINGS.refresh;
@@ -19,6 +21,19 @@ const symbols = [...COMPANIES, ...INDICES].map((c) => c.ticker);
 
 export const currentStatus = () => marketStatus(Date.now(), getState('session').data, SETTINGS);
 const quoteTtl = () => (currentStatus() === 'open' ? T.quotesOpen : T.quotesClosed);
+
+/** How old a company's filing list may get. EDGAR takes filings 6:00 to 22:00 New York time on weekdays. */
+function watchAge() {
+  if (!EDITION.store) return currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch;
+  const { weekday, minutes } = newYork(Date.now());
+  return !['Sat', 'Sun'].includes(weekday) && minutes >= 6 * 60 && minutes < 22 * 60 ? T.filingWatch : T.filingWatchClosed;
+}
+/** Soon while a batch of companies is still due, otherwise when the oldest one is. */
+function watchTtl({ data }) {
+  if (staleCompanies(COMPANIES, data, watchAge(), 1).length) return 0;
+  const oldest = Math.min(...Object.values(data?.companies ?? {}).map((c) => c.at ?? 0));
+  return Math.max(0, oldest + watchAge() - Date.now()) || 0;
+}
 
 /** A new trading day moves every baseline, so refetch once the market has opened. */
 function baselineTtl({ fetchedAt }) {
@@ -36,10 +51,10 @@ export function defineAll() {
   }
   define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });
-  define({ key: 'labPosts', ttl: T.news, fetch: fetchLabPosts });
-  define({ key: 'labNews', ttl: T.companyNews, fetch: fetchLabHeadlines });
+  define({ key: 'labPosts', ttl: T.labPosts, fetch: fetchLabPosts });
+  define({ key: 'labNews', valid: (d) => isObject(d?.labs), ttl: localTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
-  define({ key: 'watch', ttl: () => (currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch), fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
+  define({ key: 'watch', valid: (d) => isObject(d?.companies) && Object.values(d.companies).every((c) => Array.isArray(c?.filings)), ttl: watchTtl, fetch: (prev) => fetchFilingWatch(COMPANIES, prev, { maxAge: watchAge(), batch: 10 }) });
   define({ key: 'written', ttl: T.written, fetch: fetchWritten });
   define({ key: 'discuss', ttl: T.community, fetch: fetchDiscussions });
 }
@@ -60,7 +75,7 @@ export const quoteKey = (ticker) => (visitors.has(ticker) ? `quote:${ticker}` : 
 
 export function defineFilings(ticker) {
   const key = `filings:${ticker}`;
-  define({ key, onDemand: true, ttl: T.filings, fetch: () => fetchFilings(companyFor(ticker)) });
+  define({ key, onDemand: true, valid: (d) => isObject(d) && Array.isArray(d.filings), ttl: T.filings, fetch: () => fetchFilings(companyFor(ticker)) });
   return key;
 }
 
@@ -76,15 +91,22 @@ export function defineChart(ticker, range) {
   return key;
 }
 
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Every article the feeds have brought in. */
+export const loadedStories = () => ['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60));
+// Picking from what is loaded costs nothing, so it can run often.
+const localTtl = ({ data }) => (Object.keys(data?.labs ?? data ?? {}).length ? 60_000 : 4_000);
+
 export function defineCompanyNews(ticker) {
   const key = `company:${ticker}`;
-  define({ key, onDemand: true, ttl: T.companyNews, fetch: () => fetchCompanyNews(companyFor(ticker)) });
+  define({ key, onDemand: true, valid: Array.isArray, ttl: EDITION.pressSearch ? T.companyNews : localTtl, fetch: (prev) => fetchCompanyNews(companyFor(ticker), loadedStories(), prev) });
   return key;
 }
 
 export function defineLabNews(id) {
   const key = `lab:${id}`;
-  define({ key, onDemand: true, ttl: T.news, fetch: () => fetchLabNews(LABS.find((l) => l.id === id)) });
+  define({ key, onDemand: true, valid: Array.isArray, ttl: localTtl, fetch: async (prev) => fetchLabNews(LABS.find((l) => l.id === id), loadedStories(), prev ?? []) });
   return key;
 }
 

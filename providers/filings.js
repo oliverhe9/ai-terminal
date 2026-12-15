@@ -176,21 +176,31 @@ export function nextResults(filings, now = Date.now()) {
   return due ? new Date(due).toISOString().slice(0, 10) : null;
 }
 
-/** New filings across the whole watchlist: { companies: { ticker: { filings, next } }, failed }. */
-export async function fetchFilingWatch(companies, prev) {
-  const results = await pooled(companies, 1, async ({ cik }) => {
+/** The companies whose filings are older than `maxAge`, oldest first, at most `batch` of them. */
+export function staleCompanies(companies, prev, maxAge, batch = companies.length, now = Date.now()) {
+  const at = (c) => prev?.companies?.[c.ticker]?.at ?? 0;
+  return companies.filter((c) => !(now - at(c) < maxAge)).sort((a, b) => at(a) - at(b)).slice(0, batch);
+}
+
+/**
+ * New filings across the whole watchlist: { companies: { ticker: { filings, next, at } }, failed }.
+ * Asks only for companies checked longer than `maxAge` ago, a batch at a time, and keeps the rest,
+ * so a tab that is open for a few seconds still saves what it fetched.
+ */
+export async function fetchFilingWatch(companies, prev, { maxAge = 0, batch = companies.length } = {}) {
+  const wanted = staleCompanies(companies, prev, maxAge, batch);
+  const results = await pooled(wanted, 3, async ({ cik }) => {
     const { filings: { recent } } = await getJSON(`https://data.sec.gov/submissions/CIK${pad(cik)}.json`);
     const all = listFilings(cik, recent);
     const since = new Date(Date.now() - 45 * DAY).toISOString().slice(0, 10);
-    return { next: nextResults(all), filings: all.filter((f) => f.filed >= since && f.form !== '6-K').slice(0, 8) };
+    return { next: nextResults(all), filings: all.filter((f) => f.filed >= since && f.form !== '6-K').slice(0, 8), at: Date.now() };
   });
   const out = { companies: {}, failed: [] };
+  for (const { ticker } of companies) if (prev?.companies?.[ticker]) out.companies[ticker] = prev.companies[ticker];
   results.forEach((r, i) => {
-    const { ticker } = companies[i];
-    const value = r.status === 'fulfilled' ? r.value : prev?.companies[ticker];
-    if (value) out.companies[ticker] = value;
-    if (r.status === 'rejected') out.failed.push(ticker);
+    const { ticker } = wanted[i];
+    if (r.status === 'fulfilled') out.companies[ticker] = r.value; else out.failed.push(ticker);
   });
-  if (out.failed.length === companies.length) throw results[0].reason;
+  if (wanted.length && out.failed.length === wanted.length && !Object.keys(out.companies).length) throw results[0].reason;
   return out;
 }

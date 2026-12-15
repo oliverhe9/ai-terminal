@@ -3,19 +3,31 @@
 Chrome extension (Manifest V3) that replaces the New Tab page with an AI industry terminal. The reader knows finance well, has no software background, and wants to learn AI to get a job at a startup. See README.md for use.
 
 ## Commands
-- `node scripts/check-sources.mjs`: calls every live source. Must pass before calling work done. Several runs in a row make Google News return 429; wait a few minutes.
+- `node scripts/check-sources.mjs`: calls every live source. Must pass before calling work done.
 - `npm test`: logic tests (no network).
-- To see a change: reload the extension in `chrome://extensions`, then open a new tab.
+- To see a change: reload the extension in `chrome://extensions`, then open a new tab. **Raise `version` in `manifest.json` whenever it changes**: Chrome keeps the old site permissions until a reload, and `src/ui/update.js` then offers one.
+- `node scripts/build-store.mjs`: builds the public version into `dist/store/` and a zip. `node scripts/build-site.mjs` builds its website.
+
+## Two versions
+- This folder is the owner's **personal version**. The **store version** is the same code with the files in `store/` laid over it. `EDITION` (`config/edition.js`) says what each can do.
+- The store version must never contact Yahoo, or an outlet whose terms do not allow public use, and must never send typed text anywhere, except a web search the reader explicitly picks in the search box (`EDITION.webSearch`), which goes through `chrome.search` to their own default engine. The owner's mandate of 14 December 2026 added it, because Google requires a New Tab page's search to respect the default engine. Read a source's terms before adding it to `store/config/feeds.js`.
+- Its charts and quotes are TradingView's widgets in frames (`src/ui/tradingview.js`), which `EDITION.widgets` turns off. Keep their logo and credit. Load the frame address, never their script. `exchange` in `config/companies.js` must be right for each company.
+- `store/providers/stocks.js` reads SEC closing prices from the fails-to-deliver files, for the "SEC closes" tab. The watchlist shows no prices.
+- Its content policy forbids inline styles, so set styles through `h()` or the CSSOM.
+- **A feature that reads, stores or sends something new** changes `DATA_MAP.md`, the privacy policy in `site/pages.mjs`, `src/ui/pages/settings.js` and `CHROME_WEB_STORE_SUBMISSION.md` in the same commit. The owner chose on 14 December 2026 to publish the legal pages without a lawyer's review: never say that one has read them.
+- Never write the contact email into a file. `build-site.mjs` reads it from `CONTACT_EMAIL`.
+- Keep both versions usable by keyboard and at 200% zoom, and text contrast at 4.5:1 or more.
 
 ## Rules
 - **No build step and no npm dependencies.** Plain ES modules. Third-party code is copied into `vendor/` with its license. MV3 blocks remote code.
 - **No inline scripts or handlers.** The extension's content policy blocks them.
+- **Never contact Google**, in the extension, scripts or tests, and never link to news.google.com. Google News searches got the owner's network blocked from Google Search in December 2026. `src/core/http.js` refuses Google addresses and a test checks it. A site that answers 429 is left alone for 30 minutes.
 - **Only `providers/` fetches**, through `src/core/http.js`. UI code reads resources from the scheduler.
 - **Feed text is untrusted.** Build elements with `h()` from `src/lib/dom.js`; never use `innerHTML`. Pass links through `safeUrl`.
-- **No keys in files.** `API_KEYS_STORAGE_KEY` in `config/settings.js` reserves the storage slot for a future options page.
+- **No keys in files.** No source needs one.
 - **Finance language is professional** (guide, y/y, bps, RPO, capex, FCF): never explain it. **AI and software terms are explained**, through `config/glossary.js` and `data/lessons.json`.
-- **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills or gradients. The watchlist must show every company without scrolling.
-- **Never take focus on load.** The address bar must stay empty with the cursor in it. No web search in the page.
+- **Look:** a terminal. Square bordered panels with title bars that fill the window and scroll inside. No rounded cards, pills, gradients, shadows, em dashes or colored left stripes: use the `not-vibecoded` skill for any visual change. The watchlist must show every company without scrolling.
+- **Never take focus on load.** The address bar must stay empty with the cursor in it. The personal version has no web search in the page; the store version offers one only as an explicit choice.
 - Content and tuning go in `config/`; colors and sizes go in `css/tokens.css`.
 - A new host needs an entry in `host_permissions`.
 
@@ -49,6 +61,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **SEC numbers** (`providers/filings.js`): companies use different tags for one line, so metrics list several. Revenue takes the largest, because power companies tag customer contracts apart from the total. Quarters missing from filings are worked out from year-to-date totals. Foreign filers have yearly data only.
 - **Releases** (`providers/release.js`): finds the EX-99 exhibit of each results 8-K and picks out highlights, guidance and a quote by rules. `src/lib/guidance.js` turns the wording into a revenue range and scores it. It skips full-year and single-segment figures. After changing either, compare results with the verdicts in `data/briefs.json`.
 - **SEC access:** `data.sec.gov` is open to scripts. `www.sec.gov` refuses scripts that give no contact address, but works from the extension.
+- **Outlets the reader can open** (`MY_OUTLETS`: FT, WSJ, Globe and Mail) are blue, lead a story that several outlets carried, and get a small ranking bonus. Do not pin them or hide the others: the reader wants all the top news.
 - **News order:** `rankStories` picks the top stories, and `timeline` shows them newest first under day headings. Bold means several outlets carried it or it is major. Never show a list in score order: the times then look random.
 - **SEC pacing:** the SEC refuses clients above about 10 requests a second, so `http.js` spaces them with a lock shared by all tabs.
 - **Chart:** `src/ui/chart.js` calls `onPastEdge` when the reader zooms or drags past the oldest price, and the company page loads the next longer range.
@@ -59,5 +72,5 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 - **Market status** uses the NYSE calendar in settings. Yahoo's session times apply only when they are for today.
 - **Visits** end after a 30-minute gap. Otherwise each new tab would clear the "new" markers.
 - **Labs with a `ticker`** (Anthropic is ANT, xAI is part of SpaceX, SPCX) open the stock page.
-- **Source quirks:** VentureBeat's feeds return a bot check, so it goes through Google News. Anthropic has no feed, so `parseAnthropicPage` reads JSON embedded in its news page. arXiv's RSS is empty on weekends, so the API is used. Google News needs `when:Nd` and sorting. Hacker News search must be limited to titles.
+- **Source quirks:** VentureBeat's feeds return a bot check, so it is not used. Company news is Yahoo's plus every loaded feed (`providers/press.js`, `news.js`). Use a feed's final address: Chrome can block one that redirects. Anthropic has no feed, so `parseAnthropicPage` reads JSON embedded in its news page. arXiv's RSS is empty on weekends, so the API is used. Hacker News search must be limited to titles.
 - `scripts/lib/dom-stub.mjs` stands in for DOMParser in Node. If `rss.js` uses a new DOM method, add it there.

@@ -51,14 +51,38 @@ body {
 .library > :first-child, .library > :nth-child(2) { grid-row: span 2; }
 .with-head { grid-template-rows: auto minmax(0, 1fr); }
 
+/* The public version has no movers until the reader adds a price key. */
+.home.no-prices { grid-template: "news labs desk" minmax(0, 1fr) / minmax(0, 1.12fr) minmax(0, .88fr) minmax(0, 1.2fr); }
+
 @media (max-width: 1500px) {
   :root { --side: 274px; --body: 12.5px; }
   .indices .extra, .indices .clock { display: none; }
   .home { grid-template: "movers desk" auto "news desk" minmax(0, 1fr) "labs desk" minmax(0, .8fr) / minmax(0, 1.1fr) minmax(0, 1fr); min-height: 900px; }
   .company { height: auto; grid-template: "head head" auto "analysis price" 330px "analysis numbers" 400px "guide more" 400px / minmax(0, 1fr) minmax(0, 1.1fr); }
+  .home.no-prices { grid-template: "news desk" minmax(0, 1.2fr) "labs desk" minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); min-height: 0; }
   .lesson-page { grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1.05fr); }
 }
 @media (max-width: 1050px) {
   .grid.home, .grid.company, .grid.lesson-page, .grid.thirds, .grid.library { display: flex; flex-direction: column; height: auto; min-height: 0; }
   .grid > .panel { max-height: 560px; }
+}
+
+/* A small window, or a page zoomed to 200%: one column that scrolls as a whole. */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  body { display: flex; flex-direction: column; overflow: auto; }
+  .masthead { flex-wrap: wrap; padding: 6px 10px; }
+  .tabs { flex-wrap: wrap; }
+  .tabs button { min-height: 28px; }
+  .indices { flex-wrap: wrap; }
+  .side { order: 2; margin: 0 var(--gap) var(--gap); max-height: 320px; }
+  .page { order: 1; }
+  .side-scroll { display: block; }
+  .side .stock, .side .segment-head { min-height: 24px; max-height: none; }
+  .page { margin: 0 var(--gap) var(--gap); overflow: visible; }
+  .grid, .grid.with-head { display: flex; flex-direction: column; height: auto; }
+  .company-head { flex-wrap: wrap; height: auto; padding: 8px var(--pad); white-space: normal; }
+  .panel > .bar { flex-wrap: wrap; white-space: normal; }
+  .tablist { flex-wrap: wrap; }
+  .company-head .about { white-space: normal; overflow: visible; }
 }

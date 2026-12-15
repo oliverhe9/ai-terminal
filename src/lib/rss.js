@@ -14,7 +14,7 @@ function linkOf(el) {
   return atom ? atom.getAttribute('href') : links[0]?.textContent;
 }
 
-/** Parses RSS or Atom into [{ title, url, ts, summary, outlet }], newest first. */
+/** Parses RSS or Atom into [{ title, url, ts, summary }], newest first. */
 export function parseFeed(xml) {
   const doc = new DOMParser().parseFromString(xml.trim(), 'text/xml');
   const nodes = [...doc.getElementsByTagName('item'), ...doc.getElementsByTagName('entry')];
@@ -25,7 +25,6 @@ export function parseFeed(xml) {
       url: safeUrl(linkOf(el)),
       ts: Date.parse(first(el, 'pubDate', 'published', 'updated', 'dc:date')?.textContent ?? '') || 0,
       summary: truncate(plainText(first(el, 'description', 'summary')?.textContent), 260),
-      outlet: plainText(first(el, 'source')?.textContent),
     }))
     .filter((i) => i.title && i.url && i.ts)
     .sort((a, b) => b.ts - a.ts);

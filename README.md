@@ -27,7 +27,7 @@ A new tab starts with the cursor in Chrome's own address bar, so you can search 
 
 Chrome's Back button, the **Home** button and the AI Terminal name also take you home.
 
-- **Top news** holds the 40 most important stories of the last days, newest first, in New York time. Bold means several outlets carried it or it is a major event. **Breaking** items stay pinned in red above it for two hours. **All news** has everything.
+- **Top news** holds the 40 most important stories of the last days, newest first, in New York time. Bold means several outlets carried it or it is a major event. **Breaking** items stay pinned in red above it for two hours. **All news** has everything. An outlet in **blue** (FT, WSJ, Globe and Mail) is one you can open; change the list in `MY_OUTLETS` in `config/sources.js`.
 - **Price chart:** scroll to zoom out into longer ranges, drag to move, right-click and drag to measure the change between two dates. Esc clears the measurement.
 - **Learn AI** offers a lesson on a current event and three more a day: one foundation and two a step harder, each with a reading, a worked example and exercises. Your answers stay in this browser.
 - **STALE, updated 14m ago** means the last refresh failed, so you are seeing saved data. It retries by itself.
@@ -39,7 +39,7 @@ Chrome's Back button, the **Home** button and the AI Terminal name also take you
 |---|---|---|
 | Prices | Streamed, drawn every second while trading, including before and after hours. Polling is the backup | An open tab |
 | CNBC, Bloomberg, WSJ and NYT headlines | 45 seconds | An open tab |
-| Other news, through Google News and publishers | 3 minutes (one company's news: 30) | An open tab |
+| Other news, from the publishers' own feeds | 5 minutes (one company's news: 30) | An open tab |
 | New 10-K, 10-Q and 8-K filings | 5 minutes on trading days, 30 otherwise | An open tab |
 | Financials, balance sheet | 30 minutes | An open tab |
 | Earnings releases, revenue guidance and beat or miss | Within 30 minutes of filing, read by fixed rules | An open tab |
@@ -83,6 +83,16 @@ $env:SEC_CONTACT="you@example.com"; node scripts/download-filings.mjs NVDA AMD
 
 **Too much of one kind of article?** Add a word to `CLICKBAIT` in `config/sources.js`, or change an outlet's score in `OUTLET_TRUST`.
 
+## Two versions
+
+This folder is the personal version. `node scripts/build-store.mjs` builds a public one in `dist/store/`, plus a zip for the Chrome Web Store. It leaves out Yahoo and the major newspapers, whose terms do not allow public use, and adds a Settings page. Its charts and quotes are TradingView's widgets, 15 minutes late. The files that differ are in `store/`.
+
+The website with the privacy policy and terms comes from `site/`. Build it with your contact address, which is not kept in the project:
+
+```
+$env:CONTACT_EMAIL="you@example.com"; node scripts/build-site.mjs
+```
+
 ## Check it
 
 With [Node](https://nodejs.org) 20 or newer, `node scripts/check-sources.mjs` calls every source and prints PASS or FAIL, and `npm test` runs the logic tests.
@@ -93,10 +103,10 @@ With [Node](https://nodejs.org) 20 or newer, `node scripts/check-sources.mjs` ca
 |---|---|
 | Prices, charts, stock search | Yahoo Finance's unofficial endpoints |
 | Results and filings | The SEC's free EDGAR data |
-| Headlines | Google News, limited to trusted outlets, plus TechCrunch, The Verge, MIT Technology Review, Ars Technica and VentureBeat |
+| Headlines | The feeds of about 20 publishers, listed in `config/feeds.js`. Company news also comes from Yahoo Finance. Nothing is requested from Google |
 | Lab posts | OpenAI, DeepMind, NVIDIA, Mistral and Meta feeds; Anthropic's news page |
 | Papers and discussion | Hugging Face Daily Papers, arXiv, Hacker News |
 
-Requests go straight from your browser to these sites, without cookies. The extension has no server and collects nothing. It is for learning, not investment advice.
+Requests go straight from your browser to these sites. They carry no cookies, except possibly Yahoo's own on its live price stream. The extension has no server and collects nothing, but text typed in its search box goes to Yahoo. It is for learning, not investment advice.
 
 TSMC and ASML are based outside the US, so the SEC only has yearly numbers for them in a form the app can read, and their releases cannot be scored automatically. Microsoft, Alphabet and a few others give no quarterly revenue guidance in their releases, so those pages use the written notes. Next earnings dates are estimates based on last year.

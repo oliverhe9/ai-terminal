@@ -6,6 +6,8 @@ Steps for the cloud scheduled task. Prices, news, filings, financials and guidan
 
 The extension reads these files from the branch `claude/daily-update`. It checks each one with `src/lib/content.js`, ignores a file that fails, and otherwise shows whichever copy has the later `updated`.
 
+**The public reads this too.** Write for a reader who knows business but not AI, never in the first person, and never about how you researched it (no "I did not read"). Never recommend buying, selling or holding anything, and never call news positive or negative for a stock or ticker; say what changes for the business instead. Report allegations and investigations as such, with the source, and never as fact. Write in your own words: no copied sentences, and at most one short quotation per item.
+
 ## 1. Get the branch
 ```
 git fetch origin
@@ -18,7 +20,7 @@ If a file in `data/` conflicts, keep the version with the later `updated`.
 Search for the last 24 hours (72 on Mondays) of AI industry news: the watchlist in `config/companies.js`, the main labs, chips, data centers, enterprise adoption. Pick 4 or 5 stories that matter most. For each, give:
 - `headline`: plain, specific, under 90 characters.
 - `what`: the facts in two or three sentences, with numbers.
-- `why`: the read-through. Who gains, who loses, what to watch. Use finance shorthand freely.
+- `why`: why it matters. Who gains, who loses, what to watch, in plain sentences. Finance shorthand is fine; explain any AI term.
 - `links`: only pages read in this run. Prefer Reuters, Bloomberg, CNBC, WSJ, FT, AP, The Verge, TechCrunch, or the company itself.
 
 `move` is one concrete thing a non-technical person aiming for a startup job could do today, tied to the news. The page hides a briefing 60 hours after `updated`.

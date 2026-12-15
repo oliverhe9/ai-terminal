@@ -1,7 +1,9 @@
 // The typed greeting and the clock in the top bar.
+import { EDITION } from '../../config/edition.js';
 import { SETTINGS } from '../../config/settings.js';
 import { streaming } from '../core/live.js';
-import { STATUS_LABELS, newYork } from '../core/market.js';
+import { getPref } from '../core/prefs.js';
+import { STATUS_LABELS, here, newYork } from '../core/market.js';
 import { getState } from '../core/scheduler.js';
 import { h } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
@@ -9,7 +11,9 @@ import { currentStatus } from '../resources.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const greetingAt = (now = Date.now()) => SETTINGS.greetings.filter((g) => g.from <= newYork(now).minutes).at(-1).text;
+export const greetingAt = (now = Date.now()) => (EDITION.store
+  ? SETTINGS.greetings.filter((g) => !g.personal && g.from <= here(now).minutes)
+  : SETTINGS.greetings.filter((g) => g.from <= newYork(now).minutes)).at(-1).text;
 
 /** Types text one letter at a time. */
 function type(el, text, speed = 55) {
@@ -31,7 +35,8 @@ export function setupGreeting() {
   button.replaceChildren(h('span', { class: 'typed' }, room, words));
   let shown = '';
   const draw = () => {
-    const text = `${greetingAt()}, ${SETTINGS.name}`;
+    const name = getPref('name', EDITION.name);
+    const text = name ? `${greetingAt()}, ${name}` : greetingAt();
     if (text === shown) return;
     shown = text;
     room.textContent = text;
@@ -39,6 +44,7 @@ export function setupGreeting() {
     type(words, text);
   };
   draw();
+  addEventListener('name-changed', draw);
   setInterval(draw, 30_000);
 }
 
@@ -57,7 +63,7 @@ export function setupClock(root) {
     market.classList.toggle('live', live);
     market.textContent = live ? `${STATUS_LABELS[status]}, live` : STATUS_LABELS[status];
     const q = getState('quotes');
-    market.title = live ? 'Prices are streaming' : q.fetchedAt ? `Prices checked ${timeAgo(q.fetchedAt)} ago` : '';
+    market.title = !EDITION.prices ? 'New York Stock Exchange hours' : live ? 'Prices are streaming' : q.fetchedAt ? `Prices checked ${timeAgo(q.fetchedAt)} ago` : '';
   };
   draw();
   setInterval(draw, 1000);

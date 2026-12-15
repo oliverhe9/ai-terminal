@@ -1,6 +1,6 @@
 // Definitions. `also` holds other spellings. Entries marked `ai` are underlined on company pages,
 // listed in the Library and used to decode headlines on the home page; `why` says why it matters
-// and `lesson` links to data/lessons.json. The rest only appear in search.
+// and `lesson` links to data/lessons.json. The rest are finance terms: they appear in search, and in the public version's Library.
 const ai = (term, means, why, lesson, also) => ({ term, means, why, lesson, also, ai: true });
 
 export const GLOSSARY = [
@@ -23,7 +23,8 @@ export const GLOSSARY = [
   ai('GPU', 'A chip that does thousands of simple sums at once. It trains and runs most AI.', 'The biggest single cost in AI infrastructure.', 'compute-power', ['GPUs']),
   ai('Hallucination', 'A confident answer that is wrong.', 'It can be managed but not removed, so design for who catches it.', 'hallucination', ['hallucinations', 'hallucinate']),
   ai('HBM', 'High-bandwidth memory, stacked beside an AI chip to feed it data.', 'Often the real bottleneck, and few companies make it.', 'compute-power', ['high-bandwidth memory']),
-  ai('Hyperscaler', 'One of the few giant cloud companies: Amazon, Microsoft, Google, Meta, Oracle.', 'Their capital spending drives most AI hardware sales.', 'stack', ['hyperscalers']),
+  ai('DRAM', 'The ordinary working memory in computers and servers. HBM is a stacked, faster kind of it.', 'AI servers use so much of it that its price follows AI demand.', 'compute-power', ['dram']),
+  ai('Hyperscaler', 'One of the few giant companies that build data centers at vast scale: Amazon, Microsoft, Google, Meta, Oracle.', 'Their capital spending drives most AI hardware sales.', 'stack', ['hyperscalers']),
   ai('Inference', 'Running a trained model to get an answer.', 'It recurs with every use, so it becomes the larger bill for a popular product.', 'training-inference'),
   ai('Interconnect', 'The links that let many chips work as one.', 'If chips wait on each other, expensive hardware sits idle.', 'compute-power', ['interconnects', 'NVLink']),
   ai('Latency', 'How long a user waits for a response.', 'Voice and coding tools succeed or fail on it.', 'latency-caching'),
@@ -36,7 +37,8 @@ export const GLOSSARY = [
   ai('Open weights', 'A model whose trained weights anyone can download and run.', 'Gives control and privacy, but you carry the running costs.', 'open-closed', ['open-weight', 'open weight', 'open-source model', 'open-source models', 'open-source AI']),
   ai('Parameters', 'The numbers inside a model that training adjusts. Also called weights.', 'They set how much memory a model needs.', 'compression', ['billion-parameter', 'trillion-parameter']),
   ai('Post-training', 'Everything after the first training run that shapes how a model behaves.', 'Where much recent progress comes from.', 'post-training'),
-  ai('Prompt injection', 'Hidden instructions in something a model reads, such as a web page or email.', 'The main security risk for agents, and not fully solved.', 'security', ['jailbreak', 'jailbreaks']),
+  ai('Prompt injection', 'Hidden instructions in something a model reads, such as a web page or email.', 'The main security risk for agents, and not fully solved.', 'security'),
+  ai('Jailbreak', 'Wording that talks a model into ignoring its own safety rules.', 'Labs patch known ones, and new ones keep appearing.', 'security', ['jailbreaks', 'jailbroken']),
   ai('Quantization', 'Storing a model’s numbers with less precision so it is smaller and faster.', 'How capable models fit on laptops and cheaper chips.', 'compression', ['quantized']),
   ai('RAG', 'Retrieval-augmented generation: find relevant documents, then answer from them.', 'The usual way to make a model answer from company data.', 'rag', ['retrieval-augmented generation', 'retrieval']),
   ai('Red teaming', 'Attacking your own system to find weaknesses first.', 'Buyers and regulators increasingly ask for it.', 'security', ['red team', 'red-teaming']),
@@ -49,6 +51,12 @@ export const GLOSSARY = [
   ai('Transformer', 'The design behind nearly all language models since 2017.', 'It runs in parallel, which is why GPUs became so valuable.', 'transformer', ['transformers']),
   ai('World model', 'A model that learns how an environment behaves, to predict what happens next.', 'Seen as a path to better robots, games and planning.', 'reasoning', ['world models']),
 
+  { term: 'Guidance', also: ['guide', 'outlook'], means: 'What a company says it expects to report, usually for the next quarter. “Guide vs. actual” compares it with what happened.' },
+  { term: 'y/y and q/q', also: ['year over year', 'quarter over quarter', 'y/y', 'q/q'], means: 'Change from the same period a year earlier, and from the quarter before.' },
+  { term: 'bps', also: ['basis points'], means: 'Basis points. 100 bps is one percentage point, so a margin that goes from 40% to 41% rose 100 bps.' },
+  { term: 'Gross margin', means: 'The share of revenue left after the direct cost of making what was sold.' },
+  { term: 'Operating margin', means: 'The share of revenue left after running costs as well, such as research, sales and offices.' },
+  { term: 'EPS', also: ['earnings per share'], means: 'Profit divided by the number of shares. Non-GAAP EPS leaves out items the company chooses, such as stock pay.' },
   { term: 'RPO', also: ['backlog', 'remaining performance obligations'], means: 'Remaining performance obligations: contracted revenue not yet recognized.' },
   { term: 'Capex', also: ['capital expenditures'], means: 'Capital expenditures, such as data centers, chips and factories.' },
   { term: 'FCF', also: ['free cash flow'], means: 'Operating cash flow less capital expenditures.' },

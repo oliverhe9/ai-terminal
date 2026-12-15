@@ -5,19 +5,22 @@
   <title>New Tab</title>
   <link rel="icon" href="icons/tab.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="src/theme.js"></script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
+  <button class="skip" id="skip" type="button">Skip to content</button>
   <header class="masthead">
+    <h1 class="unseen">AI Terminal</h1>
     <button class="brand" id="brand" type="button"></button>
     <nav class="tabs" id="tabs" aria-label="Pages"></nav>
     <div class="find" id="find"></div>
     <div class="indices" id="indices"></div>
   </header>
   <aside class="side" id="watchlist" aria-label="Watchlist"></aside>
-  <main class="page" id="page" tabindex="-1"></main>
+  <main aria-label="Content" class="page" id="page" tabindex="-1"></main>
 </body>
 </html>

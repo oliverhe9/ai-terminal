@@ -1,4 +1,5 @@
 // The AI desk on the home page: today's three lessons, and the AI terms in today's headlines.
+import { EDITION } from '../../config/edition.js';
 import { GLOSSARY } from '../../config/glossary.js';
 import { mergeFeeds } from '../../providers/feeds.js';
 import { doneLessons, picksFor, streak } from '../core/progress.js';
@@ -6,7 +7,8 @@ import { getState, subscribe } from '../core/scheduler.js';
 import { loadLessons, onWritten } from '../core/written.js';
 import { extLink, h } from '../lib/dom.js';
 import { shortDate } from '../lib/explain.js';
-import { createBlock } from './parts.js';
+import { isMine } from '../lib/rank.js';
+import { aiNote, createBlock } from './parts.js';
 import { go } from './router.js';
 
 const openLesson = (id) => go({ page: 'learn', id });
@@ -16,10 +18,13 @@ const AI_TERMS = GLOSSARY.filter((g) => g.ai).map((g) => ({
   ...g, find: new RegExp(`(?<![\\w-])(${[...(EVERYDAY.has(g.term) ? [] : [g.term]), ...(g.also ?? [])].map(escape).join('|')})(?![\\w-])`, 'i'),
 }));
 
-/** Everything in the news feeds from the last five days, newest first. */
+/** The AI terms a piece of text uses, at most `count`. */
+export const termsIn = (text, count = 2) => AI_TERMS.filter((t) => t.find.test(text)).slice(0, count);
+
+/** Everything in the news feeds from the last five days: the reader's own outlets, then the rest, newest first. */
 export function recentHeadlines() {
   const items = ['wire', 'news', 'labPosts'].flatMap((k) => (getState(k).data ? mergeFeeds(getState(k).data, 5) : []));
-  return items.sort((a, b) => b.ts - a.ts);
+  return items.sort((a, b) => isMine(b.source) - isMine(a.source) || b.ts - a.ts);
 }
 
 /** AI terms used in recent headlines, rarest first, each with the newest headline that uses it. */
@@ -56,6 +61,7 @@ export function deskPanel(currentBriefing) {
     block.setNote(`${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`);
     const event = EVENT && { id: EVENT.id, done: Boolean(done[EVENT.id]) };
     block.draw([picks, decode(headlines), daily?.move, event], ([chosen, words]) => [
+      aiNote(),
       event && h('button', { class: `pickcard event${event.done ? ' done' : ''}`, type: 'button', 'data-lesson': EVENT.id, onclick: () => openLesson(EVENT.id) },
         h('div', { class: 'meta' }, h('b', {}, `Current event, ${shortDate(EVENT.date)}`), h('span', {}, `${EVENT.minutes} min`)),
         h('h3', {}, EVENT.title), h('p', {}, EVENT.hook)),
@@ -71,7 +77,7 @@ export function deskPanel(currentBriefing) {
           h('summary', {}, h('strong', {}, w.term), h('span', {}, w.means)),
           h('div', {}, w.why && h('p', {}, w.why), h('p', {}, 'Seen in: ', extLink(w.url, { class: 'inline-link' }, w.title), ` (${w.source})`),
             w.lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => openLesson(w.lesson) }, 'Open the lesson'))))),
-      daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
+      daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, EDITION.store ? 'Try this today' : 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
     ]);
   }
   onWritten(async () => {

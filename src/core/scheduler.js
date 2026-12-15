@@ -22,11 +22,17 @@ export async function loadCache() {
   return cached;
 }
 
-export function define({ key, ttl, fetch, onDemand = false }) {
+/**
+ * `valid(data)` says whether saved data has the shape this version draws. Saved data that does not
+ * (from an older version, or damaged) is treated as missing and fetched again.
+ */
+export function define({ key, ttl, fetch, onDemand = false, valid = () => true }) {
   if (resources.has(key)) return resources.get(key).state;
-  const entry = cached.get(key);
+  const saved = cached.get(key);
+  const entry = saved && valid(saved.data) ? saved : null;
   resources.set(key, {
     key,
+    valid,
     ttl: typeof ttl === 'function' ? ttl : () => ttl,
     fetch,
     users: onDemand ? 0 : 1, // refreshes while above zero
@@ -48,7 +54,7 @@ export const allStates = () => [...resources].map(([key, r]) => [key, r.state]);
 export function subscribe(key, fn) {
   const r = resources.get(key);
   r.listeners.add(fn);
-  fn(r.state);
+  try { fn(r.state); } catch (err) { console.error(`[${key}]`, err); }
   return () => r.listeners.delete(fn);
 }
 
@@ -70,7 +76,7 @@ const notify = (r) => r.listeners.forEach((fn) => {
 });
 
 function adopt(r, entry) {
-  if (entry.fetchedAt <= r.state.fetchedAt) return;
+  if (entry.fetchedAt <= r.state.fetchedAt || !r.valid(entry.data)) return;
   r.state = { data: entry.data, fetchedAt: entry.fetchedAt, error: null, failedAt: 0 };
   r.failures = 0;
   r.nextTry = 0;
@@ -87,7 +93,8 @@ export function patch(key, change) {
   notify(r);
 }
 
-const isFresh = (r) => r.state.fetchedAt > 0 && Date.now() - r.state.fetchedAt < r.ttl(r.state);
+// Data that came back with some sources missing counts as fresh only for a short while.
+const isFresh = (r) => r.state.fetchedAt > 0 && Date.now() - r.state.fetchedAt < (r.state.data?.failed?.length ? Math.min(RETRY_BASE, r.ttl(r.state)) : r.ttl(r.state));
 
 async function run(r) {
   // If another tab is already fetching this, skip: its result arrives through storage.
@@ -118,7 +125,11 @@ function refreshIfDue(r) {
   if (Date.now() < r.nextTry || isFresh(r)) return;
   r.running = run(r)
     .catch((err) => console.error(`[${r.key}]`, err))
-    .finally(() => { r.running = null; });
+    .finally(() => {
+      r.running = null;
+      // The connection came back while this run was failing: try again now.
+      if (r.retryAfterRun) { r.retryAfterRun = false; r.nextTry = 0; refreshIfDue(r); }
+    });
 }
 
 const tick = () => resources.forEach(refreshIfDue);
@@ -131,7 +142,7 @@ export function start() {
   });
   document.addEventListener('visibilitychange', tick);
   window.addEventListener('online', () => {
-    resources.forEach((r) => { r.nextTry = 0; });
+    resources.forEach((r) => { r.nextTry = 0; r.retryAfterRun = Boolean(r.running); });
     tick();
   });
   setInterval(tick, TICK);

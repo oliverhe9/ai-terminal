@@ -1,11 +1,16 @@
 // Pieces shared by every page.
+import { EDITION } from '../../config/edition.js';
 import { extLink, h, svg } from '../lib/dom.js';
 import { timeAgo } from '../lib/format.js';
-import { newYork } from '../core/market.js';
+import { here, newYork } from '../core/market.js';
 import { isNew } from '../core/visits.js';
 import { isMajor } from '../lib/breaking.js';
+import { isMine } from '../lib/rank.js';
+import { getPref, setPref } from '../core/prefs.js';
 
-const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: EDITION.store ? undefined : 'America/New_York' });
+/** The day headings follow New York, or the reader's own time zone in the public version. */
+export const dayKey = (ts) => (EDITION.store ? here(ts) : newYork(ts)).date;
 const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 const ago = (ts, now) => {
@@ -20,6 +25,9 @@ export function refreshAges() {
   const now = Date.now();
   for (const el of document.querySelectorAll('[data-ts]')) el.textContent = el.dataset.short ? timeAgo(+el.dataset.ts, now) : (el.dataset.before ?? '') + ago(+el.dataset.ts, now);
 }
+
+/** Shown with everything the AI wrote, in the public version. */
+export const aiNote = (before = '') => EDITION.store && h('p', { class: 'ai-note' }, before, 'Written by AI from public sources. It can be wrong. Not investment advice.');
 
 /** A row of mutually exclusive text buttons. `options` is [{ id, label }]. */
 export function choice(label, options, selected, onPick) {
@@ -58,14 +66,17 @@ export function renderStatus(el, ...states) {
   }
 }
 
+/** Shown until a panel's first data arrives. */
+const skeleton = () => h('div', { class: 'skeleton', role: 'status', 'aria-label': 'Loading' }, Array.from({ length: 6 }, () => h('span')));
+
 /**
  * A panel: a title bar and a body that scrolls. `area` names its place in the page grid.
  * Several can share one frame; see tabbed().
  */
-export function createBlock({ title, note, tools, area = '', waiting = 'Loadingâ€¦' }) {
+export function createBlock({ title, note, tools, area = '', waiting }) {
   const status = h('span', { class: 'status' });
   const noteEl = h('span', { class: 'note' }, note);
-  const body = h('div', { class: 'body' }, h('p', { class: 'empty' }, waiting));
+  const body = h('div', { class: 'body' }, waiting ? h('p', { class: 'empty' }, waiting) : skeleton());
   const extras = h('div', { class: 'push' }, status, tools);
   let drawn = '';
   return {
@@ -76,7 +87,13 @@ export function createBlock({ title, note, tools, area = '', waiting = 'Loadingâ
       return this.frame;
     },
     setNote: (text) => { noteEl.textContent = text; },
-    setStatus: (...states) => renderStatus(status, ...states),
+    setStatus: (...states) => {
+      renderStatus(status, ...states);
+      // Nothing has ever loaded and the sources fail: say so instead of loading forever.
+      if (body.querySelector('.skeleton') && states.every((s) => !s.data) && states.some((s) => s.error)) {
+        body.replaceChildren(h('p', { class: 'empty', role: 'status' }, navigator.onLine ? 'This could not be loaded. The source did not answer as expected. Trying again automatically.' : 'This could not be loaded. You seem to be offline. Trying again automatically.'));
+      }
+    },
     /** Redraws only if `data` changed, so reading is never interrupted. */
     draw(data, build) {
       const signature = JSON.stringify(data);
@@ -84,23 +101,43 @@ export function createBlock({ title, note, tools, area = '', waiting = 'Loadingâ
       const before = new Set([...body.querySelectorAll('a.row')].map((a) => a.href));
       drawn = signature;
       body.replaceChildren(...[build(data)].flat(Infinity).filter(Boolean));
+      // A panel with nothing to tab to must still be scrollable from the keyboard.
+      if (body.querySelector('a, button, input, textarea, summary, [tabindex]')) body.removeAttribute('tabindex'); else body.tabIndex = 0;
       if (before.size) for (const a of body.querySelectorAll('a.row')) if (!before.has(a.href)) a.classList.add('arrived');
     },
   };
 }
 
+let frames = 0;
 /** One panel frame holding several blocks as tabs. Returns { el, show(index) }. */
-export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 } = {}) {
-  const tabs = blocks.map((b, i) => h('button', { class: 'tab', type: 'button', role: 'tab', onclick: () => show(i) }, b.title));
+export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0, remember = '' } = {}) {
+  const id = `panel-${++frames}`;
+  const tabs = blocks.map((b, i) => h('button', { class: 'tab', type: 'button', role: 'tab', id: `${id}-tab-${i}`, 'aria-controls': `${id}-${i}`, onclick: () => show(i) }, b.title));
+  blocks.forEach((b, i) => {
+    for (const [k, v] of Object.entries({ id: `${id}-${i}`, role: 'tabpanel', 'aria-labelledby': `${id}-tab-${i}` })) b.body.setAttribute(k, v);
+  });
   function show(at) {
     blocks.forEach((b, i) => {
       tabs[i].setAttribute('aria-selected', String(i === at));
+      tabs[i].tabIndex = i === at ? 0 : -1; // Tab enters the row once; the arrow keys move along it
       b.body.hidden = b.extras.hidden = i !== at;
     });
+    if (remember) setPref(`tab:${remember}`, at);
+    blocks[at].onShow?.();
   }
-  show(first);
+  const list = h('div', { class: 'tablist', role: 'tablist', 'aria-label': label, onkeydown: (e) => {
+    const from = tabs.indexOf(e.target);
+    const to = { ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (from < 0 || to === undefined) return;
+    e.preventDefault();
+    const at = (to + tabs.length) % tabs.length;
+    show(at);
+    tabs[at].focus();
+  } }, tabs);
+  const saved = remember ? getPref(`tab:${remember}`, first) : first;
+  show(Number.isInteger(saved) && saved >= 0 && saved < blocks.length ? saved : first);
   const el = h('section', { class: `panel ${area}`, 'aria-label': label },
-    h('header', { class: 'bar', role: 'tablist' }, tabs, blocks.map((b) => b.extras)), blocks.map((b) => b.body));
+    h('header', { class: 'bar' }, list, blocks.map((b) => b.extras)), blocks.map((b) => b.body));
   return { el, show };
 }
 
@@ -111,20 +148,20 @@ export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 }
 export function story(item, { summary = false, extra = null, clock = false } = {}) {
   const n = item.also?.length ?? 0;
   const when = { class: 'time', title: new Date(item.ts).toLocaleString() };
-  return extLink(item.url, { class: `row${isNew(item) ? ' new' : ''}${clock && (n || isMajor(item)) ? ' big' : ''}` },
+  return extLink(item.url, { class: `row${isNew(item) ? ' new' : ''}${isMine(item.source) ? ' mine' : ''}${clock && (n || isMajor(item)) ? ' big' : ''}` },
     h('div', { class: 'when' },
       clock ? h('time', when, item.dateOnly ? '' : clockTime.format(item.ts)) : h('time', { ...when, 'data-ts': item.ts, 'data-short': 1 }, timeAgo(item.ts)),
       h('i', { title: [item.source, ...(item.also ?? []).map((x) => x.source)].join(', ') }, item.source.replace(/\.com$/, ''), n > 0 && ` +${n}`)),
     h('div', {}, extra, h('span', { class: 'headline' }, item.title), summary && item.summary && h('p', {}, item.summary)));
 }
 
-/** The New York day of an article. Some sources give a date without a time. */
-const dayOf = (item) => (item.dateOnly ? new Date(item.ts).toISOString().slice(0, 10) : newYork(item.ts).date);
+/** The day of an article. Some sources give a date without a time. */
+const dayOf = (item) => (item.dateOnly ? new Date(item.ts).toISOString().slice(0, 10) : dayKey(item.ts));
 
 /** Articles newest first, under a heading for each New York day. */
 export function timeline(items, options = () => ({}), first = 40) {
-  const today = newYork(Date.now()).date;
-  const yesterday = newYork(Date.now() - 86_400_000).date;
+  const today = dayKey(Date.now());
+  const yesterday = dayKey(Date.now() - 86_400_000);
   const rows = (list, before) => list.flatMap((item, i) => {
     const day = dayOf(item);
     const last = i ? list[i - 1] : before;
@@ -133,14 +170,23 @@ export function timeline(items, options = () => ({}), first = 40) {
   });
   const sorted = [...items].sort((a, b) => dayOf(b).localeCompare(dayOf(a)) || b.ts - a.ts);
   if (sorted.length <= first) return rows(sorted);
-  const button = h('button', { class: 'more', type: 'button', onclick: () => button.replaceWith(...rows(sorted.slice(first), sorted[first - 1]).filter(Boolean)) }, `Show ${sorted.length - first} more`);
+  const button = h('button', { class: 'more', type: 'button', onclick: () => reveal(button, rows(sorted.slice(first), sorted[first - 1]).filter(Boolean)) }, `Show ${sorted.length - first} more`);
   return [rows(sorted.slice(0, first)), button];
+}
+
+/** Puts the rest of a list where its button was, and moves focus to the first new row. */
+function reveal(button, added) {
+  button.replaceWith(...added);
+  const first = added.find((el) => el.matches('a, button')) ?? added[0];
+  if (!first) return;
+  if (!first.matches('a, button')) first.tabIndex = -1;
+  first.focus();
 }
 
 /** A list that starts short and can be expanded. */
 export function expandable(items, row, first = 10) {
   if (items.length <= first) return items.map(row);
-  const button = h('button', { class: 'more', type: 'button', onclick: () => button.replaceWith(...items.slice(first).map(row)) }, `Show ${items.length - first} more`);
+  const button = h('button', { class: 'more', type: 'button', onclick: () => reveal(button, items.slice(first).map(row)) }, `Show ${items.length - first} more`);
   return [...items.slice(0, first).map(row), button];
 }
 

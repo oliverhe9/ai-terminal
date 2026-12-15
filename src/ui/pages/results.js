@@ -17,7 +17,7 @@ const METRICS = [
   ['Free cash flow', 'money', (r) => r.cashFlow - r.capex],
 ];
 const quarterName = (iso) => monthOf(iso).replace(' 20', ' ’');
-const dash = () => h('td', { class: 'num quiet' }, '—');
+const dash = () => h('td', { class: 'num quiet' }, 'n/a');
 
 /** "+21%", "+140 bps", or "n/m" when the base is not positive. */
 function changeCell(now, then, kind) {
@@ -34,7 +34,7 @@ export function resultsTable(fin) {
   const yearly = fin.period === 'year';
   const columns = [latest, previous, yearAgo].filter(Boolean);
   const show = (v, kind) => {
-    if (!Number.isFinite(v)) return '—';
+    if (!Number.isFinite(v)) return 'n/a';
     if (kind === 'share') return `${v.toFixed(1)}%`;
     if (kind === 'eps') return `${v < 0 ? '−' : ''}${symbolOf(fin.currency)}${Math.abs(v).toFixed(2)}`;
     return money(v, fin.currency);
@@ -51,7 +51,7 @@ export function resultsTable(fin) {
 export function revenueBars(fin) {
   const rows = fin.rows.filter((r) => r.revenue > 0).slice(-9);
   const max = Math.max(...rows.map((r) => r.revenue));
-  return h('div', { class: 'bars', title: `Revenue by ${fin.period}` }, rows.map((r) => h('div', { title: `Revenue, period ended ${longDate(r.end)}` },
+  return h('div', { class: 'bars', role: 'figure', 'aria-label': `Revenue by ${fin.period}, oldest first`, title: `Revenue by ${fin.period}` }, rows.map((r) => h('div', { title: `Revenue, period ended ${longDate(r.end)}` },
     money(r.revenue, fin.currency), h('i', { style: `height:${(r.revenue / max * 60).toFixed(1)}%` }), fin.period === 'year' ? r.end.slice(0, 4) : quarterName(r.end))));
 }
 
@@ -62,7 +62,7 @@ const range = ([low, high]) => (low === high ? `~${money(low)}` : `${money(low)}
 /** Revenue guidance against actuals, read from the company's releases. Updates itself. */
 export function trackTable(record) {
   return h('table', { class: 'data' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'Quarter'), h('th', { class: 'num' }, 'Revenue guide'), h('th', { class: 'num' }, 'Actual'), h('th', { class: 'num' }, 'vs. mid'), h('th', {}, ''))),
+    h('thead', {}, h('tr', {}, h('th', {}, 'Quarter'), h('th', { class: 'num' }, 'Revenue guide'), h('th', { class: 'num' }, 'Actual'), h('th', { class: 'num' }, 'vs. mid'), h('th', {}, 'Result'))),
     h('tbody', {}, record.map((r) => {
       const mid = (r.guide[0] + r.guide[1]) / 2;
       const gap = growth(r.actual ?? NaN, mid);
@@ -77,7 +77,7 @@ export function trackTable(record) {
 /** Guidance against actuals from a written brief, for companies whose releases cannot be scored. */
 export function writtenTable(past, explain) {
   return h('table', { class: 'data' },
-    h('thead', {}, h('tr', {}, ['Period', 'Guide', 'Actual', ''].map((t) => h('th', {}, t)))),
+    h('thead', {}, h('tr', {}, ['Period', 'Guide', 'Actual', 'Result'].map((t) => h('th', {}, t)))),
     h('tbody', {}, past.map((p) => h('tr', {}, h('td', { class: 'text' }, p.period), h('td', { class: 'text' }, explain(p.said)), h('td', { class: 'text' }, explain(p.actual)), verdict(p.result)))));
 }
 

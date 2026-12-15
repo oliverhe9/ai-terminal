@@ -36,7 +36,7 @@ const story = (title, source, hoursAgo = 0, url = `https://${source}.com/${hours
 
 test('dedupe merges one story from several outlets and prefers the publisher link', () => {
   const out = dedupe([
-    story('OpenAI raises $40 billion in new funding round', 'CNBC', 0, 'https://news.google.com/x'),
+    story('OpenAI raises $40 billion in new funding round', 'CNBC', 0, 'https://finance.yahoo.com/x'),
     story('OpenAI raises $40 billion in a funding round led by SoftBank', 'TechCrunch', 2),
     story('Nvidia unveils a new data center chip', 'Ars', 3),
   ]);
@@ -67,7 +67,7 @@ test('topics match whole words only', () => {
 test('percent change and formatting', () => {
   assert.equal(formatPct(pctChange(127.53, 125.57)), '+1.56%');
   assert.equal(formatPct(pctChange(90, 100)), '−10.00%');
-  assert.equal(formatPct(pctChange(90, undefined)), '—');
+  assert.equal(formatPct(pctChange(90, undefined)), 'n/a');
   assert.equal(timeAgo(0), '');
   assert.equal(timeAgo(1e12 - 3 * HOUR, 1e12), '3h');
 });
@@ -242,8 +242,10 @@ test('daily picks cover each track, mix levels and skip finished lessons', () =>
   for (let day = 0; day < 30; day++) {
     const picks = choosePicks(LESSONS, tracks, {}, [], day).map((id) => LESSONS.find((l) => l.id === id));
     assert.deepEqual(picks.map((p) => p.track), tracks);
-    assert.equal(picks.filter((p) => p.level === 1).length, 1);
+    assert.ok(picks.every((p) => p.level === 1), 'a beginner gets the foundations first');
   }
+  const basics = Object.fromEntries(LESSONS.filter((l) => l.level === 1).map((l) => [l.id, '2026-12-01']));
+  assert.ok(choosePicks(LESSONS, tracks, basics, [], 0).every((id) => LESSONS.find((l) => l.id === id).level === 2));
   const [first] = choosePicks(LESSONS, tracks, {}, [], 0);
   assert.ok(!choosePicks(LESSONS, tracks, { [first]: '2026-12-13' }, [], 0).includes(first));
   assert.equal(streak({ a: '2026-12-12', b: '2026-12-11', c: '2026-12-09' }, new Date(2026, 11, 13)), 2);
@@ -297,4 +299,104 @@ test('lessons have their extra depth, and a bad current-event lesson is rejected
   const { lesson } = WRITTEN.daily;
   if (!lesson) return;
   for (const broken of [{ links: [] }, { date: 'soon' }, { tasks: [] }, { example: { title: 'x' } }]) assert.ok(problems('daily', { ...WRITTEN.daily, lesson: { ...lesson, ...broken } }).length);
+});
+
+test('outlets the reader can open win ties, not bigger news', () => {
+  const now = Date.now();
+  const item = (title, source, hours) => ({ title, source, url: `https://x.com/${source}/${hours}`, ts: now - hours * HOUR, category: 'news' });
+  const merged = dedupe([item('Nvidia partner cuts financing for China chip purchases', 'Bloomberg', 1), item('Key Nvidia China partner cuts financing for chip purchases', 'Financial Times', 2)]);
+  assert.deepEqual([merged.length, merged[0].source, merged[0].also[0].source], [1, 'Financial Times', 'Bloomberg']);
+  const ranked = rankStories([item('OpenAI signs a data center lease', 'CNBC', 1), item('OpenAI signs a large data center lease in Ohio', 'Financial Times', 2)], { now });
+  assert.deepEqual(ranked.map((i) => i.source), ['Financial Times', 'CNBC']);
+  const big = { ...item('Nvidia reinstates its CEO', 'Bloomberg', 1), also: [{}, {}] };
+  assert.equal(rankStories([item('Ada eyes growth in AI customer service', 'Globe & Mail', 1), big], { now })[0].source, 'Bloomberg');
+  assert.equal(rankStories([item('Canada\'s best credit cards', 'Globe & Mail', 1)], { now }).length, 0);
+});
+
+test('the filings check asks only for stale companies, oldest first, a batch at a time', async () => {
+  const { staleCompanies } = await import('../providers/filings.js');
+  const now = 1_800_000_000_000;
+  const list = [{ ticker: 'A' }, { ticker: 'B' }, { ticker: 'C' }];
+  const prev = { companies: { A: { at: now - 1000 }, B: { at: now - 9000 } } };
+  assert.deepEqual(staleCompanies(list, prev, 5000, 10, now).map((c) => c.ticker), ['C', 'B']);
+  assert.deepEqual(staleCompanies(list, prev, 5000, 1, now).map((c) => c.ticker), ['C']);
+  assert.equal(staleCompanies(list, null, 5000, 10, now).length, 3);
+});
+
+test('every lesson pattern in use is accepted, and slow ones are refused', async () => {
+  const { safePattern } = await import('../src/lib/content.js');
+  for (const l of WRITTEN.lessons.lessons) assert.ok(safePattern(l.news), l.news);
+  assert.ok(safePattern(WRITTEN.daily.lesson?.news ?? 'x'));
+  for (const bad of ['.*.*.*.*Z', 'a*a*a*b', '(a+)+b', '(?:\\w|.)*$', 'x{1,5000}', 'x{3,}y*z+', 'a'.repeat(300)]) assert.equal(safePattern(bad), false, bad);
+});
+
+test('the public version asks only for the sites it uses', async () => {
+  const manifest = JSON.parse(readFileSync(new URL('../store/manifest.json', import.meta.url)));
+  const allowed = manifest.host_permissions.map((p) => p.replace('/*', ''));
+  const policy = manifest.content_security_policy.extension_pages;
+  const connect = policy.match(/connect-src 'self' ([^;]+)/)[1].split(' ');
+  assert.deepEqual([...connect].sort(), [...allowed].sort());
+  assert.doesNotMatch(policy, /unsafe|\*|http:/);
+  assert.match(policy, /frame-src https:\/\/www\.tradingview-widget\.com;/); // the only page it may show in a frame
+  assert.deepEqual(manifest.permissions, ['storage', 'search']); // search: only when the reader chooses a web search
+  const { FAST_FEEDS, LAB_FEEDS, NEWS_FEEDS } = await import('../store/config/feeds.js');
+  for (const f of [...FAST_FEEDS, ...LAB_FEEDS, ...NEWS_FEEDS]) assert.ok(allowed.includes(new URL(f.url).origin), f.url);
+});
+
+test('the public version is nobody\'s in particular and sends nothing while you type', async () => {
+  const { EDITION } = await import('../store/config/edition.js');
+  assert.deepEqual(EDITION, { store: true, prices: false, widgets: true, pressSearch: false, webSearch: true, name: '' });
+  const { searchStocks } = await import('../store/providers/search.js');
+  assert.deepEqual(await searchStocks('anything'), []);
+});
+
+test('a lesson pattern that could freeze the page is refused', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/lessons.json', import.meta.url)));
+  assert.deepEqual(problems('lessons', data), []);
+  data.lessons[0].news = '(a+)+$';
+  assert.equal(problems('lessons', data).length, 1);
+});
+
+test('nothing can contact Google, which would block the reader from Google Search', async () => {
+  const { getText } = await import('../src/core/http.js');
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked += 1; return new Response('ok'); };
+  try {
+    for (const url of ['https://news.google.com/rss/search?q=ai', 'https://www.google.com/', 'https://google.ca/', 'https://www.google.co.uk/', 'https://fonts.googleapis.com/x']) {
+      await assert.rejects(getText(url), /not allowed/);
+    }
+    assert.equal(asked, 0);
+    assert.equal(await getText('https://deepmind.google/blog/rss.xml'), 'ok');
+  } finally { globalThis.fetch = real; }
+  for (const file of ['../manifest.json', '../store/manifest.json']) {
+    const { host_permissions: hosts } = JSON.parse(readFileSync(new URL(file, import.meta.url)));
+    assert.ok(hosts.every((x) => !/google\.com/.test(x)));
+  }
+});
+
+test('a site that asks us to slow down is left alone', async () => {
+  const { getText } = await import('../src/core/http.js');
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked += 1; return new Response('', { status: 429 }); };
+  try {
+    await assert.rejects(getText('https://busy.example/feed'), /429/);
+    await assert.rejects(getText('https://busy.example/feed'), /Waiting/);
+    assert.equal(asked, 1);
+  } finally { globalThis.fetch = real; }
+});
+
+test('SEC closing prices: dates, splits and file names', async () => {
+  const { adjustSplits, fileNames, joinCloses, parseCloses, tradingDayBefore, unzipText } = await import('../src/lib/closes.js');
+  assert.equal(tradingDayBefore('2026-11-27', ['2026-11-26']), '2026-11-25');
+  assert.equal(tradingDayBefore('2026-11-16', []), '2026-11-13');
+  const text = 'SETTLEMENT DATE|CUSIP|SYMBOL|QUANTITY (FAILS)|DESCRIPTION|PRICE\n20261103|67066G104|NVDA|10|NVIDIA CORP|180.50\n20261104|67066G104|NVDA|10|NVIDIA CORP|.\n20261104|X|OTHER|1|X|5\nTrailer record count 3';
+  assert.deepEqual(parseCloses(text, ['NVDA'], []), { NVDA: [['2026-11-02', 180.5]] });
+  assert.deepEqual(joinCloses([['2026-11-02', 1]], [['2026-11-01', 2], ['2026-11-02', 3]]), [['2026-11-01', 2], ['2026-11-02', 3]]);
+  assert.deepEqual(adjustSplits([['a', 1000], ['b', 101], ['c', 103]]).map((x) => Math.round(x[1])), [100, 101, 103]);
+  assert.deepEqual(adjustSplits([['a', 162], ['b', 125]]), [['a', 162], ['b', 125]]);
+  assert.deepEqual(fileNames(Date.UTC(2026, 11, 17), 3), ['202611b', '202611a', '202610b']);
+  assert.deepEqual(fileNames(Date.UTC(2026, 11, 16), 2), ['202611a', '202610b']);
+  await assert.rejects(unzipText(new Uint8Array(40)), /zip/);
 });
