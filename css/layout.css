@@ -75,7 +75,8 @@ body {
   .tabs { flex-wrap: wrap; }
   .tabs button { min-height: 28px; }
   .indices { flex-wrap: wrap; }
-  .side { margin: 0 var(--gap); max-height: 320px; }
+  .side { order: 2; margin: 0 var(--gap) var(--gap); max-height: 320px; }
+  .page { order: 1; }
   .side-scroll { display: block; }
   .side .stock, .side .segment-head { min-height: 24px; max-height: none; }
   .page { margin: 0 var(--gap) var(--gap); overflow: visible; }

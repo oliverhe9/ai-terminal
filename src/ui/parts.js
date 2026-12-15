@@ -91,7 +91,7 @@ export function createBlock({ title, note, tools, area = '', waiting }) {
       renderStatus(status, ...states);
       // Nothing has ever loaded and the sources fail: say so instead of loading forever.
       if (body.querySelector('.skeleton') && states.every((s) => !s.data) && states.some((s) => s.error)) {
-        body.replaceChildren(h('p', { class: 'empty', role: 'status' }, 'This could not be loaded. Check your connection. Trying again automatically.'));
+        body.replaceChildren(h('p', { class: 'empty', role: 'status' }, navigator.onLine ? 'This could not be loaded. The source did not answer as expected. Trying again automatically.' : 'This could not be loaded. You seem to be offline. Trying again automatically.'));
       }
     },
     /** Redraws only if `data` changed, so reading is never interrupted. */

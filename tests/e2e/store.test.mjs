@@ -259,3 +259,33 @@ test('finishing a lesson marks it in the list at once', async () => {
   await p.evaluate(() => localStorage.clear());
   await p.close();
 });
+
+test('at 200% zoom the chosen page comes first, and topic filters stay inside their panel', async () => {
+  const p = await run.newTab();
+  await p.setViewport({ width: 640, height: 400, deviceScaleFactor: 2 });
+  await openTab(p, 'Learn AI');
+  const order = await p.evaluate(() => [document.querySelector('#page').getBoundingClientRect().top, document.querySelector('#watchlist').getBoundingClientRect().top]);
+  assert.ok(order[0] < order[1], `page at ${order[0]}, list at ${order[1]}`);
+  assert.ok(order[0] < 400, 'the page starts on screen');
+  for (const width of [1280, 1366, 1440, 1920]) {
+    await p.setViewport({ width, height: 800 });
+    await openTab(p, 'Home');
+    await press(p, '.news .tab', 'Top news');
+    const cut = await p.evaluate(() => [...document.querySelectorAll('.news .bar .pick button')].filter((b) => {
+      const bar = b.closest('.bar').getBoundingClientRect(); const r = b.getBoundingClientRect();
+      return r.right > bar.right + 1 || r.bottom > bar.bottom + 1;
+    }).map((b) => b.textContent));
+    assert.deepEqual(cut, [], `cut off at ${width}`);
+  }
+  await p.close();
+});
+
+test('a second Escape clears the search box', async () => {
+  const p = await run.newTab();
+  await p.focus('#find input');
+  await p.keyboard.type('gpu');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  assert.equal(await p.$eval('#find input', (i) => i.value), '');
+  await p.close();
+});

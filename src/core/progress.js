@@ -12,6 +12,7 @@ export const answersFor = (id) => load().answers?.[id] ?? {};
 export function saveAnswer(id, index, value) {
   const all = load().answers ?? {};
   save({ answers: { ...all, [id]: { ...all[id], [index]: value } } });
+  globalThis.dispatchEvent?.(new Event('answer-saved'));
 }
 
 /** Days in a row with a finished lesson, ending today or yesterday. */

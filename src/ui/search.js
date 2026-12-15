@@ -83,8 +83,8 @@ export function setupSearch() {
         addVisitor(s.ticker, s.name);
         go({ page: 'company', id: s.ticker, name: s.name });
       }, h('b', {}, s.ticker), h('span', { class: 'grow' }, s.name), h('span', { class: 'quiet' }, s.exchange)))),
-      ...group('Articles', found.articles.map((a) => hit(() => open(a.url, '_blank', 'noopener'), h('span', { class: 'grow' }, a.title), h('span', { class: 'quiet' }, a.source)))),
       ...group('Glossary', found.terms.map((g) => hit(() => go({ page: 'library', id: g.term }), h('span', { class: 'grow' }, h('strong', {}, g.term), `: ${g.means}`)))),
+      ...group('Articles', found.articles.map((a) => hit(() => open(a.url, '_blank', 'noopener'), h('span', { class: 'grow' }, a.title), h('span', { class: 'quiet' }, a.source)))),
       ...group('Reading list', found.reading.map((r) => hit(() => open(r.url, '_blank', 'noopener'), h('span', { class: 'grow' }, r.title), h('span', { class: 'quiet' }, r.note)))),
       ...group('News', !EDITION.pressSearch ? [] : [hit(() => go({ page: 'search', id: input.dataset.q }), h('span', { class: 'grow' }, `Search trusted news for “${input.dataset.q}”`))]),
       // Only this sends what was typed anywhere, and only when chosen: to the reader's default search engine.
@@ -114,6 +114,7 @@ export function setupSearch() {
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
+      if (list.hidden && input.value) { input.value = ''; input.dispatchEvent(new Event('input')); }
       close();
     } else if (!list.hidden && hits.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();

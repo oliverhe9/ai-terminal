@@ -2,7 +2,7 @@
 
 Read `SWARM_AUDIT_PROMPT.md` first, then `docs/PROJECT_MAP.md`. All work is on the branch `launch-polish`.
 
-**Current step:** 4, fresh QA, then the final zip and SUMMARY.md.
+**Current step:** done. Final zip built and checked; see SUMMARY.md.
 **Restart:** none scheduled.
 
 ## Done

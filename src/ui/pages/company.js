@@ -77,12 +77,13 @@ function pricePanel(ticker, page) {
     chart ??= priceChart(canvas, { onPastEdge: widen });
     let placed = false;
     stop = follow(defineChart(ticker, range), (state) => {
-      block.setStatus(state);
+      // A company with no SEC price file yet is not an outage; the chart says so in words.
+      block.setStatus(/No closing prices/.test(state.error) ? { ...state, error: null } : state);
       // While a longer range loads, the old one stays up.
       const waiting = !state.data && view !== 'fit' && !state.error;
       canvas.style.visibility = state.data || waiting ? '' : 'hidden';
       message.hidden = Boolean(state.data) || waiting;
-      message.textContent = /No closing prices/.test(state.error) ? 'The SEC has not published prices for this company yet' : state.error ? 'Chart not available right now' : 'Loading chart';
+      message.textContent = /No closing prices/.test(state.error) ? 'The SEC has not published prices for this company yet.' : state.error ? 'Chart not available right now' : 'Loading chart';
       if (!state.data) return;
       const { points, base, sinceListing, meta } = state.data;
       chart.draw(state.data, placed ? null : view);
@@ -254,7 +255,7 @@ export function companyPage({ id: ticker }, brief) {
     const best = rankStories(state.data, { perOutlet: 2 }).slice(0, 4);
     const rest = state.data.filter((i) => !best.includes(i));
     news.draw(state.data, () => (state.data.length ? [best.length > 0 && h('h3', { class: 'sub group' }, 'Most relevant'), ...best.map((s) => story(s)),
-      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty(EDITION.pressSearch ? 'No recent articles from trusted outlets.' : `No headline has named ${company.name} lately. The Filings tab has its latest reports.`)));
+      h('h3', { class: 'sub group' }, 'Newest first'), ...expandable(rest, (s) => story(s), 25)] : empty(EDITION.pressSearch ? 'No recent articles from trusted outlets.' : `None of the headlines loaded so far names ${company.name}.`)));
   };
   let following = false;
   const drawFilings = (state) => {

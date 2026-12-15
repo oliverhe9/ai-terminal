@@ -85,7 +85,9 @@ export async function learnPage({ id }) {
     h('div', { class: 'callout' }, h('b', {}, EDITION.store ? 'Say it in a meeting' : 'Say it in the room'), lesson.say),
     h('div', { class: 'callout' }, h('b', {}, EDITION.store ? 'Where non-engineers help' : 'Your edge without code'), lesson.edge)));
 
-  const work = createBlock({ title: 'Exercises', note: `${lesson.tasks.length} to do` });
+  const left = () => lesson.tasks.filter((t, i) => answersFor(lesson.id)[i] == null || answersFor(lesson.id)[i] === '').length;
+  const work = createBlock({ title: 'Exercises', note: done[lesson.id] ? 'Done' : `${left()} to do` });
+  addEventListener('answer-saved', () => work.setNote(done[lesson.id] ? 'Done' : left() ? `${left()} to do` : 'All answered'));
   const next = LESSONS.find((l) => picks.includes(l.id) && l !== lesson && !done[l.id]) ?? LESSONS.find((l) => l !== lesson && !done[l.id]);
   const nextLink = () => (next ? h('button', { class: 'inline-link', type: 'button', onclick: () => go({ page: 'learn', id: next.id }) }, `Next: ${next.title}`) : 'That was the last one.');
   const complete = h('button', {
@@ -95,6 +97,7 @@ export async function learnPage({ id }) {
       dispatchEvent(new Event('lesson-done'));
       complete.replaceWith(h('p', {}, h('strong', { class: 'up' }, 'Done. '), nextLink()));
       done[lesson.id] = true;
+      work.setNote('Done');
       list.setNote(progress());
       list.body.querySelectorAll(`[data-lesson="${CSS.escape(lesson.id)}"] .mark`).forEach((m) => { m.classList.add('done'); m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Done'); });
     },

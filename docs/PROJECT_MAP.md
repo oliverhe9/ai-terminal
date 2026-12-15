@@ -14,7 +14,7 @@ One codebase, two versions:
 |---|---|---|
 | Frame | `newtab.html`, `src/main.js`, `src/ui/masthead.js`, `search.js`, `watchlist.js` | Greeting, tabs, search, market status; 30 companies by segment with the next results date; followed companies on top |
 | Home | `src/ui/pages/today.js`, `src/ui/desk.js` | Tabs: Briefing, Top news, Prices (TradingView), Filings (SEC), Earnings dates. Tabs: AI labs, Papers, Hacker News. Learn AI panel |
-| Learn AI | `src/ui/pages/learn.js` | 26 lessons and one on a current event, with exercises; progress is saved |
+| Learn AI | `src/ui/pages/learn.js` | 27 lessons and one on a current event, with exercises; progress is saved |
 | AI labs | `src/ui/pages/labs.js` | Labs' own posts; headlines by lab |
 | Library | `src/ui/pages/library.js` | Glossary, reading list, Hacker News, papers |
 | Company | `src/ui/pages/company.js`, `results.js` | AI-written note, SEC results, balance sheet, guide vs. actual, release, TradingView chart, SEC closes, news, filings, related |

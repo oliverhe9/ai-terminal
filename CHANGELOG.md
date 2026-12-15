@@ -45,3 +45,10 @@ First public version. Decisions are in `PROGRESS.md`; the plain-English report i
 **Tooling**
 - `npm run verify`: lint, logic tests, store build, 17 browser tests with every source mocked, Lighthouse.
 - `scripts/build-listing.mjs` draws the icons and promo art; `scripts/take-screenshots.mjs` takes the store screenshots.
+
+**From the final QA pass**
+- At 200% zoom or in a narrow window, the chosen page comes before the company list.
+- Topic filters move to a second line instead of being cut off.
+- The Exercises count follows the answers; a long name no longer breaks the masthead.
+- Honest messages when sources fail; a company with no SEC prices yet is not shown as an outage.
+- A second Escape clears the search box; glossary results come before articles.

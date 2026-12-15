@@ -2,7 +2,7 @@
 
 ## Is it ready?
 
-Yes, with two screenshots still to take. The store version is in `dist/ai-terminal-store-1.0.0.zip` (built from the branch `launch-polish`). It passes every check I could run. That means 38 logic tests and 17 browser tests that load the real extension in Chrome with every source faked: first run, every page, all 30 companies, failing and garbage sources, hostile text, damaged saved data, offline, several tabs, and Delete my data. It also means no accessibility problems found by axe in either theme, Lighthouse 100 for accessibility and for best practices on every page, a clean lint, and a check that calls every live source. A fresh tester who saw only the project map and the built extension went through it last; their findings are at the end.
+Yes, with two screenshots still to take. The store version is in `dist/ai-terminal-store-1.0.0.zip` (built from the branch `launch-polish`). It passes every check I could run. That means 38 logic tests and 19 browser tests that load the real extension in Chrome with every source faked: first run, every page, all 30 companies, failing and garbage sources, hostile text, damaged saved data, offline, several tabs, and Delete my data. It also means no accessibility problems found by axe in either theme, Lighthouse 100 for accessibility and for best practices on every page, a clean lint, and a check that calls every live source. A fresh tester who saw only the project map and the built extension went through it last. They found seven problems, the worst being that at 200% zoom the company list hid the page you had just opened. All seven are fixed and the checks were run again.
 
 Whether it gets the Featured badge is Google's call, made by people. The things they say they look for are in place: one clear purpose, a listing that matches the product, permissions it uses, a privacy policy that matches what it does, accessibility, and polish.
 
@@ -37,3 +37,9 @@ Whether it gets the Featured badge is Google's call, made by people. The things 
 - How it behaves with thousands of real readers. The request numbers are estimates from one browser.
 - TradingView's frames with a live connection in the automated tests; they were checked by hand and in the screenshots.
 - Screen readers by ear. The checks are automated (axe, Lighthouse) plus keyboard tests.
+
+## Known small things left
+
+- If TradingView's site is down while you are online, its frame shows Chrome's grey error page. The extension cannot see inside the frame to replace it.
+- Very long headlines are not shortened.
+- Search ranks short queries such as "a" in list order, not by how well they match.
