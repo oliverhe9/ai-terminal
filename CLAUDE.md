@@ -10,7 +10,7 @@ Chrome extension (Manifest V3) that replaces the New Tab page with an AI industr
 
 ## Two versions
 - This folder is the owner's **personal version**. The **store version** is the same code with the files in `store/` laid over it. `EDITION` (`config/edition.js`) says what each can do.
-- The store version must never contact Yahoo, or an outlet whose terms do not allow public use, and must never send typed text anywhere. Read a source's terms before adding it to `store/config/feeds.js`.
+- The store version must never contact Yahoo, or an outlet whose terms do not allow public use, and must never send typed text anywhere, except a web search the reader explicitly picks in the search box (`EDITION.webSearch`), which goes through `chrome.search` to their own default engine. The owner's mandate of 14 December 2026 added it, because Google requires a New Tab page's search to respect the default engine. Read a source's terms before adding it to `store/config/feeds.js`.
 - Its charts and quotes are TradingView's widgets in frames (`src/ui/tradingview.js`), which `EDITION.widgets` turns off. Keep their logo and credit. Load the frame address, never their script. `exchange` in `config/companies.js` must be right for each company.
 - `store/providers/stocks.js` reads SEC closing prices from the fails-to-deliver files, for the "SEC closes" tab. The watchlist shows no prices.
 - Its content policy forbids inline styles, so set styles through `h()` or the CSSOM.
