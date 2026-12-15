@@ -1,4 +1,5 @@
 // The AI desk on the home page: today's three lessons, and the AI terms in today's headlines.
+import { EDITION } from '../../config/edition.js';
 import { GLOSSARY } from '../../config/glossary.js';
 import { mergeFeeds } from '../../providers/feeds.js';
 import { doneLessons, picksFor, streak } from '../core/progress.js';
@@ -73,7 +74,7 @@ export function deskPanel(currentBriefing) {
           h('summary', {}, h('strong', {}, w.term), h('span', {}, w.means)),
           h('div', {}, w.why && h('p', {}, w.why), h('p', {}, 'Seen in: ', extLink(w.url, { class: 'inline-link' }, w.title), ` (${w.source})`),
             w.lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => openLesson(w.lesson) }, 'Open the lesson'))))),
-      daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
+      daily?.move && h('div', { class: 'pad' }, h('h3', { class: 'sub' }, EDITION.store ? 'Try this today' : 'Add value without code'), h('p', { class: 'prose' }, daily.move)),
     ]);
   }
   onWritten(async () => {

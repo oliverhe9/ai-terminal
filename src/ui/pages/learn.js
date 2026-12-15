@@ -1,4 +1,5 @@
 // The curriculum: choose a lesson on the left, read it in the middle, work through it on the right.
+import { EDITION } from '../../../config/edition.js';
 import { answersFor, doneLessons, finish, picksFor, saveAnswer, streak } from '../../core/progress.js';
 import { loadLessons } from '../../core/written.js';
 import { extLink, h } from '../../lib/dom.js';
@@ -78,8 +79,8 @@ export async function learnPage({ id }) {
     lesson.wrong && [h('h2', { class: 'sub' }, 'What people get wrong'), h('p', {}, lesson.wrong)],
     h('h2', { class: 'sub' }, 'Vocabulary'), h('dl', { class: 'terms' }, lesson.terms.map(([t, d]) => h('div', {}, h('dt', {}, t), h('dd', {}, d)))),
     related.length > 0 && [h('h2', { class: 'sub' }, 'In the news now'), h('ul', { class: 'points' }, related.map((i) => h('li', {}, extLink(i.url, { class: 'inline-link' }, i.title), ` ${i.source}`)))],
-    h('div', { class: 'callout' }, h('b', {}, 'Say it in the room'), lesson.say),
-    h('div', { class: 'callout' }, h('b', {}, 'Your edge without code'), lesson.edge)));
+    h('div', { class: 'callout' }, h('b', {}, EDITION.store ? 'Say it in a meeting' : 'Say it in the room'), lesson.say),
+    h('div', { class: 'callout' }, h('b', {}, EDITION.store ? 'Where non-engineers help' : 'Your edge without code'), lesson.edge)));
 
   const work = createBlock({ title: 'Exercises', note: `${lesson.tasks.length} to do` });
   const next = LESSONS.find((l) => picks.includes(l.id) && l !== lesson && !done[l.id]) ?? LESSONS.find((l) => l !== lesson && !done[l.id]);

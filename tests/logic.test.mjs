@@ -313,6 +313,13 @@ test('outlets the reader can open win ties, not bigger news', () => {
   assert.equal(rankStories([item('Canada\'s best credit cards', 'Globe & Mail', 1)], { now }).length, 0);
 });
 
+test('a lesson pattern that could freeze the page is refused', async () => {
+  const { safePattern } = await import('../src/lib/content.js');
+  for (const l of WRITTEN.lessons.lessons) assert.ok(safePattern(l.news), l.news);
+  assert.ok(safePattern(WRITTEN.daily.lesson?.news ?? 'x'));
+  for (const bad of ['.*.*.*.*Z', 'a*a*a*b', '(a+)+b', '(?:\\w|.)*$', 'x{1,5000}', 'x{3,}y*z+', 'a'.repeat(300)]) assert.equal(safePattern(bad), false, bad);
+});
+
 test('the public version asks only for the sites it uses', async () => {
   const manifest = JSON.parse(readFileSync(new URL('../store/manifest.json', import.meta.url)));
   const allowed = manifest.host_permissions.map((p) => p.replace('/*', ''));

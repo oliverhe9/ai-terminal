@@ -18,7 +18,7 @@ export const SEGMENTS = [
 
 export const COMPANIES = [
   { ticker: 'NVDA', cik: 1045810, name: 'NVIDIA', segment: 'semis', match: /\bnvidia/i, about: 'Designs the GPUs, networking and software that most AI models are trained and run on.' },
-  { ticker: 'AMD', cik: 2488, name: 'AMD', segment: 'semis', about: 'CPUs and Instinct AI accelerators; the main merchant GPU alternative to NVIDIA.' },
+  { ticker: 'AMD', cik: 2488, name: 'AMD', segment: 'semis', about: 'CPUs and Instinct AI accelerators; the main alternative to NVIDIA’s GPUs for companies buying chips.' },
   { ticker: 'AVGO', cik: 1730168, name: 'Broadcom', segment: 'semis', about: 'Co-designs custom AI chips for hyperscalers and makes data center switching silicon.' },
   { ticker: 'TSM', exchange: 'NYSE', cik: 1046179, name: 'TSMC', segment: 'semis', match: /\btsmc\b|taiwan semi/i, about: 'The foundry that manufactures most leading-edge AI chips.' },
   { ticker: 'ASML', cik: 937966, name: 'ASML', segment: 'semis', about: 'Sole supplier of the EUV lithography machines needed for leading-edge chips.' },
@@ -76,6 +76,6 @@ export const LABS = [
   { id: 'cohere', name: 'Cohere', match: /\bCohere\b/, about: 'Toronto-based lab building models for enterprise and government. Private.' },
   { id: 'ssi', name: 'Safe Superintelligence', match: /Superintelligence|\bSSI\b|Sutskever/, exclude: /net worth|how to buy|leave openai/i, about: "Ilya Sutskever's research lab, focused only on safe superintelligence. Private." },
   { id: 'perplexity', name: 'Perplexity', match: /\bPerplexity\b/, about: 'AI answer engine and the Comet browser. Private.' },
-  { id: 'databricks', name: 'Databricks', match: /Databricks/, about: 'Data and AI platform built around the lakehouse. Private.' },
+  { id: 'databricks', name: 'Databricks', match: /Databricks/, about: 'Data and AI platform that stores company data and runs AI on it. Private.' },
   { id: 'scale', name: 'Scale AI', match: /\bScale AI\b/, exclude: /\b(to|you|can|we|they|firms|companies|enterprises|teams|helps?|and|how|leaders|banks)\s+scale ai\b|^scale ai (across|in|with|from|adoption|projects|pilots|safely|without)\b/i, about: 'Data labeling and evaluation for AI training; Meta holds a large stake. Private.' },
 ];

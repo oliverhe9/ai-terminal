@@ -23,7 +23,7 @@ export const GLOSSARY = [
   ai('GPU', 'A chip that does thousands of simple sums at once. It trains and runs most AI.', 'The biggest single cost in AI infrastructure.', 'compute-power', ['GPUs']),
   ai('Hallucination', 'A confident answer that is wrong.', 'It can be managed but not removed, so design for who catches it.', 'hallucination', ['hallucinations', 'hallucinate']),
   ai('HBM', 'High-bandwidth memory, stacked beside an AI chip to feed it data.', 'Often the real bottleneck, and few companies make it.', 'compute-power', ['high-bandwidth memory']),
-  ai('Hyperscaler', 'One of the few giant cloud companies: Amazon, Microsoft, Google, Meta, Oracle.', 'Their capital spending drives most AI hardware sales.', 'stack', ['hyperscalers']),
+  ai('Hyperscaler', 'One of the few giant companies that build data centers at vast scale: Amazon, Microsoft, Google, Meta, Oracle.', 'Their capital spending drives most AI hardware sales.', 'stack', ['hyperscalers']),
   ai('Inference', 'Running a trained model to get an answer.', 'It recurs with every use, so it becomes the larger bill for a popular product.', 'training-inference'),
   ai('Interconnect', 'The links that let many chips work as one.', 'If chips wait on each other, expensive hardware sits idle.', 'compute-power', ['interconnects', 'NVLink']),
   ai('Latency', 'How long a user waits for a response.', 'Voice and coding tools succeed or fail on it.', 'latency-caching'),
