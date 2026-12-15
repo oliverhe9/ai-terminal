@@ -11,13 +11,12 @@ export async function fetchWritten(prev) {
     try {
       const data = await getJSON(`${SETTINGS.contentUrl}${name}.json`);
       const bad = problems(name, data);
-      if (bad.length) throw new Error(bad.slice(0, 3).join('; '));
-      out[name] = data;
-    } catch (err) {
-      console.warn(`[written content] ${name}: ${err.message}`);
-      out.failed.push(name);
-      if (prev?.[name]) out[name] = prev[name];
-    }
+      if (!bad.length) { out[name] = data; return; }
+      // A bad update is worth a warning. Being offline is not: the packaged copy is shown.
+      console.warn(`[written content] ${name}: ${bad.slice(0, 3).join('; ')}`);
+    } catch { /* offline or blocked */ }
+    out.failed.push(name);
+    if (prev?.[name]) out[name] = prev[name];
   }));
   if (out.failed.length === CONTENT.length) throw new Error('GitHub could not be read');
   return out;

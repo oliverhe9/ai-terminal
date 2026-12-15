@@ -1,12 +1,15 @@
 {
   "name": "ai-terminal",
-  "version": "3.3.0",
+  "version": "3.4.2",
   "private": true,
   "description": "AI industry dashboard for Chrome's New Tab page. No build step and no dependencies to install.",
   "type": "module",
   "scripts": {
     "check": "node scripts/check-sources.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "lint": "eslint .",
+    "test:browser": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "verify": "npm run lint && npm test && node scripts/build-store.mjs && npm run test:browser"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

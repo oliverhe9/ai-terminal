@@ -86,7 +86,13 @@ export function createBlock({ title, note, tools, area = '', waiting }) {
       return this.frame;
     },
     setNote: (text) => { noteEl.textContent = text; },
-    setStatus: (...states) => renderStatus(status, ...states),
+    setStatus: (...states) => {
+      renderStatus(status, ...states);
+      // Nothing has ever loaded and the sources fail: say so instead of loading forever.
+      if (body.querySelector('.skeleton') && states.every((s) => !s.data) && states.some((s) => s.error)) {
+        body.replaceChildren(h('p', { class: 'empty', role: 'status' }, 'This could not be loaded. Check your connection. Trying again automatically.'));
+      }
+    },
     /** Redraws only if `data` changed, so reading is never interrupted. */
     draw(data, build) {
       const signature = JSON.stringify(data);

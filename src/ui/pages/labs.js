@@ -20,6 +20,7 @@ function mentions() {
     const total = named.reduce((n, r) => n + r.items.length + 1, 0);
     const first = named.filter((r) => { const here = left < total / 2; left += r.items.length + 1; return here; });
     [first, named.slice(first.length)].forEach((rows, n) => blocks[n].draw([rows, n && quiet], () => [
+      !n && !rows.length && h('p', { class: 'empty' }, 'No headlines about the labs have loaded yet.'),
       ...rows.flatMap((r) => [h('button', { class: 'more lab-head', type: 'button', onclick: () => openLab(r) }, h('b', { class: 'tick' }, r.name), ` ${r.ticker ?? 'private'}`), ...r.items.map((i) => story(i))]),
       n > 0 && quiet.length > 0 && h('p', { class: 'empty' }, `No recent mentions: ${quiet.map((r) => r.name).join(', ')}.`)]));
   });
