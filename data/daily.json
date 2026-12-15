@@ -1,71 +1,67 @@
 {
-  "updated": "2026-12-14T22:00:00-05:00",
+  "updated": "2026-12-15T07:15:00-05:00",
   "items": [
     {
-      "headline": "OpenAI ships GPT-6.3 Astra, 24 days after 6.2, at unchanged prices",
-      "what": "Released December 11 in ChatGPT, Codex and the API. API pricing is flat at $8 per million input tokens and $40 per million output tokens (a token is a word fragment). It is the first OpenAI model to take in audio and on-screen user actions, runs 25% faster, and Plus, Pro and Business users get 3x the usage. Altman said people disliked parts of 6.2.",
-      "why": "Flat price with 3x usage and a faster model is a cost cut per task for customers and lower gross margin per query for OpenAI unless inference costs fell too, which Altman says they did. Pressure on Anthropic and Google to answer on price or speed. Launch benchmarks are vendor-reported.",
+      "headline": "Oracle beats guide, but FCF is negative $24.4B and RPO slips to $638B",
+      "what": "Fiscal Q2 revenue rose 38% to $22.1B against a 30% to 34% guide, and cloud infrastructure grew 146% to $10.0B. RPO (contracted revenue not yet recognized) fell to $638B from $664B in August despite $42B of new infrastructure contracts, and missed a $692B consensus. Capex was $30.8B and FCF negative $24.4B. FY27 capex is guided to $90B to $95B, and management says it is fully funded through fiscal 2030 apart from refinancing.",
+      "why": "Growth is running ahead of plan, but the cash cost is larger than the quarter's operating cash flow of $6.4B, and debt is near $135B per CNBC. The backlog dip is the number to watch: it shows contracts being removed, partly tied to a US rule on access to AI computing power, per the CFO. FCF is guided to about negative $5B in 2H FY27.",
       "links": [
         {
-          "title": "Fortune: the launch",
-          "url": "https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/"
-        }
-      ]
-    },
-    {
-      "headline": "Anthropic raises two risk ratings and delays its next training run to January",
-      "what": "A December update to its August Risk Report moves catastrophic misalignment risk from very low to low, and automated AI R&D risk from low to uncertain. Both changes trace to Model 7, still internal, which one write-up says showed a 2.17x speed-up on an internal capability index. Pretraining of the next frontier model slips to January. Anthropic is testing a 14-day hold before researchers use new models for capabilities work. This comes from coverage of the report, not the report itself.",
-      "why": "Labs are now self-imposing gates that cost calendar time. A later training start pushes back the next model and the compute orders behind it. Amodei repeated the safety message on 60 Minutes on Sunday, naming Nvidia and Meta leaders as needing to take it more seriously.",
-      "links": [
-        {
-          "title": "AI Weekly: the update",
-          "url": "https://aiweekly.co/alerts/anthropic-lifts-misalignment-risk-to-low-delays-pretraining"
+          "title": "CNBC: results and call",
+          "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html"
         },
         {
-          "title": "CNBC: Amodei on 60 Minutes",
-          "url": "https://www.cnbc.com/2026/12/13/anthropic-dario-amodei-ai-safety.html"
+          "title": "Stock Titan: results release",
+          "url": "https://www.stocktitan.net/news/ORCL/oracle-announces-strong-q2-results-beating-revenue-guidance-by-6g7trb5eb9z1.html"
         }
       ]
     },
     {
-      "headline": "Nscale pauses Anthropic’s West Virginia campus over financing",
-      "what": "Construction is on hold until full project financing closes, which Nscale expects in Q1 2027. Anthropic had planned to spend up to $45B on NVIDIA capacity there. Nscale also has about $2.54B of equipment lease commitments with Dell’s finance arm.",
-      "why": "The constraint on AI capacity is shifting from chips to credit. Suppliers with neocloud exposure (DELL, SMCI, VRT) now carry customer financing risk, while clouds that fund themselves gain leverage.",
+      "headline": "Nvidia reportedly halts China shipments of four export-compliant chips",
+      "what": "CNBC, citing sources, reports Nvidia told customers it is suspending four products including the L20, RTX Pro 5000 and RTX Pro 6000D, and has cancelled planned December shipments of the RTX Pro 5500. Reported orders from ByteDance, Alibaba and Tencent for more than 3 million RTX Pro 5500 cards, worth over $35B, are now in question. No official reason was given.",
+      "why": "These are chips designed to pass US export rules, so this is a self-imposed cut, not a ban. It lands as US scrutiny of Nvidia's China business grows, including a bill filed by Senator Hawley. Nvidia's guide already assumes no China data center sales, so the exposure is to the smaller product lines. This is a report from unnamed sources; Nvidia has not confirmed it in the coverage read.",
       "links": [
         {
-          "title": "TechCrunch",
-          "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/"
-        },
-        {
-          "title": "Reuters via The Star",
-          "url": "https://www.thestar.com.my/tech/tech-news/2026/12/12/dell-shares-slide-as-nscale-financing-woes-put-ai-data-center-project-on-hold"
+          "title": "AI Weekly: summary with CNBC and Reuters links",
+          "url": "https://aiweekly.co/alerts/nvidia-halts-china-shipments-of-four-export-compliant-ai-chips"
         }
       ]
     },
     {
-      "headline": "Broadcom lifts its fiscal 2027 AI revenue target to $125B",
-      "what": "Up from about $115B in September. It guided next quarter to roughly $38.7B, against LSEG consensus of $37.21B, with about $26B from AI semis. The target rests on four customers taking custom chips to high volume.",
-      "why": "Evidence that the largest labs are committing to their own silicon. More of the work goes to the foundry that makes custom chips, and less to off-the-shelf GPUs. Concentration is the risk.",
+      "headline": "FT: Nvidia gave Amazon 364 days to pay and Meta 90 days",
+      "what": "Per the Financial Times as relayed by Investing.com, Nvidia offered extended payment terms to some large customers. Amazon has 364 days on deliveries under a contract signed this year. Nvidia booked the sales as 2026 revenue, receivables more than doubled, and days sales outstanding rose to 64 from 51 between January and October. No Nvidia comment was included.",
+      "why": "Long terms mean revenue is recognized now and cash arrives later, so Nvidia is partly financing its customers' buildouts. It supports revenue but ties up cash and adds credit exposure to its largest buyers. It also fits the questions around Nvidia's controls and accounting that are under investigation.",
       "links": [
         {
-          "title": "The Next Platform",
-          "url": "https://www.nextplatform.com/compute/2026/12/11/the-ai-xpu-business-is-still-accelerating-at-broadcom/5315969"
+          "title": "Investing.com citing the FT",
+          "url": "https://www.investing.com/news/stock-market-news/nvidia-offers-amazon-oneyear-payment-window-for-ai-chips-ft-reports-5086436"
         }
       ]
     },
     {
-      "headline": "Micron reports Thursday, December 17, after the close",
-      "what": "Guide was revenue of $61.5B ±$1.5B, non-GAAP EPS of $38.15 ±$1.00 and gross margin of about 86.25%, down from 87.0% in the August quarter. The article gives no consensus estimate.",
-      "why": "The February-quarter guide matters more than the print: management says most 2027 HBM supply is contracted at higher prices, while industry DRAM supply is expected to grow in the low 20s % in 2027 and 2028. It is the next read on memory costs for server makers.",
+      "headline": "CoreWeave closes a $4.3B non-recourse loan at SOFR plus 300 bps",
+      "what": "A delayed-draw term loan (money drawn in stages), arranged by Morgan Stanley and MUFG, maturing December 2032. Repayment comes from cash flows of existing customer contracts. The implied yield is 7.4%, against a 7.9% weighted average cost of debt at the end of Q3. The loan is rated A- by Fitch, Baa1 by Moody's and A (low) by DBRS.",
+      "why": "Debt secured on signed contracts is cheaper than unsecured borrowing, and an investment-grade rating on it shows lenders are underwriting the customers, not CoreWeave itself. Same financing logic as Oracle's debt and Nscale's pause: capacity growth now depends on credit markets.",
       "links": [
         {
-          "title": "Gotrade: guidance and date",
-          "url": "https://www.heygotrade.com/en/news/micron-earnings-preview-revenue-guidance/"
+          "title": "Yahoo Finance: the loan",
+          "url": "https://finance.yahoo.com/technology/ai/articles/coreweave-secures-4-3-billion-162821273.html"
+        }
+      ]
+    },
+    {
+      "headline": "Anthropic signs a 15-year, A$3B+ Sydney data center lease",
+      "what": "Macquarie Technology Group said Anthropic will be sole tenant of its IC3 SuperWest data center, 55 MW in northern Sydney, on a lease of more than A$3B (about US$1.9B) with renewal options.",
+      "why": "A long lease for a local site gives Anthropic capacity in Australia and a fixed multi-year cost. It follows its other capacity commitments, and the Nscale pause shows such projects depend on financing.",
+      "links": [
+        {
+          "title": "Investing.com: the lease",
+          "url": "https://www.investing.com/news/stock-market-news/australias-macquarie-technology-signs-anthropic-lease-for-7095-million-data-centre-5086095"
         }
       ]
     }
   ],
-  "move": "Read Anthropic’s risk-report update and write down, in three lines, what a startup customer would want to know when a lab delays a model: price, timing and safety rules. Founders who can explain that gap are useful in sales and partnerships roles.",
+  "move": "Pick one AI infrastructure company and write three lines: who its biggest customer is, how it pays for capacity (equity, debt or customer prepayments), and what happens if that customer pays late. Today's Oracle, Nvidia and CoreWeave stories all turn on those questions, and founders hiring for finance, partnerships or ops roles value people who can ask them.",
   "lesson": {
     "id": "event-2026-12-13",
     "date": "2026-12-13",

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T22:00:00-05:00",
+  "updated": "2026-12-15T07:15:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -120,6 +120,12 @@
           "what": "Huang’s salary is cut to $1 with no new equity awards.",
           "source": "CNBC",
           "url": "https://www.cnbc.com/2026/12/10/nvidia-huang-pay-cut.html"
+        },
+        {
+          "date": "2026-12-15",
+          "what": "CNBC, citing sources, reports Nvidia is suspending shipments of four China-market chips that comply with US export rules. Separately the FT reports it gave Amazon 364 days to pay for chips. Neither is confirmed by Nvidia in the coverage read.",
+          "source": "CNBC via AI Weekly",
+          "url": "https://aiweekly.co/alerts/nvidia-halts-china-shipments-of-four-export-compliant-ai-chips"
         }
       ]
     },
@@ -1046,33 +1052,48 @@
       ]
     },
     "ORCL": {
-      "written": "2026-12-13",
-      "quarter": "June to August 2026",
-      "covers": "2026-08-31",
-      "source": "https://www.oracle.com/news/announcement/q1fy27-earnings-release-2026-09-10/",
+      "written": "2026-12-15",
+      "quarter": "September to November 2026",
+      "covers": "2026-11-30",
+      "source": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
       "business": "A database company turned AI landlord: it builds giant data centers and rents them to AI labs, OpenAI above all.",
       "summary": [
-        "Revenue rose 30% to $19.3B. Its cloud infrastructure business more than doubled to $7.4B.",
-        "RPO stands at $664B. Funding is the issue: FCF was negative $5B in the quarter, and it raised $20B of equity."
+        "Revenue rose 38% to $22.1B and cloud infrastructure rose 146% to $10.0B. Both beat guide.",
+        "RPO fell to $638B from $664B, below the $692B consensus. FCF was negative $24.4B on $30.8B of capex, and debt is near $135B."
       ],
       "drivers": [
-        "More of the AI data centers it is building came online.",
-        "It signed over $30B of new AI contracts in the quarter."
+        "Capacity came online earlier than planned, which also pulled capex forward.",
+        "$42B of new infrastructure contracts, including Google and Meta. Oracle will offer Google's TPUs and Google will use Oracle's GPUs.",
+        "Raised $20B in the quarter: about $10B of equity at $116 a share and $10B of senior notes."
       ],
       "meaning": [
-        "Counterparty risk: the thesis relies on customers such as OpenAI paying for commitments years out.",
-        "The equity raise funds the buildout but dilutes holders."
+        "Demand is not the issue. The CFO says some contracts tied to a US rule on access to AI computing power were removed, which cut RPO.",
+        "Non-GAAP EPS of $2.04 includes a $2.7B pre-tax gain on the sale of its Ampere stake, per CNBC."
       ],
       "watch": [
-        "Its next results, due any day. The last ones are three months old.",
-        "Debt, and whether projects finish on time."
+        "Whether RPO resumes growing, and what share of it is OpenAI.",
+        "Funding: management says it is fully funded through fiscal 2030 apart from refinancing, with no further capital raises planned. FCF guided to about negative $5B in 2H FY27, positive in 2H FY28.",
+        "FY27 capex of $90B to $95B."
       ],
       "guidance": {
         "next": {
-          "period": "September to November 2026",
-          "said": "Revenue growth of 30% to 34%, with cloud up 65% to 71%. At least $90B in revenue for the full fiscal year."
+          "period": "December 2026 to February 2027",
+          "said": "Revenue growth of 36% to 40% in USD (38% to 42% constant currency), cloud up 75% to 81%, non-GAAP EPS of $2.03 to $2.11. Full year revenue above $90B and capex of $90B to $95B."
         },
         "past": [
+          {
+            "period": "Sep–Nov 2026",
+            "said": "Revenue growth of 30% to 34%, cloud up 65% to 71%",
+            "actual": "38%, cloud +80%",
+            "result": "beat",
+            "why": "Cloud infrastructure grew 146% as capacity was delivered early.",
+            "links": [
+              {
+                "title": "CNBC: results",
+                "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html"
+              }
+            ]
+          },
           {
             "period": "Jun–Aug 2026",
             "said": "Revenue growth of 27% to 29%",
@@ -1091,18 +1112,18 @@
       "changes": [
         {
           "topic": "RPO",
-          "before": "$455B a year ago",
-          "now": "$664B."
+          "before": "$664B in August",
+          "now": "$638B."
         },
         {
           "topic": "Quarterly capex",
-          "before": "$8.5B a year ago",
-          "now": "$28.5B."
+          "before": "$28.5B in the prior quarter",
+          "now": "$30.8B."
         },
         {
-          "topic": "Deferred revenue",
-          "before": "$15.4B in May",
-          "now": "$30.8B. Larger upfront payments."
+          "topic": "Free cash flow",
+          "before": "negative $5B in the prior quarter",
+          "now": "negative $24.4B."
         }
       ],
       "related": [
