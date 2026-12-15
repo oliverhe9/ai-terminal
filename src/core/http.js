@@ -51,8 +51,17 @@ async function send(url, timeout = SETTINGS.fetchTimeout) {
   return res;
 }
 
-export const getText = async (url, timeout) => (await request(url, timeout)).text();
-export const getJSON = async (url, timeout) => (await request(url, timeout)).json();
+// A source that sends far more than any feed or filing should is refused rather than parsed.
+// The SEC's company facts for the largest filers run to about 30 MB.
+const MAX_BYTES = 60 * 1024 * 1024;
+async function body(res) {
+  if (Number(res.headers.get('content-length')) > MAX_BYTES) throw new Error(`Response too large: ${res.url}`);
+  const text = await res.text();
+  if (text.length > MAX_BYTES) throw new Error(`Response too large: ${res.url}`);
+  return text;
+}
+export const getText = async (url, timeout) => body(await request(url, timeout));
+export const getJSON = async (url, timeout) => JSON.parse(await body(await request(url, timeout)));
 export const getBytes = async (url, timeout) => new Uint8Array(await (await request(url, timeout)).arrayBuffer());
 
 /** Runs `fn` over `items` a few at a time. Resolves like Promise.allSettled. */

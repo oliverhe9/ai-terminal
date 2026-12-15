@@ -1,0 +1,5 @@
+TradingView Lightweight Charts™
+Copyright (c) 2026 TradingView, Inc. https://www.tradingview.com/
+
+Used unmodified as vendor/lightweight-charts.mjs (v5.4.0), under the Apache License 2.0
+in vendor/lightweight-charts.LICENSE. Charts drawn with it show TradingView's attribution logo.

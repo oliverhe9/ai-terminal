@@ -1,3 +1,5 @@
+import { safeUrl } from './text.js';
+
 /** Creates an element. Strings become text nodes, so feed text can never inject HTML. */
 export function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -22,4 +24,8 @@ export function svg(tag, attrs = {}, ...children) {
 }
 
 /** A link that opens in a new tab. */
-export const extLink = (url, attrs, ...children) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', ...attrs }, ...children);
+/** A link that opens in a new tab. Anything but an http(s) address becomes plain text. */
+export function extLink(url, attrs, ...children) {
+  const href = safeUrl(url);
+  return href ? h('a', { ...attrs, href, target: '_blank', rel: 'noopener noreferrer' }, ...children) : h('span', { class: attrs?.class }, ...children);
+}

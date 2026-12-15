@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T07:20:00-05:00",
+  "updated": "2026-12-14T22:00:00-05:00",
   "items": [
     {
       "headline": "OpenAI ships GPT-6.3 Astra, 24 days after 6.2, at unchanged prices",
@@ -14,7 +14,7 @@
     },
     {
       "headline": "Anthropic raises two risk ratings and delays its next training run to January",
-      "what": "A December update to its August Risk Report moves catastrophic misalignment risk from very low to low, and automated AI R&D risk from low to uncertain. Both changes trace to Model 7, still internal, which one write-up says showed a 2.17x speed-up on an internal capability index. Pretraining of the next frontier model slips to January. Anthropic is testing a 14-day hold before researchers use new models for capabilities work. Secondary coverage; I did not read Anthropic’s document.",
+      "what": "A December update to its August Risk Report moves catastrophic misalignment risk from very low to low, and automated AI R&D risk from low to uncertain. Both changes trace to Model 7, still internal, which one write-up says showed a 2.17x speed-up on an internal capability index. Pretraining of the next frontier model slips to January. Anthropic is testing a 14-day hold before researchers use new models for capabilities work. This comes from coverage of the report, not the report itself.",
       "why": "Labs are now self-imposing gates that cost calendar time. A later training start pushes back the next model and the compute orders behind it. Amodei repeated the safety message on 60 Minutes on Sunday, naming Nvidia and Meta leaders as needing to take it more seriously.",
       "links": [
         {
@@ -45,7 +45,7 @@
     {
       "headline": "Broadcom lifts its fiscal 2027 AI revenue target to $125B",
       "what": "Up from about $115B in September. It guided next quarter to roughly $38.7B, against LSEG consensus of $37.21B, with about $26B from AI semis. The target rests on four customers taking custom chips to high volume.",
-      "why": "Evidence that the largest labs are committing to their own silicon. Positive for TSM, and a share question for NVDA. Concentration is the risk.",
+      "why": "Evidence that the largest labs are committing to their own silicon. More of the work goes to the foundry that makes custom chips, and less to off-the-shelf GPUs. Concentration is the risk.",
       "links": [
         {
           "title": "The Next Platform",
@@ -55,7 +55,7 @@
     },
     {
       "headline": "Micron reports Thursday, December 17, after the close",
-      "what": "Guide was revenue of $61.5B ±$1.5B, non-GAAP EPS of $38.15 ±$1.00 and gross margin of about 86.25%, down from 87.0% in the August quarter. The article gives no consensus; other previews cited in search put it near $61.8B.",
+      "what": "Guide was revenue of $61.5B ±$1.5B, non-GAAP EPS of $38.15 ±$1.00 and gross margin of about 86.25%, down from 87.0% in the August quarter. The article gives no consensus estimate.",
       "why": "The February-quarter guide matters more than the print: management says most 2027 HBM supply is contracted at higher prices, while industry DRAM supply is expected to grow in the low 20s % in 2027 and 2028. It is the next read on memory costs for server makers.",
       "links": [
         {

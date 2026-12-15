@@ -13,10 +13,12 @@ Built from `store/` by `scripts/build-store.mjs`. Manifest V3, two permissions (
 
 | Data | Where | How long |
 |---|---|---|
-| Optional name, followed companies and view choices (`prefs`) | `localStorage` | Until deleted in Settings or the extension is removed |
+| Optional name, followed companies, theme, open tabs, whether the welcome note was closed, and other view choices (`prefs`) | `localStorage` | Until deleted in Settings or the extension is removed |
 | Lessons done and exercise answers (`learning`) | `localStorage` | The same |
 | Time of the last visit (`visit`) | `localStorage` | The same |
 | Sites that asked us to slow down (`pause:*`) | `localStorage` | Ignored after 30 minutes |
+| A note that old Google News links were removed once (`no-google`) | `localStorage` | Until deleted in Settings or the extension is removed |
+| The format of saved content (`cache-format`) | `chrome.storage.local` | The same; older content is fetched again when it changes |
 | Downloaded content (`cache:*`) | `chrome.storage.local` | Until replaced or deleted. Company pages opened: dropped once 3 days old, when a new tab opens |
 | Pages visited inside the terminal | Tab history | Until the tab closes |
 

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T23:59:00-05:00",
+  "updated": "2026-12-14T22:00:00-05:00",
   "tracks": {
     "models": "How models work",
     "build": "How AI products get built",
@@ -2466,7 +2466,7 @@
       "track": "business",
       "level": 1,
       "minutes": 25,
-      "title": "Getting hired: your AI portfolio",
+      "title": "Showing what you can do with AI",
       "hook": "Startups cannot verify “passionate about AI”. They can verify things you made. Build the proof.",
       "news": "hiring|jobs?\\b|talent|layoff|startup|workers|careers?|skills",
       "read": [
@@ -2537,7 +2537,7 @@
         }
       ],
       "say": "“I used your product for a week and tested it on 30 real examples. Can I show you the three places where it broke?”",
-      "edge": "This whole lesson is your edge. Do the teardown this week and you are ahead of most applicants.",
+      "edge": "Do one teardown this week. It is the strongest proof you can show, and few applicants have one.",
       "example": {
         "title": "A one-page teardown that gets a reply",
         "steps": [
