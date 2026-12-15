@@ -217,3 +217,45 @@ test('offline, the price frame shows a message instead of Chrome\'s error page',
   await until(p, () => document.querySelector('.price-panel iframe'), 'the frame after reconnecting');
   await p.close();
 });
+
+test('saved data in an old or damaged shape never blanks a page', async () => {
+  const p = await run.newTab();
+  await p.evaluate(async () => {
+    const all = await chrome.storage.local.get(null);
+    const bad = Object.fromEntries(Object.keys(all).filter((k) => k.startsWith('cache:')).map((k, i) => [k, { data: [{}, [], 5, 'x'][i % 4], fetchedAt: Date.now() }]));
+    await chrome.storage.local.set({ ...bad, 'cache:watch': { data: {}, fetchedAt: Date.now() }, 'cache:labNews': { data: {}, fetchedAt: Date.now() } });
+  });
+  const q = await run.newTab();
+  for (const name of ['Home', 'AI labs']) {
+    await openTab(q, name);
+    await until(q, () => document.querySelectorAll('#page .panel').length > 1, `${name} to draw its panels`);
+  }
+  await openCompany(q, 'NVDA');
+  await until(q, () => document.querySelectorAll('#page .panel').length > 1, 'the company page');
+  await p.close(); await q.close();
+});
+
+test('following a company in one tab shows in the others', async () => {
+  const a = await run.newTab();
+  const b = await run.newTab();
+  await a.bringToFront();
+  await openCompany(a, 'PLTR');
+  await press(a, '.company-head button', 'Follow');
+  await b.bringToFront();
+  await until(b, () => /Following\s+PLTR/i.test(document.querySelector('#watchlist').innerText), 'PLTR under Following in the other tab');
+  await b.evaluate(() => localStorage.removeItem('prefs'));
+  await a.close(); await b.close();
+});
+
+test('finishing a lesson marks it in the list at once', async () => {
+  const p = await run.newTab();
+  await openTab(p, 'Learn AI');
+  await p.evaluate(() => document.querySelectorAll('.lesson-list')[1].querySelector('button').click()); // a course lesson, not the current event
+  await wait(400);
+  const before = await textOf(p, '.panel .note');
+  await press(p, 'button', 'Mark lesson done');
+  assert.notEqual(await textOf(p, '.panel .note'), before);
+  assert.ok(await p.$('[aria-current=true] .mark.done'));
+  await p.evaluate(() => localStorage.clear());
+  await p.close();
+});

@@ -327,3 +327,6 @@ table.data tr.ratio td.down, table.data td.down { color: var(--down); }
   .bars i { background: CanvasText; }
   .task .option.right, .task .option.wrong { border-width: 2px; }
 }
+/* A long status shortens instead of pushing the column label onto two lines; its title has the rest. */
+.side-head > * { white-space: nowrap; }
+.side-head .status { flex: 1 1 0; min-width: 0; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; text-align: right; }

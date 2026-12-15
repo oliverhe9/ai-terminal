@@ -29,7 +29,8 @@ async function request(url, timeout) {
     try {
       return await send(url, timeout);
     } catch (err) {
-      if (pause === null || /HTTP 40[04]/.test(err.message)) throw err;
+      // Retry only what may pass a moment later: not a refusal, and not a missing connection.
+      if (pause === null || /HTTP 4\d\d|Waiting before/.test(err.message) || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw err;
       await wait(pause);
     }
   }

@@ -63,7 +63,8 @@ export async function learnPage({ id }) {
   const kind = (l) => (l === EVENT ? `Current event, ${shortDate(l.date)}` : LEVELS[l.level]);
 
   const days = streak();
-  const list = createBlock({ title: 'Lessons', note: `${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}` });
+  const progress = () => `${LESSONS.filter((l) => done[l.id]).length} of ${LESSONS.length} done${days > 1 ? `, ${days} days in a row` : ''}`;
+  const list = createBlock({ title: 'Lessons', note: progress() });
   const row = (l) => h('button', { type: 'button', 'data-lesson': l.id, 'aria-current': l === lesson ? 'true' : null, onclick: () => go({ page: 'learn', id: l.id }) },
     h('span', { class: `mark${done[l.id] ? ' done' : ''}`, 'aria-label': done[l.id] ? 'Done' : null, role: done[l.id] ? 'img' : null }), h('span', {}, l.title, h('small', {}, `${kind(l)}, ${l.minutes} min`)));
   const section = (title, items) => [h('h3', { class: 'sub group' }, title), h('div', { class: 'lesson-list' }, items.map(row))];
@@ -93,6 +94,9 @@ export async function learnPage({ id }) {
       finish(lesson.id);
       dispatchEvent(new Event('lesson-done'));
       complete.replaceWith(h('p', {}, h('strong', { class: 'up' }, 'Done. '), nextLink()));
+      done[lesson.id] = true;
+      list.setNote(progress());
+      list.body.querySelectorAll(`[data-lesson="${CSS.escape(lesson.id)}"] .mark`).forEach((m) => { m.classList.add('done'); m.setAttribute('role', 'img'); m.setAttribute('aria-label', 'Done'); });
     },
   }, 'Mark lesson done');
   const ending = done[lesson.id] ? h('p', {}, h('strong', { class: 'up' }, 'Already done. '), nextLink()) : complete;

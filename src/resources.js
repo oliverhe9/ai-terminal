@@ -52,9 +52,9 @@ export function defineAll() {
   define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });
   define({ key: 'labPosts', ttl: T.labPosts, fetch: fetchLabPosts });
-  define({ key: 'labNews', ttl: localTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
+  define({ key: 'labNews', valid: (d) => isObject(d?.labs), ttl: localTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
-  define({ key: 'watch', ttl: watchTtl, fetch: (prev) => fetchFilingWatch(COMPANIES, prev, { maxAge: watchAge(), batch: 10 }) });
+  define({ key: 'watch', valid: (d) => isObject(d?.companies) && Object.values(d.companies).every((c) => Array.isArray(c?.filings)), ttl: watchTtl, fetch: (prev) => fetchFilingWatch(COMPANIES, prev, { maxAge: watchAge(), batch: 10 }) });
   define({ key: 'written', ttl: T.written, fetch: fetchWritten });
   define({ key: 'discuss', ttl: T.community, fetch: fetchDiscussions });
 }
@@ -75,7 +75,7 @@ export const quoteKey = (ticker) => (visitors.has(ticker) ? `quote:${ticker}` : 
 
 export function defineFilings(ticker) {
   const key = `filings:${ticker}`;
-  define({ key, onDemand: true, ttl: T.filings, fetch: () => fetchFilings(companyFor(ticker)) });
+  define({ key, onDemand: true, valid: (d) => isObject(d) && Array.isArray(d.filings), ttl: T.filings, fetch: () => fetchFilings(companyFor(ticker)) });
   return key;
 }
 
@@ -91,6 +91,8 @@ export function defineChart(ticker, range) {
   return key;
 }
 
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
 /** Every article the feeds have brought in. */
 export const loadedStories = () => ['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60));
 // Picking from what is loaded costs nothing, so it can run often.
@@ -98,13 +100,13 @@ const localTtl = ({ data }) => (Object.keys(data?.labs ?? data ?? {}).length ? 6
 
 export function defineCompanyNews(ticker) {
   const key = `company:${ticker}`;
-  define({ key, onDemand: true, ttl: EDITION.pressSearch ? T.companyNews : localTtl, fetch: (prev) => fetchCompanyNews(companyFor(ticker), loadedStories(), prev) });
+  define({ key, onDemand: true, valid: Array.isArray, ttl: EDITION.pressSearch ? T.companyNews : localTtl, fetch: (prev) => fetchCompanyNews(companyFor(ticker), loadedStories(), prev) });
   return key;
 }
 
 export function defineLabNews(id) {
   const key = `lab:${id}`;
-  define({ key, onDemand: true, ttl: localTtl, fetch: async (prev) => fetchLabNews(LABS.find((l) => l.id === id), loadedStories(), prev ?? []) });
+  define({ key, onDemand: true, valid: Array.isArray, ttl: localTtl, fetch: async (prev) => fetchLabNews(LABS.find((l) => l.id === id), loadedStories(), prev ?? []) });
   return key;
 }
 

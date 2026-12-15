@@ -17,19 +17,25 @@ function widget(kind, title, options) {
   const src = `https://www.tradingview-widget.com/embed-widget/${kind}/?locale=en#${encodeURIComponent(JSON.stringify(settings))}`;
   const box = h('div', { class: 'widget' });
   const frame = () => h('iframe', {
-    title, loading: 'lazy', src, // not requested while its tab is closed
+    title, src,
     sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox', // it may open links, but not move this page
   });
   const offline = () => h('p', { class: 'empty', role: 'status' }, 'Prices need a connection. They will appear when you are back online.');
-  let online = null;
+  // Chrome loads lazy frames in background tabs too, so the frame is made only once the reader
+  // can see it: the tab in front and the panel on screen.
+  let seen = false;
+  let showing = null;
   const show = () => {
-    if (online === navigator.onLine) return;
-    online = navigator.onLine;
-    box.replaceChildren(online ? frame() : offline());
+    const want = !navigator.onLine ? 'offline' : seen && document.visibilityState === 'visible' ? 'frame' : 'wait';
+    if (want === showing || (want === 'wait' && showing === 'frame')) return;
+    showing = want;
+    box.replaceChildren(...(want === 'frame' ? [frame()] : want === 'offline' ? [offline()] : []));
   };
+  new IntersectionObserver((seenNow) => { if (seenNow.some((e) => e.isIntersecting)) { seen = true; show(); } }).observe(box);
   show();
   addEventListener('online', show);
   addEventListener('offline', show);
+  document.addEventListener('visibilitychange', show);
   return box;
 }
 

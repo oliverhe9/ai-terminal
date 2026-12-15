@@ -8,7 +8,7 @@ const emit = () => listeners.forEach((fn) => fn(current()));
 
 export function go(to) {
   const at = current();
-  if (at.page === to.page && at.id === to.id) return;
+  if (at.page === to.page && at.id === to.id) { emit(); return; }
   history.pushState(to, '');
   emit();
 }

@@ -11,4 +11,5 @@ export function toggleFollow(ticker) {
 export function onFollow(fn) {
   fn();
   addEventListener('follow-changed', fn);
+  addEventListener('storage', (e) => { if (e.key === 'prefs' && e.oldValue !== e.newValue) fn(); }); // another tab
 }
