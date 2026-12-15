@@ -81,5 +81,7 @@ body {
   .page { margin: 0 var(--gap) var(--gap); overflow: visible; }
   .grid, .grid.with-head { display: flex; flex-direction: column; height: auto; }
   .company-head { flex-wrap: wrap; height: auto; padding: 8px var(--pad); white-space: normal; }
-  .panel > .bar { flex-wrap: wrap; }
+  .panel > .bar { flex-wrap: wrap; white-space: normal; }
+  .tablist { flex-wrap: wrap; }
+  .company-head .about { white-space: normal; overflow: visible; }
 }

@@ -2,14 +2,15 @@ import { EDITION } from '../config/edition.js';
 import { SETTINGS } from '../config/settings.js';
 import { loadCache, prune, start } from './core/scheduler.js';
 import { startVisit } from './core/visits.js';
-import { addVisitor, defineAll, ON_DEMAND } from './resources.js';
+import { LABS } from '../config/companies.js';
+import { addVisitor, companyFor, defineAll, ON_DEMAND } from './resources.js';
 import { h } from './lib/dom.js';
 import { startLive } from './core/live.js';
 import { setupGreeting } from './ui/live.js';
 import { offerReload } from './ui/update.js';
 import { setupIndices, setupMasthead } from './ui/masthead.js';
 import { refreshAges } from './ui/parts.js';
-import { go, goHome, onNavigate } from './ui/router.js';
+import { go, onNavigate } from './ui/router.js';
 import { setupSearch } from './ui/search.js';
 import { createWatchlist } from './ui/watchlist.js';
 import { todayPage } from './ui/pages/today.js';
@@ -54,6 +55,7 @@ onNavigate(async (at) => {
   open.close();
   const opening = { page: at.page, close() {} };
   open = opening;
+  if (EDITION.store) document.title = titleFor(at); // the personal version keeps Chrome's own "New Tab"
   watchlist?.select(at.page === 'company' ? at.id : null);
   if (at.page in KEPT) {
     built[at.page] ??= await attempt(at.page, KEPT[at.page]) ?? broken();
@@ -79,6 +81,13 @@ onNavigate(async (at) => {
   page.scrollTop = 0;
   keepFocus();
 });
+/** The tab's title: the page, then the product. */
+function titleFor(at) {
+  const TITLES = { today: 'Home', labs: 'AI labs', library: 'Library', settings: 'Settings', learn: 'Learn AI', search: 'Search' };
+  const name = at.page === 'company' ? companyFor(at.id)?.name ?? at.name ?? at.id : at.page === 'lab' ? LABS.find((l) => l.id === at.id)?.name ?? at.id : TITLES[at.page];
+  const product = document.title.split(' · ').at(-1);
+  return at.page === 'today' ? product : `${name} · ${product}`;
+}
 /** Scrolls the glossary to a term chosen in the search, and marks it. */
 function showTerm(term) {
   page.querySelector('.found')?.classList.remove('found');
@@ -92,7 +101,6 @@ function keepFocus() {
   moved = true;
 }
 document.getElementById('skip').addEventListener('click', () => page.focus());
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.target.matches('input, textarea')) goHome(); });
 performance.mark('drawn');
 
 start();

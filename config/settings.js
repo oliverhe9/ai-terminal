@@ -1,4 +1,5 @@
 // Timing, thresholds and calendars. All durations are in milliseconds.
+import { EDITION } from './edition.js';
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
@@ -10,6 +11,7 @@ export const SETTINGS = {
     session: 1 * HOUR,        // today's trading hours from Yahoo
     wire: 45_000,             // fast feeds: CNBC, Bloomberg, WSJ, NYT
     news: 5 * MIN,
+    labPosts: 5 * MIN,
     companyNews: 30 * MIN,
     filings: 30 * MIN,        // one company's SEC numbers, filings and releases
     filingWatch: 5 * MIN,     // new filings across the whole watchlist, on trading days
@@ -18,6 +20,16 @@ export const SETTINGS = {
     papers: 3 * HOUR,
     written: 15 * MIN,        // briefing, company notes and lessons
     longCharts: 1 * HOUR,     // detail charts longer than 1D
+    // The public version asks less often: thousands of readers share these sources' limits.
+    ...(EDITION.store && {
+      filingWatch: 30 * MIN,      // each company, while EDGAR takes filings (6:00 to 22:00 New York, weekdays)
+      filingWatchClosed: 6 * HOUR,
+      news: 15 * MIN,
+      labPosts: 1 * HOUR,       // the labs post a few times a week
+      community: 30 * MIN,
+      papers: 12 * HOUR,        // arXiv announces new papers once a day
+      written: 2 * HOUR,        // rewritten once a day
+    }),
   },
 
   // A new "visit" starts after this much time away. Items published since the end of

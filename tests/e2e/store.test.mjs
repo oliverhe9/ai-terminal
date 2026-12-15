@@ -44,7 +44,7 @@ test('no page is cut off sideways, and the company list fits, at common window s
   await page.setViewport({ width: 1440, height: 800 });
 });
 
-test('axe finds nothing on any page', { todo: 'company rows are under 24 px tall at 1440x800; see PROGRESS.md' }, async () => {
+test('axe finds nothing on any page', async () => {
   for (const name of PAGES) {
     await openTab(page, name);
     await wait(200);
@@ -171,5 +171,49 @@ test('delete my data removes everything', async () => {
   await Promise.all([p.waitForNavigation(), press(p, 'button', 'Delete everything')]);
   await wait(500);
   assert.doesNotMatch(await p.evaluate(() => JSON.stringify(localStorage)), /Sam/);
+  await p.close();
+});
+
+test('a web search goes to the reader\'s own engine, only when chosen', async () => {
+  const p = await run.newTab();
+  await p.evaluate(() => { globalThis.asked = []; chrome.search.query = (q) => { globalThis.asked.push(q); }; });
+  await p.focus('#find input');
+  await p.keyboard.type('quantum chips');
+  await wait(200);
+  assert.deepEqual(await p.evaluate(() => globalThis.asked), []);
+  assert.match(await textOf(p, '#results'), /Search the web for “quantum chips”/);
+  await press(p, '#results .hit', 'Search the web');
+  assert.deepEqual(await p.evaluate(() => globalThis.asked), [{ text: 'quantum chips', disposition: 'CURRENT_TAB' }]);
+  await p.close();
+});
+
+test('the light theme passes axe and keeps its choice', async () => {
+  const p = await run.newTab();
+  await openTab(p, 'Settings');
+  await Promise.all([p.waitForNavigation(), press(p, '.pick button', 'Light')]);
+  await loaded(p);
+  await wait(1500); // the greeting finishes typing
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'light');
+  for (const name of PAGES) {
+    await openTab(p, name);
+    await wait(200);
+    const found = (await violations(p)).filter((v) => !v.startsWith('target-size'));
+    assert.deepEqual(found, [], `${name}, light`);
+    await shot(p, `light-${name.replace(' ', '-').toLowerCase()}`);
+  }
+  await p.evaluate(() => localStorage.removeItem('prefs'));
+  await p.close();
+});
+
+test('offline, the price frame shows a message instead of Chrome\'s error page', async () => {
+  const p = await run.newTab();
+  await p.setOfflineMode(true);
+  await p.evaluate(() => dispatchEvent(new Event('offline')));
+  await openCompany(p, 'AMD');
+  await wait(300);
+  assert.match(await textOf(p, '.price-panel'), /Prices need a connection/);
+  await p.setOfflineMode(false);
+  await p.evaluate(() => dispatchEvent(new Event('online')));
+  await until(p, () => document.querySelector('.price-panel iframe'), 'the frame after reconnecting');
   await p.close();
 });

@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { crc32, deflateRawSync } from 'node:zlib';
 
 const ROOT = new URL('../', import.meta.url);
-const OUT = new URL('dist/store/', ROOT);
+const OUT = new URL(`${process.env.STORE_OUT ?? 'dist/store'}/`, ROOT); // STORE_OUT: build elsewhere, for tests
 const PARTS = ['newtab.html', 'config', 'css', 'data', 'icons', 'providers', 'src', 'vendor'];
 const LEFT_OUT = ['icons/tab.svg'];
 
@@ -13,7 +13,8 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 for (const part of PARTS) cpSync(new URL(part, ROOT), new URL(part, OUT), { recursive: true });
 for (const file of LEFT_OUT) rmSync(new URL(file, OUT));
-cpSync(new URL('store/', ROOT), OUT, { recursive: true, force: true });
+// store/listing holds the store's text and images, which do not belong in the package.
+cpSync(new URL('store/', ROOT), OUT, { recursive: true, force: true, filter: (src) => !/[\\/]store[\\/]listing([\\/]|$)/.test(src) });
 // The personal version borrows Chrome's own tab icon. A public one must not.
 const page = new URL('newtab.html', OUT);
 const html = readFileSync(page, 'utf8').replace('icons/tab.svg', 'icons/icon48.png').replace('<title>New Tab</title>', '<title>AI Terminal</title>');
@@ -21,7 +22,8 @@ writeFileSync(page, html);
 
 const files = readdirSync(OUT, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
   .map((f) => `${f.parentPath}/${f.name}`.replaceAll('\\', '/')).sort();
-const entries = files.map((path) => ({ name: path.slice(path.indexOf('dist/store/') + 11).replace(/^\/+/, ''), data: readFileSync(path) }));
+const base = decodeURIComponent(OUT.pathname).replace(/^\/([a-z]:)/i, '$1');
+const entries = files.map((path) => ({ name: path.slice(path.toLowerCase().indexOf(base.toLowerCase()) + base.length).replace(/^\/+/, ''), data: readFileSync(path) }));
 
 // Nothing may mention a source that the public version does not use.
 const BANNED = /https?:\/\/[^'"`]*(yahoo\.com|news\.google|bloomberg|dowjones|ft\.com|theglobeandmail|anthropic\.com\/news|nytimes)|innerHTML|\beval\(|new Function/i;
@@ -58,4 +60,4 @@ const { version } = JSON.parse(readFileSync(new URL('manifest.json', OUT)));
 const target = new URL(`dist/ai-terminal-store-${version}.zip`, ROOT);
 const file = zip(entries);
 writeFileSync(target, file);
-console.log(`dist/store: ${entries.length} files\ndist/ai-terminal-store-${version}.zip: ${Math.round(file.length / 1024)} KB`);
+console.log(`${process.env.STORE_OUT ?? 'dist/store'}: ${entries.length} files\ndist/ai-terminal-store-${version}.zip: ${Math.round(file.length / 1024)} KB`);

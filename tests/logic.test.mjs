@@ -313,7 +313,17 @@ test('outlets the reader can open win ties, not bigger news', () => {
   assert.equal(rankStories([item('Canada\'s best credit cards', 'Globe & Mail', 1)], { now }).length, 0);
 });
 
-test('a lesson pattern that could freeze the page is refused', async () => {
+test('the filings check asks only for stale companies, oldest first, a batch at a time', async () => {
+  const { staleCompanies } = await import('../providers/filings.js');
+  const now = 1_800_000_000_000;
+  const list = [{ ticker: 'A' }, { ticker: 'B' }, { ticker: 'C' }];
+  const prev = { companies: { A: { at: now - 1000 }, B: { at: now - 9000 } } };
+  assert.deepEqual(staleCompanies(list, prev, 5000, 10, now).map((c) => c.ticker), ['C', 'B']);
+  assert.deepEqual(staleCompanies(list, prev, 5000, 1, now).map((c) => c.ticker), ['C']);
+  assert.equal(staleCompanies(list, null, 5000, 10, now).length, 3);
+});
+
+test('every lesson pattern in use is accepted, and slow ones are refused', async () => {
   const { safePattern } = await import('../src/lib/content.js');
   for (const l of WRITTEN.lessons.lessons) assert.ok(safePattern(l.news), l.news);
   assert.ok(safePattern(WRITTEN.daily.lesson?.news ?? 'x'));

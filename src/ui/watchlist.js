@@ -30,7 +30,8 @@ export function createWatchlist(root, onOpen) {
     const members = COMPANIES.filter((c) => c.segment === s.id);
     const avg = h('span', { class: 'avg flat' });
     const list = h('div', {}, members.map((c) => rows.get(c.ticker).el));
-    const head = h('button', {
+    // The public version shows every company, so its segment names are labels, not switches.
+    const head = EDITION.store ? h('h3', { class: 'segment-head' }, s.name) : h('button', {
       class: 'segment-head', type: 'button', title: 'Show or hide this segment',
       onclick: () => {
         collapsed.has(s.id) ? collapsed.delete(s.id) : collapsed.add(s.id);
@@ -39,6 +40,7 @@ export function createWatchlist(root, onOpen) {
       },
     }, s.name, EDITION.prices && avg);
     const sync = () => {
+      if (EDITION.store) return;
       list.hidden = collapsed.has(s.id);
       head.setAttribute('aria-expanded', String(!list.hidden));
     };
@@ -106,13 +108,17 @@ export function createWatchlist(root, onOpen) {
     renderStatus(status, ...states);
   }
 
-  // Up and Down move between visible rows. Enter opens one, as for any button.
+  // The list is one stop for Tab; Up, Down, Home and End move inside it. Enter opens a row.
+  const visible = () => [...body.querySelectorAll('button')].filter((b) => b.offsetParent);
+  const rove = (to) => body.querySelectorAll('button').forEach((b) => { b.tabIndex = b === to ? 0 : -1; });
   body.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    const visible = [...body.querySelectorAll('button')].filter((b) => b.offsetParent);
-    const next = visible[visible.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1)];
+    const all = visible();
+    const at = all.indexOf(document.activeElement);
+    const next = { ArrowDown: all[at + 1], ArrowUp: all[at - 1], Home: all[0], End: all.at(-1) }[e.key];
     if (next) { e.preventDefault(); next.focus(); }
   });
+  body.addEventListener('focusin', (e) => { if (e.target.matches('button')) rove(e.target); });
+  requestAnimationFrame(() => { if (!body.contains(document.activeElement)) rove(body.querySelector('.selected') ?? visible()[0]); });
 
   /** Without prices, each row shows when the company is likely to report next. */
   function drawDates(state) {
@@ -129,6 +135,9 @@ export function createWatchlist(root, onOpen) {
   for (const p of PERIODS.slice(1)) subscribe(`base:${p}`, () => p === period && draw());
 
   return {
-    select: (ticker) => rows.forEach((r, t) => r.el.classList.toggle('selected', t === ticker)),
+    select: (ticker) => rows.forEach((r, t) => {
+      r.el.classList.toggle('selected', t === ticker);
+      r.el.toggleAttribute('aria-current', t === ticker);
+    }),
   };
 }

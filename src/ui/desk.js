@@ -18,6 +18,9 @@ const AI_TERMS = GLOSSARY.filter((g) => g.ai).map((g) => ({
   ...g, find: new RegExp(`(?<![\\w-])(${[...(EVERYDAY.has(g.term) ? [] : [g.term]), ...(g.also ?? [])].map(escape).join('|')})(?![\\w-])`, 'i'),
 }));
 
+/** The AI terms a piece of text uses, at most `count`. */
+export const termsIn = (text, count = 2) => AI_TERMS.filter((t) => t.find.test(text)).slice(0, count);
+
 /** Everything in the news feeds from the last five days: the reader's own outlets, then the rest, newest first. */
 export function recentHeadlines() {
   const items = ['wire', 'news', 'labPosts'].flatMap((k) => (getState(k).data ? mergeFeeds(getState(k).data, 5) : []));

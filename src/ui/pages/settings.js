@@ -8,7 +8,8 @@ import { clearAll } from '../../core/cache.js';
 import { followed, onFollow, toggleFollow } from '../../core/following.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { extLink, h } from '../../lib/dom.js';
-import { createBlock } from '../parts.js';
+import { choice, createBlock } from '../parts.js';
+import { go } from '../router.js';
 
 const sub = (text) => h('h3', { class: 'sub' }, text);
 const prose = (...text) => h('p', { class: 'prose' }, ...text);
@@ -27,8 +28,10 @@ export function settingsPage() {
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
 
   const wipe = h('button', { class: 'go alt', type: 'button', onclick: () => {
-    wipe.replaceWith(h('div', {}, prose('This deletes your name, followed companies, lesson progress and exercise answers. It cannot be undone.'),
-      h('button', { class: 'go', type: 'button', onclick: async () => { localStorage.clear(); await clearAll(); location.reload(); } }, 'Delete everything')));
+    const sure = h('button', { class: 'go', type: 'button', onclick: async () => { localStorage.clear(); await clearAll(); location.reload(); } }, 'Delete everything');
+    wipe.replaceWith(h('div', {}, prose('This deletes your name, followed companies, view choices, lesson progress, exercise answers and saved downloads. It cannot be undone.'),
+      sure));
+    sure.focus();
   } }, 'Delete my data');
 
   const boxes = new Map(COMPANIES.map((c) => [c.ticker, h('input', { type: 'checkbox', onchange: () => toggleFollow(c.ticker) })]));
@@ -39,9 +42,11 @@ export function settingsPage() {
   you.draw(1, () => h('div', { class: 'pad form' },
     h('label', { for: 'your-name', class: 'sub' }, 'Name for the greeting (optional)'),
     h('div', {}, name, h('button', { class: 'go', type: 'button', onclick: save }, 'Save')), saved,
+    sub('Theme'), choice('Theme', [{ id: 'dark', label: 'Dark' }, { id: 'light', label: 'Light' }, { id: 'system', label: 'Same as system' }], getPref('theme', 'dark'), (id) => { setPref('theme', id); location.reload(); }),
     sub('Companies to follow'), prose('They move to the top of the list on the left, and Home can show only their filings.'), companies,
     sub('Your data'),
     prose('Your name, the companies you follow, view choices, lesson progress and exercise answers stay in this browser and are never sent to anyone. Removing the extension deletes them too.'),
+    h('p', {}, h('button', { class: 'go alt', type: 'button', onclick: () => { setPref('welcomed', false); dispatchEvent(new Event('welcome-changed')); go({ page: 'today' }); } }, 'Show the welcome note again')),
     wipe));
 
   const privacy = createBlock({ title: 'Privacy' });

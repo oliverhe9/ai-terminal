@@ -6,17 +6,19 @@ import { join, resolve } from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { respond } from './mocks.mjs';
 
-export const EXTENSION = resolve(import.meta.dirname, '../../dist/store');
+export const EXTENSION = resolve(import.meta.dirname, '../..', process.env.STORE_OUT ?? 'dist/store');
 export const SHOTS = resolve(import.meta.dirname, '../../dist/shots');
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((p) => p && existsSync(p));
 export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** Opens Chrome with the extension. `mode` (see mocks.mjs) can be changed at any time, or per host through `modes`. */
-export async function launch({ mode = 'ok', width = 1440, height = 800, timezone } = {}) {
+export async function launch({ mode = 'ok', width = 1440, height = 800, timezone, live = false } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'ai-terminal-'));
   const browser = await puppeteer.launch({
     executablePath: CHROME, headless: true, pipe: true, userDataDir: profile, enableExtensions: true, defaultViewport: { width, height },
-    args: ['--disable-background-networking', '--disable-sync', '--no-first-run', '--host-resolver-rules=MAP * ~NOTFOUND'],
+    // Live runs (for store screenshots) reach the real sources, but never Google.
+    args: ['--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update', '--disable-default-apps',
+      live ? '--host-resolver-rules=' + ['google.com', '*.google.com', 'google.ca', '*.google.ca', '*.googleapis.com', '*.gstatic.com', '*.googleusercontent.com', '*.youtube.com'].map((h) => `MAP ${h} ~NOTFOUND`).join(', ') : '--host-resolver-rules=MAP * ~NOTFOUND'],
   });
   const run = { browser, mode, modes: {}, requests: [], problems: [], searches: [] };
   const installed = await browser.installExtension(EXTENSION);
@@ -32,6 +34,7 @@ export async function launch({ mode = 'ok', width = 1440, height = 800, timezone
     if (timezone) await page.emulateTimezone(timezone);
     page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) run.problems.push(`${m.type()}: ${m.text()} ${m.location()?.url ?? ''}`); });
     page.on('pageerror', (e) => run.problems.push(`exception: ${e.message}`));
+    if (live) return page;
     await page.setRequestInterception(true);
     page.on('request', async (req) => {
       const url = req.url();

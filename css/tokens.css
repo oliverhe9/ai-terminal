@@ -14,12 +14,26 @@
   --ink-2: #a9b1b8;
   --ink-3: #8f99a2;
 
-  --mark: #f5a524;      /* selection, tickers, new items */
+  --mark: #f5a524;      /* amber fills: current tab, buttons, focus */
+  --mark-ink: #f5a524;  /* amber text: tickers, new items */
+  --on-mark: #0b0c0d;   /* text on amber */
+  --mark-hover: #ffbb4d;
   --link: #6cb2f7;
   --up: #3fc17b;
   --down: #f2605a;
   --up-bg: #11301f;
   --down-bg: #3a1716;
+
+  --line-faint: #15181b; /* row dividers */
+  --edge: #62707c;       /* borders of controls, 3:1 or more */
+  --selected: #2e2410;
+  --selection: #5a4312;
+  --now: #14181b;        /* the latest column of a table */
+  --bars: #4a6f8a;
+  --scroll: #39414a;
+  --tip-bg: #f1ede2;
+  --tip-ink: #1c1e1a;
+  --arrive: #4a3a12;
 
   --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
   --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
@@ -32,4 +46,16 @@
   --gap: 5px;
   --pad: 12px;
   --side: 332px;
+}
+
+/* Light theme, chosen in Settings. Every text color is 4.5:1 or more on every surface. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #dcd8cd; --panel: #f6f4ee; --bar: #ebe7dd; --raised: #efebe2; --hover: #e5e0d4;
+  --line: #d8d3c6; --line-faint: #e6e2d8; --line-strong: #c4beb0; --edge: #868070;
+  --ink: #17191b; --ink-2: #3e444a; --ink-3: #5b6168;
+  --mark: #d98a00; --mark-ink: #8a5200; --on-mark: #17191b; --mark-hover: #c27a00;
+  --link: #0a58a8; --up: #11703a; --down: #b42a24; --up-bg: #dcefe2; --down-bg: #f7dedb;
+  --selected: #f4e2bb; --selection: #f0d28f; --now: #ece8de; --bars: #6a8296; --scroll: #b5afa0;
+  --tip-bg: #26282b; --tip-ink: #f1ede2; --arrive: #f3dca6;
 }

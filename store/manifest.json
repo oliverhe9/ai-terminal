@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "AI Terminal: industry briefing and lessons",
+  "name": "AI Terminal: New Tab for the AI Industry",
   "short_name": "AI Terminal",
   "version": "1.0.0",
-  "description": "A New Tab page for following the AI industry: a daily briefing, short lessons, and results and filings for 30 companies.",
+  "description": "Follow the AI industry from your New Tab page: a daily briefing, lessons with exercises, and filings from 30 companies. No account.",
   "minimum_chrome_version": "120",
   "homepage_url": "https://oliverhe.com/ai-terminal/",
   "background": { "service_worker": "src/background.js" },

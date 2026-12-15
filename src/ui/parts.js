@@ -6,6 +6,7 @@ import { here, newYork } from '../core/market.js';
 import { isNew } from '../core/visits.js';
 import { isMajor } from '../lib/breaking.js';
 import { isMine } from '../lib/rank.js';
+import { getPref, setPref } from '../core/prefs.js';
 
 const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: EDITION.store ? undefined : 'America/New_York' });
 /** The day headings follow New York, or the reader's own time zone in the public version. */
@@ -109,7 +110,7 @@ export function createBlock({ title, note, tools, area = '', waiting }) {
 
 let frames = 0;
 /** One panel frame holding several blocks as tabs. Returns { el, show(index) }. */
-export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 } = {}) {
+export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0, remember = '' } = {}) {
   const id = `panel-${++frames}`;
   const tabs = blocks.map((b, i) => h('button', { class: 'tab', type: 'button', role: 'tab', id: `${id}-tab-${i}`, 'aria-controls': `${id}-${i}`, onclick: () => show(i) }, b.title));
   blocks.forEach((b, i) => {
@@ -121,6 +122,7 @@ export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 }
       tabs[i].tabIndex = i === at ? 0 : -1; // Tab enters the row once; the arrow keys move along it
       b.body.hidden = b.extras.hidden = i !== at;
     });
+    if (remember) setPref(`tab:${remember}`, at);
     blocks[at].onShow?.();
   }
   const list = h('div', { class: 'tablist', role: 'tablist', 'aria-label': label, onkeydown: (e) => {
@@ -132,7 +134,8 @@ export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0 }
     show(at);
     tabs[at].focus();
   } }, tabs);
-  show(first);
+  const saved = remember ? getPref(`tab:${remember}`, first) : first;
+  show(Number.isInteger(saved) && saved >= 0 && saved < blocks.length ? saved : first);
   const el = h('section', { class: `panel ${area}`, 'aria-label': label },
     h('header', { class: 'bar' }, list, blocks.map((b) => b.extras)), blocks.map((b) => b.body));
   return { el, show };
@@ -167,14 +170,23 @@ export function timeline(items, options = () => ({}), first = 40) {
   });
   const sorted = [...items].sort((a, b) => dayOf(b).localeCompare(dayOf(a)) || b.ts - a.ts);
   if (sorted.length <= first) return rows(sorted);
-  const button = h('button', { class: 'more', type: 'button', onclick: () => button.replaceWith(...rows(sorted.slice(first), sorted[first - 1]).filter(Boolean)) }, `Show ${sorted.length - first} more`);
+  const button = h('button', { class: 'more', type: 'button', onclick: () => reveal(button, rows(sorted.slice(first), sorted[first - 1]).filter(Boolean)) }, `Show ${sorted.length - first} more`);
   return [rows(sorted.slice(0, first)), button];
+}
+
+/** Puts the rest of a list where its button was, and moves focus to the first new row. */
+function reveal(button, added) {
+  button.replaceWith(...added);
+  const first = added.find((el) => el.matches('a, button')) ?? added[0];
+  if (!first) return;
+  if (!first.matches('a, button')) first.tabIndex = -1;
+  first.focus();
 }
 
 /** A list that starts short and can be expanded. */
 export function expandable(items, row, first = 10) {
   if (items.length <= first) return items.map(row);
-  const button = h('button', { class: 'more', type: 'button', onclick: () => button.replaceWith(...items.slice(first).map(row)) }, `Show ${items.length - first} more`);
+  const button = h('button', { class: 'more', type: 'button', onclick: () => reveal(button, items.slice(first).map(row)) }, `Show ${items.length - first} more`);
   return [...items.slice(0, first).map(row), button];
 }
 

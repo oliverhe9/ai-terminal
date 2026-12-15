@@ -13,7 +13,7 @@ const symbolOf = (company) => `${company.exchange ?? 'NASDAQ'}:${company.ticker}
  * message stands in for it and the frame loads again once the connection is back.
  */
 function widget(kind, title, options) {
-  const settings = { colorTheme: 'dark', isTransparent: true, width: '100%', height: '100%', ...options, 'page-uri': location.host + location.pathname };
+  const settings = { colorTheme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', isTransparent: true, width: '100%', height: '100%', ...options, 'page-uri': location.host + location.pathname };
   const src = `https://www.tradingview-widget.com/embed-widget/${kind}/?locale=en#${encodeURIComponent(JSON.stringify(settings))}`;
   const box = h('div', { class: 'widget' });
   const frame = () => h('iframe', {
@@ -33,7 +33,7 @@ function widget(kind, title, options) {
   return box;
 }
 
-const credit = (url, text) => h('p', { class: 'credit' }, extLink(url, { class: 'inline-link' }, text), ' by TradingView. US prices are 15 minutes late.');
+const credit = (url, text) => h('p', { class: 'credit' }, extLink(url, { class: 'inline-link' }, text), ' by TradingView. US prices are 15 minutes late. Not investment advice.');
 
 /** The price chart of one company. */
 export function priceWidget(company) {

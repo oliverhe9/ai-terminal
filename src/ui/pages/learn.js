@@ -13,9 +13,8 @@ const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 /** One exercise. Answers are kept, so a lesson can be finished later. */
 function task(lesson, t, i) {
   const saved = answersFor(lesson.id)[i];
-  const feedback = h('div', { class: 'feedback', role: 'status', hidden: true });
+  const feedback = h('div', { class: 'feedback', role: 'status' });
   const tell = (right, ...children) => {
-    feedback.hidden = false;
     feedback.replaceChildren(...(right === null ? [] : [h('b', { class: right ? 'up' : 'down' }, right ? 'Correct.' : 'Not quite.')]), ...children);
   };
   let answer;
@@ -36,7 +35,10 @@ function task(lesson, t, i) {
     const buttons = t.options.map((o, n) => h('button', { class: 'option', type: 'button', onclick: () => choose(n) }, o));
     const choose = (n) => {
       saveAnswer(lesson.id, i, n);
-      buttons.forEach((b, k) => { b.className = `option${k === t.right ? ' right' : k === n ? ' wrong' : ''}`; });
+      buttons.forEach((b, k) => {
+        b.className = `option${k === t.right ? ' right' : k === n ? ' wrong' : ''}`;
+        b.replaceChildren(t.options[k], k === t.right ? h('b', { class: 'mark-word' }, ' Correct answer') : k === n ? h('b', { class: 'mark-word' }, ' Your answer') : '');
+      });
       tell(n === t.right, t.why);
     };
     answer = h('div', {}, buttons);

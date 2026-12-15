@@ -7,7 +7,7 @@ import { marketStatus, newYork } from './core/market.js';
 import { fetchBaselines, fetchChart, fetchQuotes, fetchSession } from '../providers/stocks.js';
 import { fetchCompanyNews, fetchNews, fetchWire } from '../providers/news.js';
 import { fetchLabHeadlines, fetchLabNews, fetchLabPosts } from '../providers/labs.js';
-import { fetchFilings, fetchFilingWatch } from '../providers/filings.js';
+import { fetchFilings, fetchFilingWatch, staleCompanies } from '../providers/filings.js';
 import { fetchReleases } from '../providers/release.js';
 import { fetchWritten } from '../providers/written.js';
 import { fetchPapers } from '../providers/papers.js';
@@ -21,6 +21,19 @@ const symbols = [...COMPANIES, ...INDICES].map((c) => c.ticker);
 
 export const currentStatus = () => marketStatus(Date.now(), getState('session').data, SETTINGS);
 const quoteTtl = () => (currentStatus() === 'open' ? T.quotesOpen : T.quotesClosed);
+
+/** How old a company's filing list may get. EDGAR takes filings 6:00 to 22:00 New York time on weekdays. */
+function watchAge() {
+  if (!EDITION.store) return currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch;
+  const { weekday, minutes } = newYork(Date.now());
+  return !['Sat', 'Sun'].includes(weekday) && minutes >= 6 * 60 && minutes < 22 * 60 ? T.filingWatch : T.filingWatchClosed;
+}
+/** Soon while a batch of companies is still due, otherwise when the oldest one is. */
+function watchTtl({ data }) {
+  if (staleCompanies(COMPANIES, data, watchAge(), 1).length) return 0;
+  const oldest = Math.min(...Object.values(data?.companies ?? {}).map((c) => c.at ?? 0));
+  return Math.max(0, oldest + watchAge() - Date.now()) || 0;
+}
 
 /** A new trading day moves every baseline, so refetch once the market has opened. */
 function baselineTtl({ fetchedAt }) {
@@ -38,10 +51,10 @@ export function defineAll() {
   }
   define({ key: 'wire', ttl: T.wire, fetch: fetchWire });
   define({ key: 'news', ttl: T.news, fetch: fetchNews });
-  define({ key: 'labPosts', ttl: T.news, fetch: fetchLabPosts });
+  define({ key: 'labPosts', ttl: T.labPosts, fetch: fetchLabPosts });
   define({ key: 'labNews', ttl: localTtl, fetch: (prev) => fetchLabHeadlines(prev, loadedStories()) });
   define({ key: 'papers', ttl: T.papers, fetch: fetchPapers });
-  define({ key: 'watch', ttl: () => (currentStatus() === 'closed' ? T.filingWatchClosed : T.filingWatch), fetch: (prev) => fetchFilingWatch(COMPANIES, prev) });
+  define({ key: 'watch', ttl: watchTtl, fetch: (prev) => fetchFilingWatch(COMPANIES, prev, { maxAge: watchAge(), batch: 10 }) });
   define({ key: 'written', ttl: T.written, fetch: fetchWritten });
   define({ key: 'discuss', ttl: T.community, fetch: fetchDiscussions });
 }

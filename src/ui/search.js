@@ -114,7 +114,6 @@ export function setupSearch() {
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      if (list.hidden) input.blur();
       close();
     } else if (!list.hidden && hits.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       e.preventDefault();

@@ -69,3 +69,24 @@ The one job: in two minutes a day, what happened in AI, why it matters, and the 
 - 15 raw colors bypass tokens; control borders `--line-strong` are 1.98:1 (need 3:1): add `--edge: #62707c`.
 - Font and spacing scales proposed; delete the duplicate reduced-motion rule.
 - Light palette (measured, all text >= 4.5:1): bg #dcd8cd, panel #f6f4ee, bar #ebe7dd, raised #efebe2, hover #e5e0d4, line #d8d3c6, line-faint #e6e2d8, line-strong #c4beb0, edge #868070, ink #17191b, ink-2 #3e444a, ink-3 #5b6168, mark #d98a00, mark-ink #8a5200, on-mark #17191b, mark-hover #c27a00, link #0a58a8, up #11703a, down #b42a24, up-bg #dcefe2, down-bg #f7dedb, selected #f4e2bb, selection #f0d28f, now #ece8de, bars #6a8296, scroll #b5afa0, tip-bg #26282b, tip-ink #f1ede2, arrive #f3dca6. Dark additions: line-faint #15181b, edge #62707c, mark-ink #f5a524, on-mark #0b0c0d, mark-hover #ffbb4d, selected #2e2410, selection #5a4312, now #14181b, bars #4a6f8a, scroll #39414a, tip-bg #f1ede2, tip-ink #1c1e1a, arrive #4a3a12.
+
+### 3. Performance (load measured, scale estimated)
+- Fast: first draw ~106 ms warm, no layout shift, 250 KB stored.
+- High: 30 SEC files every 5 minutes and saved only when all finish. Done: per-company age, batches of 10, 3 at a time; public version 30 min in EDGAR hours, 6 h otherwise.
+- Done: public refresh rates: news 15 min, lab posts 1 h, Hacker News 30 min, papers 12 h, written content 2 h.
+- Later: one scheduled job could publish the watch list for everyone; Hacker News uses 12 queries per refresh; empty refreshes still write.
+
+### 6. Content and code
+- Done: labels in the store version ("Say it in a meeting", "Where non-engineers help", "Try this today", "Reading list"), Hyperscaler and two company descriptions.
+- To do in `data/` and `docs/daily-update.md`: no first person, no stock calls ("Positive for TSM"), plain "why"; the `your-edge` lesson speaks to the owner.
+
+### 7. Accessibility
+- Done: results width at 360 px, right and wrong answers in words, forced-colors states, aria-current on the selected company, Escape closes the glossary tip, focus after removed controls, title follows the page, tabs wrap at 360 px, feedback live region.
+- Open: SEC price chart has no text alternative; revenue bars use title; heading order.
+
+## Decisions (continued)
+- Web search: store version only, explicit choice in the search box, through `chrome.search` (Google's rule for New Tab pages). CLAUDE.md still says "No web search in the page"; the edit to that rule waits for the owner.
+- Escape no longer jumps Home (it lost the reader's place); Back still works.
+- Segment headings in the store version are labels, so every company is always listed; rows grow to 30 px. Below about 870 px of window height rows are under 24 px; the search box is the equivalent way in (WCAG 2.5.8 exception).
+- Beginners get foundation lessons first, in both versions.
+- New icon and promo art drawn by `scripts/build-listing.mjs` (also used by the personal version).

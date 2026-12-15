@@ -8,7 +8,7 @@ import { newYork } from '../../core/market.js';
 import { followed, onFollow } from '../../core/following.js';
 import { getPref, setPref } from '../../core/prefs.js';
 import { follow, getState, subscribe } from '../../core/scheduler.js';
-import { loadDaily, onWritten } from '../../core/written.js';
+import { loadDaily, loadLessons, onWritten } from '../../core/written.js';
 import { wireItems } from '../../lib/breaking.js';
 import { classify, compileTopics } from '../../lib/classify.js';
 import { dedupe } from '../../lib/dedupe.js';
@@ -17,7 +17,7 @@ import { shortDate } from '../../lib/explain.js';
 import { direction, formatCount, formatPct } from '../../lib/format.js';
 import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
-import { deskPanel } from '../desk.js';
+import { deskPanel, termsIn } from '../desk.js';
 import { priceTable } from '../tradingview.js';
 import { aiNote, choice, createBlock, dayKey, expandable, flash, story, tabbed, timeline } from '../parts.js';
 import { go } from '../router.js';
@@ -148,10 +148,10 @@ const briefingDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: '
 
 /** For someone who has just installed the public version. */
 const welcomeNote = (redraw) => h('section', { class: 'welcome', 'aria-label': 'Welcome' }, h('h3', {}, 'Welcome to AI Terminal'),
-  h('p', {}, 'This page is for following the AI industry and learning how it works. It opens with the day’s briefing, below. The panel beside it has three short lessons a day with exercises. The list on the left opens each company’s results, guidance, filings and price chart.'),
-  h('p', {}, 'Follow the companies you care about and they move to the top of the list.'),
+  h('p', {}, 'AI Terminal replaces your New Tab page. Read the day’s briefing below, take a short lesson on the right, or pick a company on the left for its results and filings. Follow the companies you care about and they move to the top.'),
+  h('p', {}, 'Your choices stay in this browser. To show content, the page reads public sites such as the SEC, and TradingView for prices; Settings lists what each one sees. To get Chrome’s own New Tab back, remove or turn off this extension at chrome://extensions.'),
   h('div', { class: 'actions' }, h('button', { class: 'go', type: 'button', onclick: () => go({ page: 'settings' }) }, 'Choose companies'),
-    h('button', { class: 'go alt', type: 'button', onclick: () => { setPref('welcomed', true); redraw(); } }, 'Close this note')));
+    h('button', { class: 'go alt', type: 'button', onclick: async () => { setPref('welcomed', true); await redraw(); document.querySelector('.news [role=tab][aria-selected=true]')?.focus(); } }, 'Close this note')));
 
 /** New SEC filings from every company, newest first, or only from those the reader follows. */
 function filingsBlock() {
@@ -174,18 +174,31 @@ function filingsBlock() {
   return block;
 }
 
+/** One story of the briefing, with the terms and the lesson that explain it. */
+function briefItem(item, lessons) {
+  const terms = termsIn(`${item.headline} ${item.what}`);
+  const lesson = lessons.find((l) => l.news?.test(item.headline));
+  const explain = (terms.length > 0 || lesson) && h('p', { class: 'learn-links' }, h('b', {}, 'Understand it'),
+    terms.map((t) => [h('button', { class: 'inline-link', type: 'button', title: t.means, onclick: () => go({ page: 'library', id: t.term }) }, t.term), ' ']),
+    lesson && h('button', { class: 'inline-link', type: 'button', onclick: () => go({ page: 'learn', id: lesson.id }) }, `Lesson: ${lesson.title}`));
+  return h('article', { class: 'brief-item' }, h('h3', {}, item.headline), h('p', {}, item.what),
+    h('p', {}, h('b', {}, EDITION.store ? 'Why it matters' : 'Read-through'), item.why),
+    h('p', {}, item.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)])),
+    EDITION.store && explain);
+}
+
 function briefingBlock() {
   const block = createBlock({ title: 'Briefing' });
   // The public version keeps an older briefing up, with its date, rather than showing nothing.
   const latest = EDITION.store ? loadDaily : currentBriefing;
   const draw = async () => {
-    const daily = await latest();
+    const [daily, { LESSONS }] = await Promise.all([latest(), loadLessons()]);
     const welcome = EDITION.store && !getPref('welcomed');
-    block.draw([daily, welcome], () => [welcome && welcomeNote(draw), ...(daily ? [aiNote(`${briefingDay.format(Date.parse(daily.updated))}. `), daily.items.map((i) => h('article', { class: 'brief-item' }, h('h3', {}, i.headline), h('p', {}, i.what),
-    h('p', {}, h('b', {}, EDITION.store ? 'Why it matters' : 'Read-through'), i.why),
-    h('p', {}, i.links.map((l, n) => [n > 0 && ', ', extLink(l.url, { class: 'inline-link' }, l.title)]))))] : [empty(EDITION.store ? 'The briefing could not be loaded.' : 'No briefing in the last 60 hours.')])]);
+    block.draw([daily, welcome, LESSONS.length], () => [welcome && welcomeNote(draw), ...(daily ? [aiNote(`${briefingDay.format(Date.parse(daily.updated))}. `), daily.items.map((i) => briefItem(i, LESSONS))]
+      : [empty(EDITION.store ? 'The briefing could not be loaded.' : 'No briefing in the last 60 hours.')])]);
   };
   onWritten(draw);
+  addEventListener('welcome-changed', draw);
   return block;
 }
 
@@ -219,7 +232,7 @@ function newsPanel() {
   }
   for (const key of ['wire', 'news', 'labPosts', 'watch']) subscribe(key, load);
   const blocks = EDITION.prices ? [top, briefingBlock(), latest, calendarBlock()] : [briefingBlock(), top, ...(EDITION.widgets ? [priceTable()] : []), filingsBlock(), calendarBlock()];
-  return tabbed(blocks, { area: 'news', label: 'News' }).el;
+  return tabbed(blocks, { area: 'news', label: 'News', remember: 'news' }).el;
 }
 
 /** Opens the stock page for labs that are listed, or a news page for private ones. */
@@ -256,7 +269,7 @@ function labsPanel() {
       const posts = mergeFeeds(state.data, 30);
       block.draw([posts, dayKey(Date.now())], () => timeline(posts));
     });
-    return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
+    return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs', remember: 'labs' }).el;
   }
   subscribe('labNews', (state) => {
     block.setStatus(state);
@@ -267,7 +280,7 @@ function labsPanel() {
     const chip = (r) => h('span', { class: 'chip', title: `Open ${r.name}`, onclick: (e) => { e.preventDefault(); openLab(r); } }, r.name);
     block.draw([rows, dayKey(Date.now())], () => timeline(rows.map((r) => ({ ...r.item, lab: r })), (item) => ({ extra: chip(item.lab) })));
   });
-  return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs' }).el;
+  return tabbed([block, papersBlock(), hackerNewsBlock()], { area: 'labs', remember: 'labs' }).el;
 }
 
 export function todayPage() {
