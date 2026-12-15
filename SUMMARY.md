@@ -2,7 +2,7 @@
 
 ## Is it ready?
 
-Yes, with two screenshots still to take. The store version is in `dist/ai-terminal-store-1.0.0.zip` (built from the branch `launch-polish`). It passes every check I could run. That means 38 logic tests and 19 browser tests that load the real extension in Chrome with every source faked: first run, every page, all 30 companies, failing and garbage sources, hostile text, damaged saved data, offline, several tabs, and Delete my data. It also means no accessibility problems found by axe in either theme, Lighthouse 100 for accessibility and for best practices on every page, a clean lint, and a check that calls every live source. A fresh tester who saw only the project map and the built extension went through it last. They found seven problems, the worst being that at 200% zoom the company list hid the page you had just opened. All seven are fixed and the checks were run again.
+Yes. The store version is in `dist/ai-terminal-store-1.0.0.zip` (built from the branch `launch-polish`). It passes every check I could run. That means 38 logic tests and 19 browser tests that load the real extension in Chrome with every source faked: first run, every page, all 30 companies, failing and garbage sources, hostile text, damaged saved data, offline, several tabs, and Delete my data. It also means no accessibility problems found by axe in either theme, Lighthouse 100 for accessibility and for best practices on every page, a clean lint, and a check that calls every live source. A fresh tester who saw only the project map and the built extension went through it last. They found seven problems, the worst being that at 200% zoom the company list hid the page you had just opened. All seven are fixed and the checks were run again.
 
 Whether it gets the Featured badge is Google's call, made by people. The things they say they look for are in place: one clear purpose, a listing that matches the product, permissions it uses, a privacy policy that matches what it does, accessibility, and polish.
 
@@ -25,7 +25,6 @@ Whether it gets the Featured badge is Google's call, made by people. The things 
 
 ## What needs you
 
-1. Take screenshots 3 (a company page) and 4 (Filings) in your own Chrome at 1280×800 and save them in `store/listing/`. The SEC refuses automated browsers, so mine came out empty.
 2. Republish the website so the live privacy policy matches (`node scripts/build-site.mjs`, then push the Personal Website).
 3. Merge `launch-polish` into `main` when you are happy, then upload the zip and fill in the listing from `CHROME_WEB_STORE_SUBMISSION.md`.
 4. In the form, answer the two `[CONFIRM]` points in the submission notes (category: News & Weather, else Education; the data-use boxes), and approve the CLAUDE.md change about web search.

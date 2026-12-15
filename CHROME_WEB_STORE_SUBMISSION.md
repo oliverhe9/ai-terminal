@@ -54,7 +54,7 @@ AI Terminal is independent and is not endorsed by the companies it covers or the
 | Store icon | `icons/icon128.png` |
 | Small promo tile (440×280) | `store/listing/tile-440x280.png` |
 | Marquee (1400×560) | `store/listing/marquee-1400x560.png` |
-| Screenshots (1280×800) | The `screenshot-*.png` files in `store/listing/`, in order. Numbers 3 (a company page) and 4 (Filings) are missing: the SEC refuses the automated browser, so take them in your own Chrome at 1280×800 and save them under those names |
+| Screenshots (1280×800) | The five `screenshot-*.png` files in `store/listing/`, in order |
 | Homepage URL | `https://oliverhe.com/ai-terminal/` |
 | Support URL | `https://oliverhe.com/ai-terminal/support.html` |
 | Mature content | No |

@@ -15,7 +15,8 @@ export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export async function launch({ mode = 'ok', width = 1440, height = 800, timezone, live = false } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'ai-terminal-'));
   const browser = await puppeteer.launch({
-    executablePath: CHROME, headless: true, pipe: true, userDataDir: profile, enableExtensions: true, defaultViewport: { width, height },
+    executablePath: CHROME, headless: !live, // live runs open a visible window, at the owner's request: the SEC refuses headless Chrome
+    pipe: true, userDataDir: profile, enableExtensions: true, defaultViewport: { width, height },
     // Live runs (for store screenshots) reach the real sources, but never Google.
     args: ['--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-component-update', '--disable-default-apps',
       live ? '--host-resolver-rules=' + ['google.com', '*.google.com', 'google.ca', '*.google.ca', '*.googleapis.com', '*.gstatic.com', '*.googleusercontent.com', '*.youtube.com'].map((h) => `MAP ${h} ~NOTFOUND`).join(', ') : '--host-resolver-rules=MAP * ~NOTFOUND'],
