@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T07:15:00-05:00",
+  "updated": "2026-12-17T07:15:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -1048,6 +1048,14 @@
         {
           "id": "CRWV",
           "how": "Rents it AI computing."
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-12-15",
+          "what": "Florida's attorney general issued a subpoena over how its Muse AI agent collects user data, an investigation with allegations unproven. Montana opened a multistate investigation last month. Meta had not commented, per Gizmodo.",
+          "source": "Gizmodo",
+          "url": "https://gizmodo.com/florida-ag-issues-subpoena-to-meta-over-ai-agent-muse-data-collection-2000852858"
         }
       ]
     },
