@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T07:15:00-05:00",
+  "updated": "2026-12-18T07:30:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -456,34 +456,46 @@
       ]
     },
     "MU": {
-      "written": "2026-12-13",
-      "quarter": "June to August 2026",
-      "covers": "2026-09-03",
-      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/mu-20260930.htm",
+      "written": "2026-12-18",
+      "quarter": "September to November 2026",
+      "covers": "2026-12-03",
+      "source": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
       "business": "Makes memory chips: the short-term memory (DRAM) and storage (NAND) inside every phone, PC and AI server.",
       "summary": [
-        "Revenue was $54.2B, nearly five times the $11.3B of a year ago. A profit margin near 70% is extraordinary for memory.",
-        "The driver is a supply shortage. AI servers are memory-intensive, and pricing has surged."
+        "Revenue was $63.6B, up 17% q/q and 366% y/y from $13.6B, above the top of the guided range. Non-GAAP gross margin was 87.0%.",
+        "Adjusted FCF was $36.5B on $11.7B of net capex."
       ],
       "drivers": [
-        "Mostly price: gross margin expanded from 45% to 87% y/y.",
-        "High-bandwidth memory (HBM), the kind used in AI chips, grew faster than the rest of the company.",
-        "Large customers are signing multi-year contracts to lock in supply."
+        "Price again: gross margin was 87.0% against 56.8% a year ago, and flat q/q.",
+        "Cloud Memory and Core Data Center were each about $20.9B, together two-thirds of revenue. Mobile and Client was $13.5B and Automotive and Embedded $8.3B."
       ],
       "meaning": [
-        "Memory is cyclical. Long-term agreements could soften the next downturn, but margins like these pull in supply.",
-        "A cost headwind for PC, phone and server OEMs."
+        "The guide implies about 7% q/q growth at the midpoint, slower than this quarter's 17%. Margin is already at 87%, so further gains must come from volume.",
+        "Memory is cyclical, and margins like these invite new supply."
       ],
       "watch": [
-        "The next print, due within days: a test of whether pricing is still rising.",
+        "Whether Q2 revenue lands above $68.0B, as the last two quarters did against their guides.",
         "New factories from Samsung and SK Hynix."
       ],
       "guidance": {
         "next": {
-          "period": "September to November 2026",
-          "said": "Revenue of $61.5B ±$1.5B. It expects every quarter of the fiscal year to be bigger than the last."
+          "period": "December 2026 to February 2027",
+          "said": "Revenue of $68.0B ±$1.5B; gross margin of about 87%; non-GAAP EPS of $43.50 ±$1.00."
         },
         "past": [
+          {
+            "period": "Sep–Nov 2026",
+            "said": "Revenue of $61.5B ±$1.5B. It expects every quarter of the fiscal year to be bigger than the last.",
+            "actual": "$63.6B; non-GAAP gross margin 87.0%",
+            "result": "beat",
+            "why": "Micron said revenue and EPS were above the high end of its guidance ranges. Memory supply stayed short.",
+            "links": [
+              {
+                "title": "Micron: Q1 FY2027 results",
+                "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+              }
+            ]
+          },
           {
             "period": "Jun–Aug 2026",
             "said": "Revenue of $50.0B ±$1.0B; gross margin of about 86%",
@@ -501,19 +513,14 @@
       },
       "changes": [
         {
-          "topic": "RPO",
-          "before": "$5B in May",
-          "now": "$134B, after signing long-term supply deals."
+          "topic": "Operating cash flow",
+          "before": "$44.0B last quarter",
+          "now": "$48.3B."
         },
         {
-          "topic": "Customer prepayments",
-          "before": "$0.4B in May",
-          "now": "$13B. Buyers are paying early to secure memory."
-        },
-        {
-          "topic": "Debt",
-          "before": "$11.5B a year ago",
-          "now": "$2.8B."
+          "topic": "Adjusted FCF",
+          "before": "$33.2B last quarter",
+          "now": "$36.5B."
         }
       ],
       "related": [

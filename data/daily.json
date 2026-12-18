@@ -1,67 +1,52 @@
 {
-  "updated": "2026-12-17T07:15:00-05:00",
+  "updated": "2026-12-18T07:30:00-05:00",
   "items": [
     {
-      "headline": "Anthropic seeks about $17B of Nvidia chips, with Nvidia backing the loans",
-      "what": "Bloomberg reported that Anthropic is seeking roughly $17B to buy Nvidia chips, per Semafor. The Financial Times, as relayed by FX Leaders, says Apollo, Blackstone and Goldman Sachs are in discussions on the financing. Lenders would rely on Anthropic's credit and keep claims on the chips, and Nvidia would guarantee up to 25% of their residual value. Reuters puts Nvidia's existing investment in Anthropic at about $10B.",
-      "why": "The chip maker is helping its own customer borrow to buy its product. That supports Nvidia sales, but it also ties Nvidia to the borrower's credit through the guarantee. Residual value means what the chips are worth after use. Delivery timing and revenue recognition are uncertain, and the terms are reported, not final.",
+      "headline": "Micron guides $68B for next quarter after $63.6B, above its guided range",
+      "what": "Micron reported fiscal Q1 revenue of $63.61B, up 17% q/q and 366% y/y, with revenue and EPS above the high end of its guidance. Non-GAAP gross margin was 87.0%, non-GAAP EPS $39.93, and adjusted FCF $36.52B on $11.73B of net capex. Q2 guide is revenue of $68.0B ±$1.5B and gross margin of about 87%. Cloud Memory and Core Data Center were each about $20.9B.",
+      "why": "Memory is the part of an AI server that holds data close to the processor, and supply is still short, so prices keep funding record margins. The guide implies about 7% q/q growth at the midpoint, slower than this quarter. Watch whether Micron's customers keep paying these prices and whether Samsung and SK Hynix add supply.",
       "links": [
         {
-          "title": "Semafor: AI cash crunch intensifies",
-          "url": "https://www.semafor.com/article/12/16/2026/ai-cash-crunch-intensifies-as-anthropic-openai-seek-new-funds"
-        },
-        {
-          "title": "FX Leaders: Nvidia eyes $17B Anthropic deal",
-          "url": "https://www.fxleaders.com/news/2026/12/16/nvidia-eyes-17-billion-anthropic-deal-as-buyers-defend-critical-nvda-support/"
+          "title": "Micron: Q1 FY2027 results",
+          "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
         }
       ]
     },
     {
-      "headline": "OpenAI meets resistance from US banks as it seeks more credit",
-      "what": "Reuters reported that OpenAI faces resistance from US banks as it seeks additional credit, following reporting on weak fourth-quarter revenue, per Semafor. Semafor, citing the WSJ, says OpenAI must grow fast enough to cover about $750B of computing contracts.",
-      "why": "Compute contracts are fixed commitments, while revenue is not. If lenders hold back, OpenAI has less room to add capacity, and its suppliers and cloud partners depend on those commitments being paid. Watch whether banks lend and on what terms.",
+      "headline": "OpenAI revenue reportedly about 20% under plan as its $20B round stalls",
+      "what": "The Primary reports OpenAI is trying to finish a private round of up to $20B after closing $11B in early November at a $1.25T valuation. It says annualized revenue was about $50B through late November, nearly 20% below internal projections, and about 90% of its 1.2B weekly users pay nothing. It cites roughly $750B of compute agreements through 2030.",
+      "why": "Compute contracts are fixed payments, while revenue is not. If the round fills slowly, OpenAI has less room to add capacity, and the cloud and chip suppliers it contracts with depend on it paying. These are one outlet's figures, not company disclosures.",
       "links": [
         {
-          "title": "Semafor: AI cash crunch intensifies",
-          "url": "https://www.semafor.com/article/12/16/2026/ai-cash-crunch-intensifies-as-anthropic-openai-seek-new-funds"
+          "title": "The Primary: Anthropic seeks chip capital while OpenAI funding stalls",
+          "url": "https://theprimary.com/ai-tech/2026-12-17/anthropic-chip-capital-openai-funding-stalls"
         }
       ]
     },
     {
-      "headline": "Nvidia reportedly pauses some China shipments and eases terms for US buyers",
-      "what": "Semafor, citing Reuters, reports Nvidia told Chinese customers it is suspending shipments of less advanced AI chips that US rules allow. Citing the FT, it says Nvidia is giving Amazon up to a year to pay for chips worth tens of billions of dollars, and offering Meta 90 days. Semafor adds that Nvidia's shares have given back gains since Jensen Huang returned.",
-      "why": "Longer payment terms mean Nvidia finances part of its customers' purchases, which raises its receivables and ties up cash. Giving up China sales shrinks the market it can address. The reasons for the pause were not established in the report.",
+      "headline": "Anthropic reportedly carries $900.9B of compute commitments and pays 8.6%+ on bonds",
+      "what": "The Primary says Anthropic's amended registration statements show $900.9B of total compute commitments, $70.7B of it due in the 12 months after September 2026. It reports 58% of Q3 revenue went to compute and infrastructure, leaving a $567M operating loss for the quarter. Anthropic agreed to pay above about 8.6% on $5.25B of non-investment-grade TeraWulf bonds backing a 20-year Kentucky data center lease. It also reports it is seeking about $17B to buy Nvidia chips.",
+      "why": "Revenue is growing fast, but compute is paid for years ahead, so the business depends on lenders staying willing. Non-investment-grade means a higher chance of default, which is why the rate is high. Watch the terms on the $17B and how much the next quarter's compute share falls or rises.",
       "links": [
         {
-          "title": "Semafor: Nvidia turns away from Chinese customers",
-          "url": "https://www.semafor.com/article/12/15/2026/chipmaking-giant-nvidia-turns-away-from-chinese-customers"
+          "title": "The Primary: Anthropic seeks chip capital while OpenAI funding stalls",
+          "url": "https://theprimary.com/ai-tech/2026-12-17/anthropic-chip-capital-openai-funding-stalls"
         }
       ]
     },
     {
-      "headline": "Anthropic reports about 43,000 AI agents working against 5,300 staff",
-      "what": "Anthropic says about 43,000 agents ran at once on its most-used internal platform in October, against about 5,300 employees, up from about 30,000 agents in August. Agent hours rose about 500-fold from fall 2025, while headcount rose about 2.7-fold. The median coding agent merged its first change about three days after starting, versus about 16 days for a 2025 technical hire. Anthropic notes the volume likely overstates productivity because some agent work is wasteful.",
-      "why": "An agent is software that carries out multi-step tasks on its own. The figures show how one lab now organizes work, with people managing groups of agents. They are the company's own numbers. For startups, the open question is who reviews and directs the output.",
+      "headline": "US reportedly set to restrict Chinese firms renting AI chips in US data centers",
+      "what": "Finimize, citing Reuters, reports Commerce Secretary Howard Lutnick said restrictions could come within the next few weeks. Chinese firms including Tencent and Alibaba reportedly rent advanced AI chips housed in US data centers, which avoids export curbs on shipping the hardware. Operators could be asked to check who uses their servers and for what.",
+      "why": "Renting computing power remotely gives the same capability without chips crossing a border. A rule would cut one source of demand for US data center operators and add compliance work. Details are not yet published, so the scope is unknown.",
       "links": [
         {
-          "title": "Anthropic: scaling agents",
-          "url": "https://www.anthropic.com/institute/scaling-agents"
-        }
-      ]
-    },
-    {
-      "headline": "Florida subpoenas Meta over its Muse AI agent's data collection",
-      "what": "Florida Attorney General James Uthmeier issued a subpoena to Meta as part of an investigation into how Muse collects and accesses user data, per Gizmodo. Gizmodo reports users are opted in by default to having Muse conversations used as training data, with the opt-out in settings. Montana's attorney general opened a multistate investigation last month. Gizmodo said Meta had not responded to its request for comment.",
-      "why": "These are allegations under investigation, not findings. For any company shipping agents that read messages or act for users, consent and default settings are becoming a legal cost. Watch for more states joining and for any change to Muse's defaults.",
-      "links": [
-        {
-          "title": "Gizmodo: Florida AG subpoenas Meta",
-          "url": "https://gizmodo.com/florida-ag-issues-subpoena-to-meta-over-ai-agent-muse-data-collection-2000852858"
+          "title": "Finimize: US moves to close a data center loophole for Chinese AI",
+          "url": "https://finimize.com/content/us-moves-to-close-a-data-center-loophole-for-chinese-ai"
         }
       ]
     }
   ],
-  "move": "Take Anthropic's agent report and write a one-page note on how you would manage a team of 10 agents: what you would check, who signs off, and what it costs per task. Startups hiring for ops and finance want people who can set that up, and it is easy to show in an interview.",
+  "move": "Pick one AI startup and read how it pays for compute: ask whether it rents chips or commits to long contracts. Write three lines on what happens to its costs if revenue lags, as in the OpenAI and Anthropic reports. Finance people who can ask this in an interview stand out, because most candidates only talk about products.",
   "lesson": {
     "id": "event-2026-12-13",
     "date": "2026-12-13",
