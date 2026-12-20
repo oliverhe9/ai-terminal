@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T07:30:00-05:00",
+  "updated": "2026-12-20T07:30:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -873,6 +873,14 @@
         {
           "id": "CEG",
           "how": "Signed long-term deals for its nuclear power."
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-12-16",
+          "what": "Agrees to pay $1B to settle FTC claims that it turned on Gemini search features by default for children under 13 without parental consent. It did not admit the allegations. School administrators will be able to pick a search version without AI Overviews, AI Mode or Lens.",
+          "source": "The Record",
+          "url": "https://therecord.media/google-ai-overview-ftc"
         }
       ]
     },

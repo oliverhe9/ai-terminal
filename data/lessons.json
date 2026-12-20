@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T22:00:00-05:00",
+  "updated": "2026-12-20T07:30:00-05:00",
   "tracks": {
     "models": "How models work",
     "build": "How AI products get built",
@@ -2649,6 +2649,103 @@
         "The threat also works as a negotiating tool. A buyer with a credible in-house chip can ask a GPU vendor for better prices or supply terms. Watch what a vendor does about it: cutting price, bundling software, or financing customers are all responses."
       ],
       "wrong": "That custom chips will replace GPUs. They work for large, stable workloads at big buyers. Most of the market, including startups and researchers, will keep using GPUs for flexibility and software support."
+    },
+    {
+      "id": "consent-and-ai",
+      "track": "business",
+      "level": 2,
+      "minutes": 14,
+      "title": "Consent, children's data and the cost of default-on",
+      "hook": "A feature switched on for everyone grows fast. If the users are children, the law asks who agreed.",
+      "news": "COPPA|children'?s (privacy|online)|FTC|consent|privacy (law|settlement)",
+      "read": [
+        "Privacy law starts from a simple idea: the person whose data is used should know and agree. In the US the main law for children is COPPA. For users under 13, a company must give clear notice and get a parent's consent before it collects or uses their data in a new way. AI features matter here because they often work by processing what the user types, so adding one can change how data is used.",
+        "The trap is the default. A company that switches a feature on for all accounts reaches every user at once. A company that waits for each user to opt in reaches a fraction of them. Growth teams prefer the first. Regulators ask whether anyone with the authority to consent, such as a parent or a school, was told clearly and could say no.",
+        "A settlement usually has two parts: a payment and a change in how the product works. The change often matters more. If an organisation can switch an AI feature off and keep the rest of the service, the company has lost an advantage, because it can no longer bundle the two together.",
+        "For anyone working at an AI startup, the practical point is that consent is a product feature. It has screens, settings, records and tests, and it is cheaper to design in than to change after a complaint. Buyers such as schools, banks and hospitals will ask for it in the contract."
+      ],
+      "example": {
+        "title": "Default-on against opt-in (made-up numbers)",
+        "steps": [
+          "A service has 2 million child accounts. These numbers are made up.",
+          "With the feature on by default, 90% use it: 1.8 million users.",
+          "With opt-in consent, 15% choose it: 300,000 users.",
+          "The default reaches 1.5 million more users, which is why teams are tempted to use it.",
+          "If the regulator then fines $1 billion over 500,000 affected accounts, that is $2,000 per account, far above what each account was worth."
+        ]
+      },
+      "deeper": [
+        "Penalties are rarely the largest cost. Remedies such as deleting data, switching a feature off for a group, or giving customers a control change the product and the roadmap for years.",
+        "The same logic applies to employees' data, health data and financial data. Wherever the user cannot easily judge what an AI feature does with their information, a rule that requires notice and agreement is likely to follow."
+      ],
+      "wrong": "That consent is a pop-up. A pop-up that buries the facts, or an email that does not say a feature is on by default, may not count. Regulators look at whether the person could understand the choice.",
+      "terms": [
+        [
+          "COPPA",
+          "the US law on collecting data from children under 13, which requires notice and parental consent"
+        ],
+        [
+          "Opt-in",
+          "the user must choose to turn something on"
+        ],
+        [
+          "Default-on",
+          "the feature is active unless the user switches it off"
+        ],
+        [
+          "Consent decree or settlement",
+          "an agreement with a regulator, often with a payment and product changes"
+        ],
+        [
+          "Admin control",
+          "a setting that lets a school or employer turn a feature off for its users"
+        ]
+      ],
+      "tasks": [
+        {
+          "type": "number",
+          "ask": "Made-up numbers: 2 million accounts, 90% use a default-on feature. How many users is that, in millions?",
+          "answer": 1.8,
+          "unit": "million users",
+          "tolerance": 2,
+          "how": "2 million × 90% = 1.8 million."
+        },
+        {
+          "type": "number",
+          "ask": "With opt-in at 15% of the same 2 million accounts, how many thousand users?",
+          "answer": 300,
+          "unit": "thousand users",
+          "tolerance": 2,
+          "how": "2,000,000 × 15% = 300,000."
+        },
+        {
+          "type": "number",
+          "ask": "A $1 billion fine relates to 500,000 accounts. What is the fine per account, in dollars?",
+          "answer": 2000,
+          "unit": "dollars",
+          "tolerance": 2,
+          "how": "$1,000,000,000 ÷ 500,000 = $2,000."
+        },
+        {
+          "type": "pick",
+          "ask": "Why can the product change in a settlement matter more than the fine?",
+          "options": [
+            "It is always larger in dollars",
+            "It removes the ability to bundle or default a feature, and lasts",
+            "It applies only to one account",
+            "It cancels the law"
+          ],
+          "right": 1,
+          "why": "A control that lets customers switch a feature off changes the company's reach for as long as the product exists."
+        },
+        {
+          "type": "write",
+          "ask": "A school asks an AI startup how it handles student data. Give a two-sentence answer that a non-technical administrator could trust.",
+          "model": "Student data is only used for the service the school bought, and the school can switch AI features off for any group while keeping the rest. We keep a record of what was turned on and when, so we can show it if asked."
+        }
+      ],
+      "say": "“Is this feature on by default, who can turn it off, and where is that recorded?”",
+      "edge": "Startups selling to regulated customers need someone who can read a consent flow and a data agreement the way a lawyer or auditor would. Finance people who handle contracts already have much of the skill."
     }
   ]
 }

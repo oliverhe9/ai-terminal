@@ -1,148 +1,164 @@
 {
-  "updated": "2026-12-18T07:30:00-05:00",
+  "updated": "2026-12-20T07:30:00-05:00",
   "items": [
     {
-      "headline": "Micron guides $68B for next quarter after $63.6B, above its guided range",
-      "what": "Micron reported fiscal Q1 revenue of $63.61B, up 17% q/q and 366% y/y, with revenue and EPS above the high end of its guidance. Non-GAAP gross margin was 87.0%, non-GAAP EPS $39.93, and adjusted FCF $36.52B on $11.73B of net capex. Q2 guide is revenue of $68.0B ±$1.5B and gross margin of about 87%. Cloud Memory and Core Data Center were each about $20.9B.",
-      "why": "Memory is the part of an AI server that holds data close to the processor, and supply is still short, so prices keep funding record margins. The guide implies about 7% q/q growth at the midpoint, slower than this quarter. Watch whether Micron's customers keep paying these prices and whether Samsung and SK Hynix add supply.",
+      "headline": "Anthropic closes above $2T for the first time ahead of Nasdaq-100 entry",
+      "what": "Anthropic (ANT) rose 12.8% on Friday to a record close of $155.07, its sixth straight gain, taking market value to about $2.07T on 13.37B shares outstanding, from $1.84T the day before. Shares are 87% above the $83 IPO price. It joins the Nasdaq-100 before the open on Monday, December 21, and J.P. Morgan estimates about $12.7B of index-fund buying. Volume was about 554M shares, four times Thursday's.",
+      "why": "An index fund that tracks the Nasdaq-100 must buy each member in proportion to its weight, so a stock's entry creates demand that has nothing to do with the business. Part of the run-up is therefore that forced buying. Earlier '$2T' headlines counted options and employee share plans, so figures differ by method. Watch trading after the entry date, when that demand is spent.",
       "links": [
         {
-          "title": "Micron: Q1 FY2027 results",
-          "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+          "title": "StockAnalysis: Anthropic closes above $2 trillion market cap",
+          "url": "https://stockanalysis.com/news/anthropic-closes-above-2-trillion-market-cap/"
         }
       ]
     },
     {
-      "headline": "OpenAI revenue reportedly about 20% under plan as its $20B round stalls",
-      "what": "The Primary reports OpenAI is trying to finish a private round of up to $20B after closing $11B in early November at a $1.25T valuation. It says annualized revenue was about $50B through late November, nearly 20% below internal projections, and about 90% of its 1.2B weekly users pay nothing. It cites roughly $750B of compute agreements through 2030.",
-      "why": "Compute contracts are fixed payments, while revenue is not. If the round fills slowly, OpenAI has less room to add capacity, and the cloud and chip suppliers it contracts with depend on it paying. These are one outlet's figures, not company disclosures.",
+      "headline": "Commerce adds 47 entities to its export blacklist, mostly over AI chip diversion",
+      "what": "The US Commerce Department added 47 entities across 12 destinations to its Entity List, effective December 18. Thirteen, in Taiwan and Japan, were found to have diverted advanced chips and servers to unauthorized users. Others, including cloud firms in Malaysia, Singapore and Indonesia, were listed for significant risk of diversion, which is a risk finding, not a finding that diversion happened. Exports to them now need a licence, reviewed under a presumption of denial. Orders placed by December 18 can ship under the old rules if completed by January 19, 2027.",
+      "why": "The target is no longer only China-based buyers but the intermediaries that resell computing. For Nvidia and server makers, it means more checking of who ends up using a system. For data center operators outside the US, it means a customer list that can put them on the same list. Listing is not a criminal charge.",
       "links": [
         {
-          "title": "The Primary: Anthropic seeks chip capital while OpenAI funding stalls",
-          "url": "https://theprimary.com/ai-tech/2026-12-17/anthropic-chip-capital-openai-funding-stalls"
+          "title": "AI.info: Commerce adds 47 entities to the export blacklist",
+          "url": "https://ai.info/news/commerce-47-entities-export-blacklist-ai-chips"
         }
       ]
     },
     {
-      "headline": "Anthropic reportedly carries $900.9B of compute commitments and pays 8.6%+ on bonds",
-      "what": "The Primary says Anthropic's amended registration statements show $900.9B of total compute commitments, $70.7B of it due in the 12 months after September 2026. It reports 58% of Q3 revenue went to compute and infrastructure, leaving a $567M operating loss for the quarter. Anthropic agreed to pay above about 8.6% on $5.25B of non-investment-grade TeraWulf bonds backing a 20-year Kentucky data center lease. It also reports it is seeking about $17B to buy Nvidia chips.",
-      "why": "Revenue is growing fast, but compute is paid for years ahead, so the business depends on lenders staying willing. Non-investment-grade means a higher chance of default, which is why the rate is high. Watch the terms on the $17B and how much the next quarter's compute share falls or rises.",
+      "headline": "Lutnick says a rule to make chips stop working in China is coming within a month",
+      "what": "At a Senate Banking Committee hearing on December 17, Commerce Secretary Howard Lutnick said his department is working on a rule that would require chipmakers to use tracking software that stops advanced chips working in China, and that he expects it within a month. No rule text has been published. Nvidia has argued that remote disable features create a point of failure hackers could use, and says its chips have no kill switch. Nvidia told WIRED its location-checking tool, Fleet Intelligence, runs on about 100,000 of its GPUs.",
+      "why": "Verifying where a chip is (by having it contact a server) is different from being able to switch it off, and the security case against the second is that the same switch could be abused to disable many chips at once. The outcome decides how much compliance cost chipmakers and their customers carry. Congress's Chip Security Act proposals lean toward location checks, not shut-off.",
       "links": [
         {
-          "title": "The Primary: Anthropic seeks chip capital while OpenAI funding stalls",
-          "url": "https://theprimary.com/ai-tech/2026-12-17/anthropic-chip-capital-openai-funding-stalls"
+          "title": "AI.info: US plan to disable chips in China draws security warnings",
+          "url": "https://ai.info/news/us-ai-chip-shutdown-plan-security-warnings"
         }
       ]
     },
     {
-      "headline": "US reportedly set to restrict Chinese firms renting AI chips in US data centers",
-      "what": "Finimize, citing Reuters, reports Commerce Secretary Howard Lutnick said restrictions could come within the next few weeks. Chinese firms including Tencent and Alibaba reportedly rent advanced AI chips housed in US data centers, which avoids export curbs on shipping the hardware. Operators could be asked to check who uses their servers and for what.",
-      "why": "Renting computing power remotely gives the same capability without chips crossing a border. A rule would cut one source of demand for US data center operators and add compliance work. Details are not yet published, so the scope is unknown.",
+      "headline": "Google to pay $1B to settle FTC claims over Gemini for under-13s",
+      "what": "Google agreed to pay $1B, which the FTC called the largest penalty under the federal children's privacy law (COPPA). The FTC alleged Google switched on Gemini-based search features by default for children under 13 from May 2025 without parental consent. Google did not admit the allegations. School administrators worldwide will be able to choose a version of search without AI Overviews, AI Mode or Lens, and parents can apply it through Family Link.",
+      "why": "The case turns on consent: features that process children's data must be offered with notice and a parent's agreement, not switched on by default to grow usage. For AI products aimed at schools or families, that raises the cost of launching by default. The fine is small against Google's revenue, but the opt-out terms apply to a major distribution channel.",
       "links": [
         {
-          "title": "Finimize: US moves to close a data center loophole for Chinese AI",
-          "url": "https://finimize.com/content/us-moves-to-close-a-data-center-loophole-for-chinese-ai"
+          "title": "The Record: Google agrees to $1 billion fine over AI search for children",
+          "url": "https://therecord.media/google-ai-overview-ftc"
+        },
+        {
+          "title": "Fox Business: Google agrees to let schools turn off AI features in $1B settlement",
+          "url": "https://www.foxbusiness.com/technology/google-agrees-allow-schools-turn-off-ai-features-1b-settlement"
         }
       ]
     }
   ],
-  "move": "Pick one AI startup and read how it pays for compute: ask whether it rents chips or commits to long contracts. Write three lines on what happens to its costs if revenue lags, as in the OpenAI and Anthropic reports. Finance people who can ask this in an interview stand out, because most candidates only talk about products.",
+  "move": "Pick an AI product used by schools, families or banks and find where it asks permission before collecting data: the sign-up screen, the privacy notice, the settings page. Write three lines on whether it is on by default, and what the Google settlement suggests the cost of getting that wrong could be. Startups selling to regulated customers need people who can read a consent flow like a contract, and few applicants offer that.",
   "lesson": {
-    "id": "event-2026-12-13",
-    "date": "2026-12-13",
-    "title": "How an AI data center gets paid for, and what breaks",
-    "minutes": 16,
-    "hook": "A $69 billion campus meant for Anthropic is on hold. Nothing was wrong with the technology. The money was not closed.",
-    "news": "nscale|neocloud|data cent(er|re).{0,40}(financ|debt|lease|pause|hold)|coreweave|nebius",
-    "happened": "Nscale paused construction of its Monarch campus in West Virginia until project financing closes, which it expects in the first quarter of 2027. The plan is for 8 gigawatts in time, starting with about 1.4. Anthropic, due to take roughly a third of that first phase, had planned to spend up to $45 billion on NVIDIA chips hosted there. Dell, whose finance arm leases equipment to Nscale, closed down almost 9% on Friday.",
+    "id": "event-2026-12-20",
+    "date": "2026-12-20",
+    "title": "Export controls: how a chip is policed after it ships",
+    "minutes": 14,
+    "hook": "Washington can forbid selling a chip to one country. It is much harder to know where the chip is once it has left.",
+    "news": "export control|entity list|chip (diversion|smuggl|tracking)|kill switch|Chip Security",
+    "happened": "On December 18 the US Commerce Department added 47 entities in 12 destinations to its Entity List, mostly over advanced computing, and 13 of them in Taiwan and Japan were found to have diverted advanced chips and servers to unauthorized users. Exports to listed parties need a licence under a presumption of denial. On December 17 Commerce Secretary Howard Lutnick told a Senate hearing that his department is working on a rule requiring chipmakers to use tracking software that stops chips working in China, and that he expects it within a month. No rule text has been published. Nvidia has said it opposes remote disable features, and says a location-checking tool runs on about 100,000 of its GPUs.",
     "read": [
-      "An AI lab needs computing it cannot afford to buy up front. So a chain forms. The lab signs a long contract with a cloud company. The cloud company takes that contract to lenders and borrows against it. With the loan, it pays for land, power, buildings and, above all, chips. The promise of future payments is what gets the thing built.",
-      "A neocloud such as Nscale or CoreWeave is a cloud company that focuses on AI chips. Unlike Microsoft or Google, it has no large, profitable business to pay for construction. It depends on outside money arriving on time, again and again, which makes it fast in good times and fragile when lenders hesitate.",
-      "Lenders look at three things. Who is the customer, and will they still be paying in year five? What are the chips worth if the customer leaves? And who steps in if something goes wrong? Often that last answer has been NVIDIA, which has invested in customers or stood behind their deals. TechCrunch reports that its commitments of this kind topped $40 billion this year, and that its latest filing says some partners have had delays raising capital.",
-      "When the backstop looks less certain, projects stop in order of weakness. A company that builds from its own cash flow carries on. One that needs a loan to close first has to wait, even with a famous customer signed up. That is what happened here: a signed customer is not the same as a funded project."
+      "An export control is a licence rule. A government says that some goods may not be sold to some buyers without permission. For AI, the goods are advanced chips and the servers built from them, because training and running large models depends on having many of them. The rule limits who can build at the frontier without limiting anything else a country buys.",
+      "The weak point is what happens after the sale. A chip is small, valuable and easy to resell. A buyer in one country can pass it on to a company in another, which then rents the computing to a restricted user. This is called diversion. The authorities respond in three ways: they list the middlemen (the Entity List), they ask sellers to check who uses a system, and they consider building verification into the chip itself.",
+      "Verification comes in two kinds. A location check has the chip contact a server so that its position can be estimated, and a missing signal raises a flag. A kill switch lets someone switch a chip off from a distance. The first gives information. The second gives power, and critics say any power that can be exercised remotely can also be misused, by an attacker or by a mistake, to disable many chips at once. That is the core of the dispute between chipmakers, security researchers and officials.",
+      "Renting is a second route. If a restricted buyer can rent computing in a data center abroad or in the US, the chip never crosses a border. So rules increasingly follow the use as well as the shipment: who the end customer is, and what they do with it. For anyone judging a chip company or a data center operator, the useful question is how much of its revenue depends on buyers it cannot fully see."
     ],
     "example": {
-      "title": "Why one late loan stops everything",
+      "title": "What a middleman risk looks like (made-up numbers)",
       "steps": [
-        "Take a simple made-up project: $10 billion to build, 80% of it borrowed. The owner needs $8 billion from lenders and $2 billion of its own.",
-        "The customer has agreed to pay $2.6 billion a year for five years, so $13 billion in total. On paper that covers the cost, with $3 billion left for interest and running costs.",
-        "At 9% interest on $8 billion, the first year’s interest is $720 million. Power and staff cost another $300 million.",
-        "Over five years that can use up the whole margin. The profit depends on what the chips still earn in years six and seven, which nobody knows.",
-        "So lenders ask for more: more of the owner’s money, a stronger guarantee, or a higher rate. Each one takes months to agree, while the site stands still."
+        "A data center operator rents out 10,000 chips at $2.50 per chip-hour. These numbers are made up.",
+        "Per year that is 10,000 × $2.50 × 24 × 365 = about $219 million of revenue.",
+        "A review finds that customers using 30% of the capacity cannot show who the end user is. At risk: about $65.7 million a year.",
+        "The operator can add checks, which cost money, or drop those customers, which costs revenue.",
+        "A licence requirement on its own suppliers would put the whole $219 million at risk if it were listed, so the check usually costs less than the exposure."
       ]
     },
     "deeper": [
-      "Follow the risk to the suppliers. Reuters reports that Nscale’s equipment leases with Dell’s finance arm carry about $2.54 billion of rent over their first terms. When a supplier lends to its customer, a sale today depends on the customer’s health tomorrow. Look for growing financing receivables and lease commitments in the notes to the accounts.",
-      "Follow the demand as well. The lab still needs the computing, so it does not vanish. It moves to whoever can build without waiting for a loan. An analyst quoted by Reuters expects this project to end up with one of the largest cloud companies. Tight credit can therefore make the strong stronger, with no change in how much AI is used."
+      "Controls create a gap between the price of a chip where it may be sold freely and where it may not. A gap like that rewards diversion, so enforcement tends to follow the money: listing the resellers, auditing the data centers, and asking sellers to know their customers, much as banks do against money laundering.",
+      "The same chip can be policed by rules on the seller, the buyer, the user or the chip itself. Each shifts cost to a different party. A seller-side check lands on the chipmaker and its distributors. A chip-side switch lands on the design, and on every legitimate customer who has to trust it."
     ],
-    "wrong": "That a paused data center means demand for AI is falling. Here the customer was signed and the funding was not. Always ask which of the two is missing.",
+    "wrong": "That a chip control stops all use of the chip. Controls raise cost and delay and shift activity to resale and rented capacity. How far they work depends on enforcement, and the reports of diversion that appear in these decisions are the evidence that enforcement is still catching up.",
     "terms": [
       [
-        "Neocloud",
-        "a newer cloud company built mainly to rent out AI chips, such as CoreWeave, Nscale or Nebius"
+        "Export control",
+        "a licence requirement for selling certain goods to certain countries or buyers"
       ],
       [
-        "Offtake contract",
-        "the customer’s long-term promise to pay, which lenders treat as the main security"
+        "Entity List",
+        "a US list of named parties that cannot receive listed goods without a licence"
       ],
       [
-        "Backstop",
-        "a promise by a stronger party to step in if the borrower or customer cannot pay"
+        "Diversion",
+        "passing a controlled item on to a buyer it was not licensed for"
       ],
       [
-        "Compute commitment",
-        "the amount a lab agrees to spend on computing over several years"
+        "Presumption of denial",
+        "the default answer to a licence request is no unless the applicant shows why not"
+      ],
+      [
+        "Kill switch",
+        "a feature that lets someone disable a device from a distance"
       ]
     ],
     "tasks": [
       {
         "type": "number",
-        "ask": "In the worked example, the owner borrows $8 billion at 9%. Lenders now want 12%. How many millions more is the first year’s interest?",
-        "answer": 240,
+        "ask": "Made-up numbers: an operator rents 10,000 chips at $2.50 per chip-hour. What is revenue per year, in millions of dollars?",
+        "answer": 219,
         "unit": "million dollars",
         "tolerance": 2,
-        "how": "$8B × 12% = $960M, against $720M at 9%. The difference is $240M a year, out of a margin that was already thin."
+        "how": "10,000 × $2.50 = $25,000 an hour. × 8,760 hours a year = $219 million."
+      },
+      {
+        "type": "number",
+        "ask": "A location-check system covers 100,000 chips, and 2% fail to report on a given day. How many chips need investigating?",
+        "answer": 2000,
+        "unit": "chips",
+        "tolerance": 2,
+        "how": "100,000 × 2% = 2,000. Some will be ordinary faults, which is why a missing signal is a flag, not proof."
       },
       {
         "type": "pick",
-        "ask": "Which company is hurt least, at first, when lenders pull back?",
+        "ask": "What is the main security objection to a remote kill switch?",
         "options": [
-          "A neocloud with one large customer",
-          "A server maker that leases equipment to neoclouds",
-          "A cloud giant that builds from its own cash flow",
-          "A lab that has not yet secured its computing"
-        ],
-        "right": 2,
-        "why": "It does not need a loan to keep building, and may pick up customers whose supplier has stalled."
-      },
-      {
-        "type": "pick",
-        "ask": "A headline says “Lab signs $30 billion compute deal with new cloud.” What is the best first question?",
-        "options": [
-          "Which chips will they use?",
-          "Is the financing closed, and who guarantees it?",
-          "How many people will it employ?",
-          "What will the campus look like?"
+          "It would be too slow to work",
+          "The same switch could be abused to disable many chips at once",
+          "It would make the chip use more power",
+          "It only works in one country"
         ],
         "right": 1,
-        "why": "An announced deal becomes real when the money and the power connection are in place."
+        "why": "A power that can be used remotely is a target. Location checks give information without that power."
+      },
+      {
+        "type": "pick",
+        "ask": "A company is placed on the Entity List for 'significant risk of diversion'. What does that mean?",
+        "options": [
+          "It was convicted of smuggling",
+          "The authorities found it risky as a recipient, which is not a finding that diversion happened",
+          "It may no longer trade in any goods",
+          "It must hand over its chips"
+        ],
+        "right": 1,
+        "why": "A listing restricts licences. It is a regulatory decision and not a criminal charge or finding of guilt."
       },
       {
         "type": "write",
-        "ask": "You are interviewing at a startup that runs on a neocloud. Ask one good question about this, and say why you are asking.",
-        "model": "“How long would it take us to move to another provider if ours ran into trouble, and have we tried it?” It shows that I know where our computing comes from and that the risk is financial as well as technical. A good answer mentions a second provider, code that is not tied to one cloud, and a contract that lets us leave."
+        "ask": "You interview at an AI startup that rents computing from a data center abroad. Ask one question about export rules and say why.",
+        "model": "“Does our provider check who its end users are, and what happens to our service if it is listed?” It shows I understand that the risk sits in the supplier and the customer list, not only in the chip. A good answer names a second provider and a contract term for loss of supply."
       }
     ],
-    "say": "“Is that capacity contracted, financed or actually running? Those are three different things.”",
-    "edge": "Reading a lease commitment or a debt covenant is finance work, and most AI teams have nobody who does it. Offer to write a one-page risk note on the company’s own computing suppliers.",
+    "say": "“Is the risk in the chip, the reseller or the rented capacity, and who checks the end user?”",
+    "edge": "Compliance questions are asked at every AI company that buys or rents chips and rarely answered by an engineer. A finance person can offer to map the supplier and customer exposure on one page.",
     "links": [
       {
-        "title": "TechCrunch, December 10",
-        "url": "https://techcrunch.com/2026/12/10/nscales-anthropic-data-center-on-hold-as-nvidias-austerity-bites/"
+        "title": "AI.info: Commerce adds 47 entities to the export blacklist",
+        "url": "https://ai.info/news/commerce-47-entities-export-blacklist-ai-chips"
       },
       {
-        "title": "Reuters via The Star, December 12",
-        "url": "https://www.thestar.com.my/tech/tech-news/2026/12/12/dell-shares-slide-as-nscale-financing-woes-put-ai-data-center-project-on-hold"
+        "title": "AI.info: US plan to disable chips in China draws security warnings",
+        "url": "https://ai.info/news/us-ai-chip-shutdown-plan-security-warnings"
       }
     ]
   }
