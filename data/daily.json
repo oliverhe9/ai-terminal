@@ -1,164 +1,164 @@
 {
-  "updated": "2026-12-20T07:30:00-05:00",
+  "updated": "2026-12-21T07:30:00-05:00",
   "items": [
     {
-      "headline": "Anthropic closes above $2T for the first time ahead of Nasdaq-100 entry",
-      "what": "Anthropic (ANT) rose 12.8% on Friday to a record close of $155.07, its sixth straight gain, taking market value to about $2.07T on 13.37B shares outstanding, from $1.84T the day before. Shares are 87% above the $83 IPO price. It joins the Nasdaq-100 before the open on Monday, December 21, and J.P. Morgan estimates about $12.7B of index-fund buying. Volume was about 554M shares, four times Thursday's.",
-      "why": "An index fund that tracks the Nasdaq-100 must buy each member in proportion to its weight, so a stock's entry creates demand that has nothing to do with the business. Part of the run-up is therefore that forced buying. Earlier '$2T' headlines counted options and employee share plans, so figures differ by method. Watch trading after the entry date, when that demand is spent.",
+      "headline": "Senate passes chip export package by unanimous consent; House vote expected Monday",
+      "what": "The Senate passed a package early on Sunday, December 20, combining the AI Overwatch Act (bars exports of the most powerful AI chips to adversaries including China, Iran, Cuba and North Korea), the Chip Security Act (location verification for advanced chips) and the MATCH Act (limits sales of chipmaking equipment to adversary-country firms). It went through by unanimous consent after the annual defense bill it was meant to ride on failed. CNBC says the full text was not immediately available. The House is reported to take it up under a two-thirds-vote procedure, and the Congress ends on January 3.",
+      "why": "Location checks and equipment limits would put compliance cost on chipmakers, toolmakers such as ASML and their customers. Nothing is law until the House passes it and the president signs. Reports differ on whether further measures, such as higher penalties for export violations, are in the text. Watch the House vote and the final wording on who must verify what.",
       "links": [
         {
-          "title": "StockAnalysis: Anthropic closes above $2 trillion market cap",
-          "url": "https://stockanalysis.com/news/anthropic-closes-above-2-trillion-market-cap/"
+          "title": "CNBC: Senate approves AI chip export control bills, sends to House",
+          "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html"
         }
       ]
     },
     {
-      "headline": "Commerce adds 47 entities to its export blacklist, mostly over AI chip diversion",
-      "what": "The US Commerce Department added 47 entities across 12 destinations to its Entity List, effective December 18. Thirteen, in Taiwan and Japan, were found to have diverted advanced chips and servers to unauthorized users. Others, including cloud firms in Malaysia, Singapore and Indonesia, were listed for significant risk of diversion, which is a risk finding, not a finding that diversion happened. Exports to them now need a licence, reviewed under a presumption of denial. Orders placed by December 18 can ship under the old rules if completed by January 19, 2027.",
-      "why": "The target is no longer only China-based buyers but the intermediaries that resell computing. For Nvidia and server makers, it means more checking of who ends up using a system. For data center operators outside the US, it means a customer list that can put them on the same list. Listing is not a criminal charge.",
+      "headline": "Anthropic says its next Opus will refuse to help with pretraining research",
+      "what": "In a post dated December 18, Anthropic said that starting with its next Opus model, Claude will block help with LLM pretraining data, tokenizers, architectures, optimizers and scaling, at all model sizes. Blocked work falls back to an earlier Claude model in its apps, and API developers can opt in. Anthropic's own internal research models are not limited. It also delayed its next major pretraining run by at least six weeks and is testing a 14-day wait before using new frontier models for capabilities research. It acknowledges that some legitimate work will be blocked.",
+      "why": "Pretraining is the first, most expensive stage of building a model. Anthropic's stated reason is that efficiency gains spread fast and cannot be recalled once shared. The move restricts what customers and rival labs can do with Claude, and critics note the internal exemption. Nvidia's AI account posted that restricting research 'confuses us', and Elon Musk replied 'Good point', per The Next Web. Anthropic had not responded publicly to Nvidia as of Sunday. Watch whether other labs follow or the block pushes research users to rivals.",
       "links": [
         {
-          "title": "AI.info: Commerce adds 47 entities to the export blacklist",
-          "url": "https://ai.info/news/commerce-47-entities-export-blacklist-ai-chips"
-        }
-      ]
-    },
-    {
-      "headline": "Lutnick says a rule to make chips stop working in China is coming within a month",
-      "what": "At a Senate Banking Committee hearing on December 17, Commerce Secretary Howard Lutnick said his department is working on a rule that would require chipmakers to use tracking software that stops advanced chips working in China, and that he expects it within a month. No rule text has been published. Nvidia has argued that remote disable features create a point of failure hackers could use, and says its chips have no kill switch. Nvidia told WIRED its location-checking tool, Fleet Intelligence, runs on about 100,000 of its GPUs.",
-      "why": "Verifying where a chip is (by having it contact a server) is different from being able to switch it off, and the security case against the second is that the same switch could be abused to disable many chips at once. The outcome decides how much compliance cost chipmakers and their customers carry. Congress's Chip Security Act proposals lean toward location checks, not shut-off.",
-      "links": [
-        {
-          "title": "AI.info: US plan to disable chips in China draws security warnings",
-          "url": "https://ai.info/news/us-ai-chip-shutdown-plan-security-warnings"
-        }
-      ]
-    },
-    {
-      "headline": "Google to pay $1B to settle FTC claims over Gemini for under-13s",
-      "what": "Google agreed to pay $1B, which the FTC called the largest penalty under the federal children's privacy law (COPPA). The FTC alleged Google switched on Gemini-based search features by default for children under 13 from May 2025 without parental consent. Google did not admit the allegations. School administrators worldwide will be able to choose a version of search without AI Overviews, AI Mode or Lens, and parents can apply it through Family Link.",
-      "why": "The case turns on consent: features that process children's data must be offered with notice and a parent's agreement, not switched on by default to grow usage. For AI products aimed at schools or families, that raises the cost of launching by default. The fine is small against Google's revenue, but the opt-out terms apply to a major distribution channel.",
-      "links": [
-        {
-          "title": "The Record: Google agrees to $1 billion fine over AI search for children",
-          "url": "https://therecord.media/google-ai-overview-ftc"
+          "title": "Anthropic: Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
         },
         {
-          "title": "Fox Business: Google agrees to let schools turn off AI features in $1B settlement",
-          "url": "https://www.foxbusiness.com/technology/google-agrees-allow-schools-turn-off-ai-features-1b-settlement"
+          "title": "The Next Web: Nvidia joins the backlash over Anthropic's research block",
+          "url": "https://thenextweb.com/news/nvidia-anthropic-research-block-musk-no-claude-licence"
+        }
+      ]
+    },
+    {
+      "headline": "Nadella: AI is finding software flaws faster than companies can fix them",
+      "what": "Microsoft CEO Satya Nadella posted on X on Sunday, December 20, that AI is finding software vulnerabilities faster than organizations can patch them. Per Bloomberg Law, he called for cyber defenders to get early access to the most capable AI, for that access to be cheaper, and for AI developers to restrict tools that could do the most harm. Bloomberg Law's article is paywalled, so only the opening is available.",
+      "why": "If finding a flaw gets cheap, the cost moves to fixing it, which favors security vendors and cloud providers that can patch at scale. It also adds to the argument for labs gating their strongest abilities, as in the Anthropic story above. Watch for security spending in software guidance.",
+      "links": [
+        {
+          "title": "Bloomberg Law: Nadella urges cheap AI access for cyber defenders",
+          "url": "https://news.bloomberglaw.com/artificial-intelligence/microsofts-nadella-urges-cheap-ai-access-for-cyber-defenders"
+        }
+      ]
+    },
+    {
+      "headline": "Anthropic joins the Nasdaq-100 today; CoreWeave drops out",
+      "what": "Anthropic (ANT) enters the Nasdaq-100 before the open on Monday, December 21, under the index's fast-entry rule for new listings. CNBC reports J.P. Morgan estimates about $18.7B of inflows from ETF investors, including the Invesco QQQ Trust, and quant analyst Min Moon puts its index weight at about 2.4%. Renaissance Capital estimates fully diluted market value near $2.1T after inclusion, a figure that counts options and unissued stock units. CoreWeave leaves in the same reshuffle; General Motors, Kimberly-Clark and Hilton join. Other reports cite a lower J.P. Morgan estimate of about $12.7B, so figures differ by source.",
+      "why": "Index funds must hold each member in proportion to its weight, so entry creates buying unrelated to the business, and funds were reported to buy before Friday's close. Expiring lock-ups, when employees become free to sell, could add supply. For CoreWeave, removal means index funds sell it. Watch trading after today, once the forced demand is spent.",
+      "links": [
+        {
+          "title": "CNBC: Anthropic is set to join the Nasdaq-100",
+          "url": "https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html"
         }
       ]
     }
   ],
-  "move": "Pick an AI product used by schools, families or banks and find where it asks permission before collecting data: the sign-up screen, the privacy notice, the settings page. Write three lines on whether it is on by default, and what the Google settlement suggests the cost of getting that wrong could be. Startups selling to regulated customers need people who can read a consent flow like a contract, and few applicants offer that.",
+  "move": "Read Anthropic's post on its pretraining block and write a one-page note for a startup you like: which of its customers' tasks could hit a blocked-request fallback, and what a product team would do about it. Hiring managers at AI startups rarely see applicants who read a policy change as a product risk, and it takes one evening.",
   "lesson": {
-    "id": "event-2026-12-20",
-    "date": "2026-12-20",
-    "title": "Export controls: how a chip is policed after it ships",
-    "minutes": 14,
-    "hook": "Washington can forbid selling a chip to one country. It is much harder to know where the chip is once it has left.",
-    "news": "export control|entity list|chip (diversion|smuggl|tracking)|kill switch|Chip Security",
-    "happened": "On December 18 the US Commerce Department added 47 entities in 12 destinations to its Entity List, mostly over advanced computing, and 13 of them in Taiwan and Japan were found to have diverted advanced chips and servers to unauthorized users. Exports to listed parties need a licence under a presumption of denial. On December 17 Commerce Secretary Howard Lutnick told a Senate hearing that his department is working on a rule requiring chipmakers to use tracking software that stops chips working in China, and that he expects it within a month. No rule text has been published. Nvidia has said it opposes remote disable features, and says a location-checking tool runs on about 100,000 of its GPUs.",
+    "id": "event-2026-12-21",
+    "date": "2026-12-21",
+    "title": "Compute multipliers: why one idea can matter more than one data center",
+    "minutes": 12,
+    "hook": "A better training method can be worth as much as a billion dollars of chips, and unlike chips it can be copied for free.",
+    "news": "pretraining|compute multiplier|self-improvement|safeguards on AI research|Responsible Scaling",
+    "happened": "On December 18 Anthropic said that starting with its next Opus model, Claude will block help with LLM pretraining research, and that blocked work falls back to an earlier Claude model in its apps. Anthropic gave its reason as efficiency gains, which it calls compute multipliers, spreading fast through papers, leaks or staff moves and not being recallable once shared. It also said it delayed its next major pretraining run by at least six weeks and is testing a 14-day wait before using new frontier models on capabilities research. Its internal research models are exempt, and Anthropic says some legitimate work will be blocked. Nvidia's AI account replied that restricting research 'confuses us', and critics pointed to the internal exemption.",
     "read": [
-      "An export control is a licence rule. A government says that some goods may not be sold to some buyers without permission. For AI, the goods are advanced chips and the servers built from them, because training and running large models depends on having many of them. The rule limits who can build at the frontier without limiting anything else a country buys.",
-      "The weak point is what happens after the sale. A chip is small, valuable and easy to resell. A buyer in one country can pass it on to a company in another, which then rents the computing to a restricted user. This is called diversion. The authorities respond in three ways: they list the middlemen (the Entity List), they ask sellers to check who uses a system, and they consider building verification into the chip itself.",
-      "Verification comes in two kinds. A location check has the chip contact a server so that its position can be estimated, and a missing signal raises a flag. A kill switch lets someone switch a chip off from a distance. The first gives information. The second gives power, and critics say any power that can be exercised remotely can also be misused, by an attacker or by a mistake, to disable many chips at once. That is the core of the dispute between chipmakers, security researchers and officials.",
-      "Renting is a second route. If a restricted buyer can rent computing in a data center abroad or in the US, the chip never crosses a border. So rules increasingly follow the use as well as the shipment: who the end customer is, and what they do with it. For anyone judging a chip company or a data center operator, the useful question is how much of its revenue depends on buyers it cannot fully see."
+      "A lab's progress comes from two sources. One is more compute: more chips, more power, more money. The other is better methods: a smarter way to prepare data, structure the model or train it, so the same compute produces a better result. A method that gets the same result with half the compute acts like a doubling of the chip fleet. This is called a compute multiplier.",
+      "Multipliers behave differently from chips. A data center takes years, permits and capital, and can be counted from the air. A method is a few pages of text. It can travel in a paper, in a conversation, or in an employee's head to a rival. Once it is out, no one can take it back, and it works for every lab that reads it. That is why labs treat methods as secrets and why export controls on chips do not touch them.",
+      "Now add AI to the loop. If a model is good at the research that makes models better, each generation can speed up the next. Labs call that AI-driven self-improvement, and it is the scenario safety teams worry about most, because progress could outrun the humans checking it. Anthropic's step is a bet that blocking the model from this work, and slowing its own cadence, buys time. It is voluntary, so its effect depends on whether rivals do the same.",
+      "For a reader of businesses the questions are practical. Who bears the cost of a safeguard: the customers whose legitimate work is blocked, or the lab that loses them? Does a rule that binds one lab and not another change who wins? And when a safeguard has an exemption for its maker, does it limit risk or only limit competitors? Anthropic itself says it supports laws that would bind all frontier developers, which is the usual answer to that last problem."
     ],
     "example": {
-      "title": "What a middleman risk looks like (made-up numbers)",
+      "title": "What a compute multiplier is worth (made-up numbers)",
       "steps": [
-        "A data center operator rents out 10,000 chips at $2.50 per chip-hour. These numbers are made up.",
-        "Per year that is 10,000 × $2.50 × 24 × 365 = about $219 million of revenue.",
-        "A review finds that customers using 30% of the capacity cannot show who the end user is. At risk: about $65.7 million a year.",
-        "The operator can add checks, which cost money, or drop those customers, which costs revenue.",
-        "A licence requirement on its own suppliers would put the whole $219 million at risk if it were listed, so the check usually costs less than the exposure."
+        "A lab spends $100 million of compute to train a model. These numbers are made up.",
+        "A new method gives the same quality with 40% less compute, so the run costs $100M × 0.6 = $60 million.",
+        "A second 40% saving stacks on the first: $60M × 0.6 = $36 million, a 64% cut from the start.",
+        "Equivalent view: $100M of compute now buys about 1 ÷ 0.36 = 2.8 times the original result.",
+        "If the method leaks to a rival, the rival gets the same saving without paying for the research."
       ]
     },
     "deeper": [
-      "Controls create a gap between the price of a chip where it may be sold freely and where it may not. A gap like that rewards diversion, so enforcement tends to follow the money: listing the resellers, auditing the data centers, and asking sellers to know their customers, much as banks do against money laundering.",
-      "The same chip can be policed by rules on the seller, the buyer, the user or the chip itself. Each shifts cost to a different party. A seller-side check lands on the chipmaker and its distributors. A chip-side switch lands on the design, and on every legitimate customer who has to trust it."
+      "Economists call the effect algorithmic progress. It has been a large share of AI gains for years, which is why a lab can stay competitive with fewer chips if it has better ideas, and why a chip lead alone is a weaker moat than it looks.",
+      "A safeguard on a model is also a product decision. A refusal costs the customer time, and a model that refuses research may push researchers toward open-weight models. The lab trades a risk it can name for revenue it can count."
     ],
-    "wrong": "That a chip control stops all use of the chip. Controls raise cost and delay and shift activity to resale and rented capacity. How far they work depends on enforcement, and the reports of diversion that appear in these decisions are the evidence that enforcement is still catching up.",
+    "wrong": "That more chips always means a better model. Chips set the ceiling for a given method, but a better method lowers the compute needed for the same result, so a smaller lab with a better method can catch a larger one with a worse method.",
     "terms": [
       [
-        "Export control",
-        "a licence requirement for selling certain goods to certain countries or buyers"
+        "Compute multiplier",
+        "a method that gives the same result with less compute"
       ],
       [
-        "Entity List",
-        "a US list of named parties that cannot receive listed goods without a licence"
+        "Pretraining",
+        "the first, most expensive stage of training a model on a huge text collection"
       ],
       [
-        "Diversion",
-        "passing a controlled item on to a buyer it was not licensed for"
+        "Self-improvement",
+        "AI doing research that makes the next AI better"
       ],
       [
-        "Presumption of denial",
-        "the default answer to a licence request is no unless the applicant shows why not"
+        "Fallback",
+        "routing a blocked request to an earlier, less capable model"
       ],
       [
-        "Kill switch",
-        "a feature that lets someone disable a device from a distance"
+        "Open-weight model",
+        "a model whose trained numbers are published so anyone can run it"
       ]
     ],
     "tasks": [
       {
         "type": "number",
-        "ask": "Made-up numbers: an operator rents 10,000 chips at $2.50 per chip-hour. What is revenue per year, in millions of dollars?",
-        "answer": 219,
+        "ask": "Made-up numbers: a method cuts the compute needed by 40%, twice in a row, from a $100 million run. What does the run cost after both, in millions of dollars?",
+        "answer": 36,
         "unit": "million dollars",
         "tolerance": 2,
-        "how": "10,000 × $2.50 = $25,000 an hour. × 8,760 hours a year = $219 million."
+        "how": "$100M × 0.6 = $60M. $60M × 0.6 = $36M."
       },
       {
         "type": "number",
-        "ask": "A location-check system covers 100,000 chips, and 2% fail to report on a given day. How many chips need investigating?",
-        "answer": 2000,
-        "unit": "chips",
-        "tolerance": 2,
-        "how": "100,000 × 2% = 2,000. Some will be ordinary faults, which is why a missing signal is a flag, not proof."
+        "ask": "Anthropic is testing a 14-day wait before using a new frontier model for capabilities research. If a lab ships a new model every 90 days, what share of the cycle is the wait, in %?",
+        "answer": 15.6,
+        "unit": "%",
+        "tolerance": 3,
+        "how": "14 ÷ 90 = 15.6%."
       },
       {
         "type": "pick",
-        "ask": "What is the main security objection to a remote kill switch?",
+        "ask": "Why do export controls on chips not stop the spread of a compute multiplier?",
         "options": [
-          "It would be too slow to work",
-          "The same switch could be abused to disable many chips at once",
-          "It would make the chip use more power",
-          "It only works in one country"
+          "Chips are not needed for training",
+          "A method is information and can be copied for free",
+          "Multipliers only work on old chips",
+          "Export controls cover only software"
         ],
         "right": 1,
-        "why": "A power that can be used remotely is a target. Location checks give information without that power."
+        "why": "A method travels in papers and people, so rules aimed at physical shipments do not reach it."
       },
       {
         "type": "pick",
-        "ask": "A company is placed on the Entity List for 'significant risk of diversion'. What does that mean?",
+        "ask": "A critic says a lab's safeguard is weak because its own research models are exempt. What is the strongest reply?",
         "options": [
-          "It was convicted of smuggling",
-          "The authorities found it risky as a recipient, which is not a finding that diversion happened",
-          "It may no longer trade in any goods",
-          "It must hand over its chips"
+          "Exemptions never matter",
+          "The safeguard limits outside use and the lab says it backs laws that would bind every developer",
+          "The exemption makes the model faster",
+          "Critics are always wrong"
         ],
         "right": 1,
-        "why": "A listing restricts licences. It is a regulatory decision and not a criminal charge or finding of guilt."
+        "why": "A voluntary rule binds only its maker, which is why the lab points to laws covering all frontier developers."
       },
       {
         "type": "write",
-        "ask": "You interview at an AI startup that rents computing from a data center abroad. Ask one question about export rules and say why.",
-        "model": "“Does our provider check who its end users are, and what happens to our service if it is listed?” It shows I understand that the risk sits in the supplier and the customer list, not only in the chip. A good answer names a second provider and a contract term for loss of supply."
+        "ask": "An AI startup you want to join builds on Claude and relies on it for research-style tasks. Name one risk from a refusal-and-fallback rule and one step to manage it.",
+        "model": "Risk: requests get routed to an older, weaker model, so output quality or speed changes without the customer asking. Step: test the product against the fallback model, track how often it triggers, and tell customers which tasks may fall back."
       }
     ],
-    "say": "“Is the risk in the chip, the reseller or the rented capacity, and who checks the end user?”",
-    "edge": "Compliance questions are asked at every AI company that buys or rents chips and rarely answered by an engineer. A finance person can offer to map the supplier and customer exposure on one page.",
+    "say": "“Is the edge more chips or a better method, and can the method be copied?”",
+    "edge": "Few applicants can say why an idea is worth more than hardware. A finance person can put a value on a method: compute saved times the price per unit, and how fast it leaks.",
     "links": [
       {
-        "title": "AI.info: Commerce adds 47 entities to the export blacklist",
-        "url": "https://ai.info/news/commerce-47-entities-export-blacklist-ai-chips"
+        "title": "Anthropic: Expanding our safeguards on AI research",
+        "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
       },
       {
-        "title": "AI.info: US plan to disable chips in China draws security warnings",
-        "url": "https://ai.info/news/us-ai-chip-shutdown-plan-security-warnings"
+        "title": "The Next Web: Nvidia joins the backlash over Anthropic's research block",
+        "url": "https://thenextweb.com/news/nvidia-anthropic-research-block-musk-no-claude-licence"
       }
     ]
   }
