@@ -1,56 +1,60 @@
 {
-  "updated": "2026-12-21T07:30:00-05:00",
+  "updated": "2026-12-22T07:30:00-05:00",
   "items": [
     {
-      "headline": "Senate passes chip export package by unanimous consent; House vote expected Monday",
-      "what": "The Senate passed a package early on Sunday, December 20, combining the AI Overwatch Act (bars exports of the most powerful AI chips to adversaries including China, Iran, Cuba and North Korea), the Chip Security Act (location verification for advanced chips) and the MATCH Act (limits sales of chipmaking equipment to adversary-country firms). It went through by unanimous consent after the annual defense bill it was meant to ride on failed. CNBC says the full text was not immediately available. The House is reported to take it up under a two-thirds-vote procedure, and the Congress ends on January 3.",
-      "why": "Location checks and equipment limits would put compliance cost on chipmakers, toolmakers such as ASML and their customers. Nothing is law until the House passes it and the president signs. Reports differ on whether further measures, such as higher penalties for export violations, are in the text. Watch the House vote and the final wording on who must verify what.",
+      "headline": "House passes chip export package 331-0; it now goes to Trump",
+      "what": "The House passed the Senate's chip export package 331-0 on Monday, December 21, its last day in session this Congress, using a procedure that needs two-thirds support. The package combines the AI Overwatch Act (codifies bans on the most powerful AI chips going to China, Iran, Cuba and North Korea, and lets Congress review and block export licenses), the MATCH Act (limits chipmaking equipment sales to adversary-country firms) and the Chip Security Act (mechanisms to detect illegal chip diversion). The bills were split from the defense bill after it stalled. CNBC links the push to hearings on how restricted Nvidia chips reached China.",
+      "why": "If signed, chipmakers and toolmakers take on compliance work, and Congress gains a say over individual licenses, which makes China revenue less predictable. Reports say it is unclear whether Trump will sign; the White House did not say. Watch the signing decision and any response from China or the Netherlands, whose government opposes the MATCH Act according to The Next Web.",
       "links": [
         {
-          "title": "CNBC: Senate approves AI chip export control bills, sends to House",
-          "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html"
+          "title": "CNBC: House passes AI export control bills, sending them to Trump",
+          "url": "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html"
+        },
+        {
+          "title": "The Next Web: Senate passes chip export controls",
+          "url": "https://thenextweb.com/news/senate-passes-chip-export-controls-overwatch-match-chip-security-act"
         }
       ]
     },
     {
-      "headline": "Anthropic says its next Opus will refuse to help with pretraining research",
-      "what": "In a post dated December 18, Anthropic said that starting with its next Opus model, Claude will block help with LLM pretraining data, tokenizers, architectures, optimizers and scaling, at all model sizes. Blocked work falls back to an earlier Claude model in its apps, and API developers can opt in. Anthropic's own internal research models are not limited. It also delayed its next major pretraining run by at least six weeks and is testing a 14-day wait before using new frontier models for capabilities research. It acknowledges that some legitimate work will be blocked.",
-      "why": "Pretraining is the first, most expensive stage of building a model. Anthropic's stated reason is that efficiency gains spread fast and cannot be recalled once shared. The move restricts what customers and rival labs can do with Claude, and critics note the internal exemption. Nvidia's AI account posted that restricting research 'confuses us', and Elon Musk replied 'Good point', per The Next Web. Anthropic had not responded publicly to Nvidia as of Sunday. Watch whether other labs follow or the block pushes research users to rivals.",
+      "headline": "Anthropic releases Opus 5.6 and Sonnet 5.6 at unchanged prices",
+      "what": "Anthropic launched Claude Opus 5.6 ($4 input / $20 output per million tokens) and Sonnet 5.6 ($2 / $10) on December 21, at the same per-token prices as the 5.5 versions. Anthropic reports 73.0% for Opus and 67.9% for Sonnet on Terminal-Bench 4.1, a coding test; these are vendor-reported. Sonnet 5.6 becomes the default on the Free plan. Classifiers send flagged requests on biology, cybersecurity, cryptanalysis and LLM pretraining research (Opus only) to earlier models.",
+      "why": "Flat prices with better scores pressure rivals on price per unit of work. Redirecting sensitive requests means some legitimate customers may get a weaker model without choosing it, a product risk for startups building on the API. Anthropic says the safeguards are deliberately strict for now. Watch how often fallbacks trigger in practice.",
       "links": [
+        {
+          "title": "Anthropic: Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
+          "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+        }
+      ]
+    },
+    {
+      "headline": "Anthropic reports a 14-day hold cut capabilities research on a new model by 98%",
+      "what": "Anthropic held its new frontier model back from capabilities research for 14 days after training ended on December 3, while allowing safety and product work. About 0.3% of the model's compute went to capabilities work in that window, against about 12% for the prior model in its first 14 days. The cost was two weeks without the model's help for researchers. Anthropic calls it a proof of concept and says tracing which results came from the model was hard.",
+      "why": "A waiting period is a concrete rule regulators could copy. Anthropic says it supports laws with waits of perhaps 60 to 90 days across all frontier developers. For customers and investors, the question is whether rivals face the same delay or gain a speed edge. Anthropic's own policy says its internal models are not subject to the public-model limits.",
+      "links": [
+        {
+          "title": "Anthropic: Piloting a speed limit on AI self-improvement",
+          "url": "https://www.anthropic.com/news/piloting-a-speed-limit"
+        },
         {
           "title": "Anthropic: Expanding our safeguards on AI research",
           "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
-        },
-        {
-          "title": "The Next Web: Nvidia joins the backlash over Anthropic's research block",
-          "url": "https://thenextweb.com/news/nvidia-anthropic-research-block-musk-no-claude-licence"
         }
       ]
     },
     {
-      "headline": "Nadella: AI is finding software flaws faster than companies can fix them",
-      "what": "Microsoft CEO Satya Nadella posted on X on Sunday, December 20, that AI is finding software vulnerabilities faster than organizations can patch them. Per Bloomberg Law, he called for cyber defenders to get early access to the most capable AI, for that access to be cheaper, and for AI developers to restrict tools that could do the most harm. Bloomberg Law's article is paywalled, so only the opening is available.",
-      "why": "If finding a flaw gets cheap, the cost moves to fixing it, which favors security vendors and cloud providers that can patch at scale. It also adds to the argument for labs gating their strongest abilities, as in the Anthropic story above. Watch for security spending in software guidance.",
+      "headline": "OpenAI opens Voyager, early access to a chip-design-capable model, GPT-Ada",
+      "what": "OpenAI announced Voyager on December 21, a program giving selected companies and research groups early access to new capabilities, starting with GPT-Ada. OpenAI reports that 90% of the model's RISC-V CPU core designs (RISC-V is an open chip design standard) met all its criteria at maximum effort, and that GPT-Ada agents raised Codex throughput on GPT-6.3 Astra by over 30%. These are OpenAI's own results. It rates the model Critical for cybersecurity under its Preparedness Framework. Pricing is not disclosed.",
+      "why": "AI that designs chips and tunes its own serving software points to lower cost per query over time, which matters for GPU demand and for lab margins. Access is limited to a small partner group, so broad impact depends on the API release. Note OpenAI's claim about GPU savings relies on a SemiAnalysis estimate, not a disclosed customer result.",
       "links": [
         {
-          "title": "Bloomberg Law: Nadella urges cheap AI access for cyber defenders",
-          "url": "https://news.bloomberglaw.com/artificial-intelligence/microsofts-nadella-urges-cheap-ai-access-for-cyber-defenders"
-        }
-      ]
-    },
-    {
-      "headline": "Anthropic joins the Nasdaq-100 today; CoreWeave drops out",
-      "what": "Anthropic (ANT) enters the Nasdaq-100 before the open on Monday, December 21, under the index's fast-entry rule for new listings. CNBC reports J.P. Morgan estimates about $18.7B of inflows from ETF investors, including the Invesco QQQ Trust, and quant analyst Min Moon puts its index weight at about 2.4%. Renaissance Capital estimates fully diluted market value near $2.1T after inclusion, a figure that counts options and unissued stock units. CoreWeave leaves in the same reshuffle; General Motors, Kimberly-Clark and Hilton join. Other reports cite a lower J.P. Morgan estimate of about $12.7B, so figures differ by source.",
-      "why": "Index funds must hold each member in proportion to its weight, so entry creates buying unrelated to the business, and funds were reported to buy before Friday's close. Expiring lock-ups, when employees become free to sell, could add supply. For CoreWeave, removal means index funds sell it. Watch trading after today, once the forced demand is spent.",
-      "links": [
-        {
-          "title": "CNBC: Anthropic is set to join the Nasdaq-100",
-          "url": "https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html"
+          "title": "OpenAI: Introducing OpenAI Voyager",
+          "url": "https://openai.com/index/voyager/"
         }
       ]
     }
   ],
-  "move": "Read Anthropic's post on its pretraining block and write a one-page note for a startup you like: which of its customers' tasks could hit a blocked-request fallback, and what a product team would do about it. Hiring managers at AI startups rarely see applicants who read a policy change as a product risk, and it takes one evening.",
+  "move": "Pick one startup that sells on top of Claude or GPT and write a half-page note on what happens to its product if a request is silently rerouted to an older model, as Anthropic's new safeguards can do. Include one test you would run and one message you would send customers. It takes an evening and shows product judgment that most applicants lack.",
   "lesson": {
     "id": "event-2026-12-21",
     "date": "2026-12-21",
