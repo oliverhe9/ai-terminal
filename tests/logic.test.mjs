@@ -24,6 +24,7 @@ import { decodeTick } from '../providers/stream.js';
 import { applyTicks } from '../src/lib/ticks.js';
 import { isMajor, wireItems } from '../src/lib/breaking.js';
 import { newYork } from '../src/core/market.js';
+import { agree, linkDay, pageTime, settle } from '../src/lib/stamps.js';
 import { TOPICS } from '../config/topics.js';
 import { SETTINGS } from '../config/settings.js';
 
@@ -399,4 +400,51 @@ test('SEC closing prices: dates, splits and file names', async () => {
   assert.deepEqual(fileNames(Date.UTC(2026, 11, 17), 3), ['202611b', '202611a', '202610b']);
   assert.deepEqual(fileNames(Date.UTC(2026, 11, 16), 2), ['202611a', '202610b']);
   await assert.rejects(unzipText(new Uint8Array(40)), /zip/);
+});
+
+test('an edited story keeps the time it first came out', () => {
+  const now = Date.parse('2026-12-23T18:00:00Z');
+  const at = (t) => Date.parse(`2026-12-23T${t}:00Z`);
+  const item = (url, ts) => ({ title: 'x', url, ts });
+  const one = (feed, i, memory) => settle(feed, [i], memory, now);
+
+  assert.equal(linkDay('https://a.com/2026/12/22/x.html'), Date.UTC(2026, 11, 22));
+  assert.equal(linkDay('https://a.com/world/2026/dec/22/x'), Date.UTC(2026, 11, 22));
+  assert.equal(linkDay('https://a.com/article/12/22/2026/x?d=2026/01/01'), Date.UTC(2026, 11, 22));
+  assert.equal(linkDay('https://a.com/content/2026-99-22/x'), null);
+
+  // Yesterday's link with today's date: the day is shown, not a time.
+  const edited = one({}, item('https://nyt.com/2026/12/22/a.html', at('17:55'))).items[0];
+  assert.deepEqual([edited.dateOnly, edited.ts], [true, Date.UTC(2026, 11, 22)]);
+  // An evening story in New York is dated the next day in UTC, which is not an edit.
+  assert.equal(one({}, item('https://a.com/2026/12/22/b', at('02:05'))).items[0].dateOnly, undefined);
+  // A steady outlet is believed, and a later date for the same story is not.
+  const first = one({}, item('https://ft.com/c', at('15:00')));
+  assert.equal(first.items[0].ts, at('15:00'));
+  assert.equal(one({}, item('https://ft.com/c?x=1', at('17:55')), first.memory).items[0].ts, at('15:00'));
+  // An outlet that moves its dates needs proof: the story appeared between two looks close together.
+  const edits = { edits: true };
+  assert.equal(one(edits, item('https://nyt.com/d', at('17:59'))).items[0].dateOnly, true);
+  const watched = one(edits, item('https://nyt.com/d', at('17:59')), { at: at('17:58'), seen: {} });
+  assert.equal(watched.items[0].ts, at('17:59'));
+  assert.equal(one(edits, item('https://nyt.com/d', at('17:59')), { at: at('09:00'), seen: {} }).items[0].dateOnly, true);
+  // Or the article page says so.
+  assert.equal(one({ edits: true, page: true }, item('https://cnbc.com/e', at('17:59'))).items[0].ask, true);
+  assert.equal(pageTime('<script>{"datePublished":"2026-12-23T10:06:04+0000"}</script>'), at('10:06') + 4000);
+  assert.equal(pageTime('{"datePublished":"2026-12-23"}'), null);
+  // Old pieces run again, and dates in the future, are left out.
+  assert.equal(one(edits, item('https://bi.com/old-photos-2025-7', at('17:37'))).items.length, 0);
+  assert.equal(one({}, item('https://ft.com/f', at('19:00'))).items.length, 0);
+  // Copies of one link agree on the confirmed time.
+  const copies = agree([{ url: 'u', ts: Date.UTC(2026, 11, 23), dateOnly: true }, { url: 'u', ts: at('15:00') }]);
+  assert.ok(copies.every((i) => i.ts === at('15:00') && !i.dateOnly));
+});
+
+test('a new write-up of an older story is not breaking', () => {
+  const now = Date.now();
+  const report = (source, title, hours) => ({ title, source, url: `https://${source}.com/${hours}`, ts: now - hours * HOUR });
+  const [merged] = dedupe([report('WSJ', 'Nvidia to buy chip startup Groq for $20 billion', 0.1), report('CNBC', 'Nvidia to buy chip startup Groq for $20 billion', 20)]);
+  const [item] = wireItems([merged], null);
+  assert.equal(item.major, true);
+  assert.ok(now - item.first > 19 * HOUR);
 });

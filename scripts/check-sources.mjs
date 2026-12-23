@@ -111,7 +111,7 @@ await check('New filings, whole watchlist', async () => {
 
 const loaded = []; // company pages combine these with Yahoo's news
 const feed = async (f, days) => {
-  const items = await readFeed(f);
+  const { items } = await readFeed(f);
   loaded.push(...items);
   return headline(items, days);
 };

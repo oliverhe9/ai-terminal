@@ -13,6 +13,8 @@ const clockTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2
 export const dayKey = (ts) => (EDITION.store ? here(ts) : newYork(ts)).date;
 const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
+const shortDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 const ago = (ts, now) => {
   const t = timeAgo(ts, now);
   return t === 'now' ? 'just now' : `${t} ago`;
@@ -147,10 +149,10 @@ export function tabbed(blocks, { area = '', label = blocks[0].title, first = 0, 
  */
 export function story(item, { summary = false, extra = null, clock = false } = {}) {
   const n = item.also?.length ?? 0;
-  const when = { class: 'time', title: new Date(item.ts).toLocaleString() };
+  const when = { class: 'time', title: item.dateOnly ? `${dayName.format(item.ts)}. The outlet does not say what time it first came out.` : new Date(item.ts).toLocaleString() };
   return extLink(item.url, { class: `row${isNew(item) ? ' new' : ''}${isMine(item.source) ? ' mine' : ''}${clock && (n || isMajor(item)) ? ' big' : ''}` },
     h('div', { class: 'when' },
-      clock ? h('time', when, item.dateOnly ? '' : clockTime.format(item.ts)) : h('time', { ...when, 'data-ts': item.ts, 'data-short': 1 }, timeAgo(item.ts)),
+      clock ? h('time', when, item.dateOnly ? '' : clockTime.format(item.ts)) : item.dateOnly ? h('time', when, shortDay.format(item.ts)) : h('time', { ...when, 'data-ts': item.ts, 'data-short': 1 }, timeAgo(item.ts)),
       h('i', { title: [item.source, ...(item.also ?? []).map((x) => x.source)].join(', ') }, item.source.replace(/\.com$/, ''), n > 0 && ` +${n}`)),
     h('div', {}, extra, h('span', { class: 'headline' }, item.title), summary && item.summary && h('p', {}, item.summary)));
 }

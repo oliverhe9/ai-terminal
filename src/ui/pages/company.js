@@ -59,7 +59,14 @@ function pricePanel(ticker, page) {
   let open = true;
   let stop = () => {};
 
-  /** Zooming out past the oldest price loads the next longer range and keeps the view. */
+  /** Zooming out far enough shows the whole of the next longer range: 5D, 1M, 6M, 1Y, 5Y, MAX. */
+  function zoomOut() {
+    const now = getState(`chart:${ticker}:${range}`).data;
+    const next = names.find((n) => n !== 'YTD' && RANGE_DAYS[n] > RANGE_DAYS[range]);
+    if (next && now && !now.sinceListing) show(next, 'next');
+  }
+
+  /** Dragging past the oldest price loads a longer range and keeps the view. */
   function widen(view) {
     const longer = names.filter((n) => n !== 'YTD' && RANGE_DAYS[n] > RANGE_DAYS[range]);
     const next = longer.find((n) => RANGE_DAYS[n] * 86_400 > view.seconds * 0.9) ?? longer.at(-1);
@@ -74,7 +81,7 @@ function pricePanel(ticker, page) {
     const wanted = r;
     const { priceChart } = await import('../chart.js');
     if (!open || wanted !== range) return;
-    chart ??= priceChart(canvas, { onPastEdge: widen });
+    chart ??= priceChart(canvas, { onPastEdge: widen, onZoomedOut: zoomOut });
     let placed = false;
     stop = follow(defineChart(ticker, range), (state) => {
       // A company with no SEC price file yet is not an outage; the chart says so in words.

@@ -1,5 +1,13 @@
 # Changelog
 
+## Personal version 3.5.0 (23 December 2026)
+
+- News times are when a story first came out. Several outlets move the date in their feed each time they edit a story, so older news could look minutes old. CNBC, BBC and Semafor stories now take the time from the article itself. Where no first time can be confirmed, the day is shown without a time.
+- Breaking needs a confirmed time, and counts from the first outlet that had the story.
+- The Financial Times feed no longer arrives up to two hours late, and the other feeds are read every 2 minutes instead of 5.
+- Scrolling out on a price chart shows the whole of the next range, one step at a time.
+- The key left of 1 jumps to the search box.
+
 ## Store version 1.0.0 (branch `launch-polish`, 14 December 2026)
 
 First public version. Decisions are in `PROGRESS.md`; the plain-English report is `SUMMARY.md`.

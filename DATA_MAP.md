@@ -46,6 +46,7 @@ Loaded from the project folder and not distributed through the store. Everything
 | Yahoo (`query1.finance.yahoo.com` and the live stream `streamer.finance.yahoo.com`) | Prices, charts and stock search. **Receives text typed in the search box** 0.25 s after a pause in typing. The stream may carry Yahoo cookies, because it cannot be told not to |
 | News searches | Text of a news search also goes to Yahoo. Nothing is sent to Google |
 | 23 more sites | Publishers' feeds (`config/feeds.js`), Anthropic and Hugging Face |
+| CNBC, BBC and Semafor article pages | Read for the time a story first came out, a few at a time and only for stories shown |
 | Stored as well | Tickers looked up, for 3 days |
 
 ## Website

@@ -1,7 +1,7 @@
 // Thin layer over chrome.storage.local. Every entry is { data, fetchedAt }.
 const PREFIX = 'cache:';
 // Raise when a resource's data changes shape: saved entries in the old shape are then dropped.
-const FORMAT = 2;
+const FORMAT = 3;
 const FORMAT_KEY = 'cache-format';
 /** A saved entry in this version's format: a time, and data that is a plain object or a list. */
 export const isEntry = (v) => v !== null && typeof v === 'object' && v.v === FORMAT && v.fetchedAt > 0 && v.data !== null && typeof v.data === 'object';

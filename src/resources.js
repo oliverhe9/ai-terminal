@@ -14,6 +14,7 @@ import { fetchPapers } from '../providers/papers.js';
 import { fetchDiscussions } from '../providers/community.js';
 import { mergeFeeds } from '../providers/feeds.js';
 import { pctChange } from './lib/format.js';
+import { agree } from './lib/stamps.js';
 
 const T = SETTINGS.refresh;
 export const PERIODS = ['1D', '5D', '1M', 'YTD'];
@@ -94,7 +95,7 @@ export function defineChart(ticker, range) {
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** Every article the feeds have brought in. */
-export const loadedStories = () => ['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60));
+export const loadedStories = () => agree(['wire', 'news', 'labPosts'].flatMap((k) => mergeFeeds(getState(k).data, 60)));
 // Picking from what is loaded costs nothing, so it can run often.
 const localTtl = ({ data }) => (Object.keys(data?.labs ?? data ?? {}).length ? 60_000 : 4_000);
 

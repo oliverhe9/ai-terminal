@@ -1,5 +1,6 @@
 // The interactive price chart. Loaded only when a company page opens.
-//   Wheel        zoom. Zooming or dragging past the oldest price calls onPastEdge
+//   Wheel        zoom. Zooming out well past the oldest price calls onZoomedOut
+//   (dragging past it calls onPastEdge)
 //   Left drag    move through time
 //   Right drag   measure the change between two points. Click or Esc clears it
 import { AreaSeries, ColorType, createChart, CrosshairMode, LineStyle } from '../../vendor/lightweight-charts.mjs';
@@ -12,7 +13,7 @@ const seconds = (time) => (typeof time === 'string' ? Date.parse(time) / 1000 : 
 const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const minute = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 
-export function priceChart(el, { onPastEdge = () => {} } = {}) {
+export function priceChart(el, { onPastEdge = () => {}, onZoomedOut = () => {} } = {}) {
   const chart = createChart(el, {
     autoSize: true,
     // The library's logo needs an inline style, which the public version forbids. It links to TradingView in words.
@@ -77,24 +78,36 @@ export function priceChart(el, { onPastEdge = () => {} } = {}) {
   window.addEventListener('keydown', key, true);
 
   // ---- Moving past the oldest price
-  let armed = false; // only after the reader moves the chart, not when it is drawn
-  const arm = () => { armed = true; };
-  el.addEventListener('wheel', arm, { passive: true });
-  el.addEventListener('mousedown', arm);
+  const ZOOMED_OUT = 1.4; // showing this many times the range moves to the next one
+  const SETTLE = 450;     // after that the wheel rests, so one long scroll takes one step at a time
+  let armed = ''; // 'wheel' or 'drag', after the reader moves the chart and not when it is drawn
+  let restUntil = 0;
+  el.addEventListener('wheel', (e) => {
+    if (Date.now() < restUntil) { e.preventDefault(); e.stopPropagation(); return; }
+    armed = e.deltaY > 0 ? 'wheel' : '';
+  }, { capture: true, passive: false });
+  el.addEventListener('mousedown', () => { armed = 'drag'; });
   scale.subscribeVisibleLogicalRangeChange((range) => {
     drawMeasure();
     if (!armed || !range || points.length < 2) return;
+    if (armed === 'wheel') {
+      if (range.to - range.from < points.length * ZOOMED_OUT || range.from > 0) return;
+      armed = '';
+      onZoomedOut();
+      return;
+    }
     const empty = -range.from;
     if (empty < Math.max(2, (range.to - range.from) * 0.06)) return;
-    armed = false;
+    armed = '';
     const perBar = (seconds(points.at(-1).time) - seconds(points[0].time)) / (points.length - 1);
     onPastEdge({ seconds: (range.to - range.from) * perBar, end: seconds(points.at(-1).time) + (range.to - points.length + 1) * perBar });
   });
 
   return {
-    /** `view` is 'fit' to show everything, { seconds, end } to keep a window of time, or nothing to leave the zoom alone. */
+    /** `view` is 'fit' to show everything, 'next' for the same after zooming out, { seconds, end } to keep a window of time, or nothing to leave the zoom alone. */
     draw(data, view) {
-      if (view) armed = false; // placing a range is not the reader moving the chart
+      if (view === 'next') restUntil = Date.now() + SETTLE;
+      if (view) armed = ''; // placing a range is not the reader moving the chart
       const { base } = data;
       const changed = points[0]?.time !== data.points[0].time;
       ({ points, intraday } = { points: [...data.points], intraday: data.intraday });
@@ -105,7 +118,7 @@ export function priceChart(el, { onPastEdge = () => {} } = {}) {
       if (baseline) series.removePriceLine(baseline);
       baseline = base > 0 ? series.createPriceLine({ price: base, color: css('--ink-3'), lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false }) : null;
       chart.applyOptions({ timeScale: { timeVisible: intraday, secondsVisible: false } });
-      if (view === 'fit') scale.fitContent();
+      if (view === 'fit' || view === 'next') scale.fitContent();
       else if (view) {
         const at = (t) => { // a time as a position, counting past either end
           const i = points.findIndex((p) => seconds(p.time) >= t);
