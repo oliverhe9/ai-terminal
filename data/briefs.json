@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T07:30:00-05:00",
+  "updated": "2026-12-23T07:10:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -98,12 +98,6 @@
       ],
       "events": [
         {
-          "date": "2026-11-12",
-          "what": "CEO Jensen Huang resigns. The board cited a breach of its code of conduct and conflict-of-interest policy and a lack of candor. CFO Colette Kress steps in as interim CEO.",
-          "source": "The Next Platform",
-          "url": "https://www.nextplatform.com/ai/2026/11/23/jensen-huang-back-in-charge-of-nvidia/5311691"
-        },
-        {
           "date": "2026-11-23",
           "what": "The board reinstates Huang after input from senior levels of the US government. Shares +31% on the news. Kress stays as CFO, and a special committee keeps investigating.",
           "source": "NBC News",
@@ -126,6 +120,12 @@
           "what": "CNBC, citing sources, reports Nvidia is suspending shipments of four China-market chips that comply with US export rules. Separately the FT reports it gave Amazon 364 days to pay for chips. Neither is confirmed by Nvidia in the coverage read.",
           "source": "CNBC via AI Weekly",
           "url": "https://aiweekly.co/alerts/nvidia-halts-china-shipments-of-four-export-compliant-ai-chips"
+        },
+        {
+          "date": "2026-12-21",
+          "what": "Four senators ask DOJ to scrutinize its planned $12.9B purchase of Hugging Face, citing its roughly 90% share of high-end data center GPUs. The EU Commission confirms it will review the deal. Nvidia expects to close in the first half of 2027 and says the platform stays open to rival chips.",
+          "source": "The Neuron",
+          "url": "https://www.theneuron.ai/news/hugging-face-ceo-pushes-back-as-democrats-take-aim-at-nvidia-acquisition/"
         }
       ]
     },
