@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Terminal",
-  "version": "3.4.2",
+  "version": "3.5.0",
   "description": "A terminal for the AI industry in every new tab: prices, filings, guidance, news and a daily AI lesson.",
   "minimum_chrome_version": "120",
   "chrome_url_overrides": { "newtab": "newtab.html" },
@@ -34,6 +34,8 @@
     "https://fortune.com/*",
     "https://feeds.businessinsider.com/*",
     "https://feeds.bbci.co.uk/*",
+    "https://www.bbc.co.uk/*",
+    "https://www.bbc.com/*",
     "https://www.theguardian.com/*",
     "https://www.wired.com/*",
     "https://www.semafor.com/*",

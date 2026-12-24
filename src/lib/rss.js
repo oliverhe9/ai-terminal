@@ -27,5 +27,7 @@ export function parseFeed(xml) {
       summary: truncate(plainText(first(el, 'description', 'summary')?.textContent), 260),
     }))
     .filter((i) => i.title && i.url && i.ts)
+    // Exactly midnight UTC is how a feed writes a date without a time.
+    .map((i) => (i.ts % 86_400_000 === 0 ? { ...i, dateOnly: true } : i))
     .sort((a, b) => b.ts - a.ts);
 }

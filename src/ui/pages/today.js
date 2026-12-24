@@ -16,6 +16,7 @@ import { extLink, h } from '../../lib/dom.js';
 import { shortDate } from '../../lib/explain.js';
 import { direction, formatCount, formatPct } from '../../lib/format.js';
 import { explainMove, rankStories, trustOf } from '../../lib/rank.js';
+import { agree } from '../../lib/stamps.js';
 import { defineCompanyNews, quoteFor, ranked, segmentMove } from '../../resources.js';
 import { deskPanel, termsIn } from '../desk.js';
 import { priceTable } from '../tradingview.js';
@@ -212,7 +213,7 @@ function newsPanel() {
   const latest = createBlock({ title: 'All news' });
   function draw() {
     const today = dayKey(Date.now()); // the day headings change at midnight
-    const breaking = wireItems(stories, getState('watch').data).filter((i) => i.major && Date.now() - i.ts < BREAKING_FOR).slice(0, 3);
+    const breaking = wireItems(stories, getState('watch').data).filter((i) => i.major && Date.now() - i.first < BREAKING_FOR).slice(0, 3);
     const urgent = new Set(breaking.map((i) => i.url));
     // The ranking picks the stories. They are then shown newest first.
     const shown = stories.filter((s) => !urgent.has(s.url) && (topic === 'all' || s.topics.includes(topic))).slice(0, TOP_STORIES);
@@ -226,7 +227,7 @@ function newsPanel() {
     top.setStatus(...states);
     latest.setStatus(...states);
     if (!states.some((s) => s.data)) return;
-    const merged = states.flatMap((s) => (s.data ? mergeFeeds(s.data, FEED_LIMITS.maxAgeDays) : [])).sort((a, b) => b.ts - a.ts);
+    const merged = agree(states.flatMap((s) => (s.data ? mergeFeeds(s.data, FEED_LIMITS.maxAgeDays) : []))).sort((a, b) => b.ts - a.ts);
     stories = rankStories(dedupe(merged)).map((s) => ({ ...s, topics: classify(s.title, topics, DEFAULT_TOPIC[s.category]) }));
     draw();
   }

@@ -4,13 +4,14 @@ import { aboutWhom } from '../src/lib/breaking.js';
 import { dedupe } from '../src/lib/dedupe.js';
 import { trustOf } from '../src/lib/rank.js';
 import { readFeeds } from './feeds.js';
+import { agree } from '../src/lib/stamps.js';
 import { searchPress } from './press.js';
 
 const isRelevant = (i) => i.title.search(ON_TOPIC) >= 0 || Boolean(aboutWhom(i.title));
 
 /** Industry news feeds: { feeds: { id: items }, failed }. */
 export async function fetchNews(prev) {
-  const data = await readFeeds(NEWS_FEEDS, prev);
+  const data = await readFeeds(NEWS_FEEDS, prev, isRelevant);
   for (const { id, relevant } of NEWS_FEEDS) if (relevant && data.feeds[id]) data.feeds[id] = data.feeds[id].filter(isRelevant);
   return data;
 }
@@ -18,7 +19,7 @@ export async function fetchNews(prev) {
 /** The quickest feeds, limited to our subjects. Same shape as fetchNews. */
 export async function fetchWire(prev) {
   if (!FAST_FEEDS.length) return { feeds: {}, failed: [] };
-  const data = await readFeeds(FAST_FEEDS, prev);
+  const data = await readFeeds(FAST_FEEDS, prev, isRelevant);
   for (const [id, items] of Object.entries(data.feeds)) data.feeds[id] = items.filter(isRelevant);
   return data;
 }
@@ -43,7 +44,7 @@ export async function fetchCompanyNews(company, loaded = [], prev = []) {
   const found = await searchPress(company.ticker).catch((err) => { if (loaded.length) return []; throw err; });
   const old = (prev ?? []).filter((i) => Date.now() - i.ts < KEEP);
   const known = new Set();
-  const all = about([...loaded, ...found, ...old]).filter((i) => !known.has(i.url) && known.add(i.url));
+  const all = about(agree([...loaded, ...found, ...old])).filter((i) => !known.has(i.url) && known.add(i.url));
   const trusted = all.filter((i) => trustOf(i.source) > 0);
   return newest(trusted.length >= FEW ? trusted : [...trusted, ...all.filter((i) => trustOf(i.source) === 0 && BACKUP_OUTLETS.test(i.source))]);
 }

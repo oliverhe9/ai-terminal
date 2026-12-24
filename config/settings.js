@@ -10,7 +10,7 @@ export const SETTINGS = {
     baselines: 1 * HOUR,      // 5D / 1M / YTD reference prices
     session: 1 * HOUR,        // today's trading hours from Yahoo
     wire: 45_000,             // fast feeds: CNBC, Bloomberg, WSJ, NYT
-    news: 5 * MIN,
+    news: 2 * MIN,
     labPosts: 5 * MIN,
     companyNews: 30 * MIN,
     filings: 30 * MIN,        // one company's SEC numbers, filings and releases

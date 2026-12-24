@@ -1,6 +1,7 @@
 // Groups the same story from different outlets by how many headline words they share.
 
 import { isMine } from './rank.js';
+import { firstOut } from './stamps.js';
 
 const STOP = new Set(('a an the and or but of to in on for with from by at as is are was were be been it its this that these those '
   + 'has have had will would can could may might says said say how why what when who new now just more than into over after about '
@@ -28,7 +29,7 @@ const isDirect = (item) => !item.url.includes('finance.yahoo.com');
 
 /**
  * Takes items newest first. Returns one item per story with `also`, the list of
- * { source, url } for the other outlets. The reader's own outlets lead,
+ * { source, url } for the other outlets, and `first`, when any of them first had it. The reader's own outlets lead,
  * then publisher links win over Yahoo's copies.
  */
 export function dedupe(items) {
@@ -46,6 +47,6 @@ export function dedupe(items) {
     for (const m of members) {
       if (m.source !== lead.source && !also.some((x) => x.source === m.source)) also.push({ source: m.source, url: m.url });
     }
-    return { ...lead, also };
+    return { ...lead, also, first: firstOut(members) };
   }).sort((a, b) => b.ts - a.ts);
 }
