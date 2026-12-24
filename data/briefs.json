@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T07:10:00-05:00",
+  "updated": "2026-12-24T07:30:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -98,12 +98,6 @@
       ],
       "events": [
         {
-          "date": "2026-11-23",
-          "what": "The board reinstates Huang after input from senior levels of the US government. Shares +31% on the news. Kress stays as CFO, and a special committee keeps investigating.",
-          "source": "NBC News",
-          "url": "https://www.nbcnews.com/tech/tech-news/nvidia-reinstates-jensen-huang-rcna610864"
-        },
-        {
           "date": "2026-12-09",
           "what": "Files its delayed 10-Q. It discloses material weaknesses in internal controls and SEC, DOJ, Commerce and state investigations, and says export-control fines could be material. It found no misstatement of earlier financials.",
           "source": "CNBC",
@@ -126,6 +120,12 @@
           "what": "Four senators ask DOJ to scrutinize its planned $12.9B purchase of Hugging Face, citing its roughly 90% share of high-end data center GPUs. The EU Commission confirms it will review the deal. Nvidia expects to close in the first half of 2027 and says the platform stays open to rival chips.",
           "source": "The Neuron",
           "url": "https://www.theneuron.ai/news/hugging-face-ceo-pushes-back-as-democrats-take-aim-at-nvidia-acquisition/"
+        },
+        {
+          "date": "2026-12-22",
+          "what": "S&P cuts its credit rating one notch to AA- with a negative outlook, citing potential export-control violations, ongoing investigations and weak executive oversight. Moody's reportedly keeps Aa1. Shares closed -4.6%.",
+          "source": "CNBC",
+          "url": "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html"
         }
       ]
     },
