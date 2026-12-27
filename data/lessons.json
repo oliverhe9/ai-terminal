@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T07:30:00-05:00",
+  "updated": "2026-12-27T07:20:00-05:00",
   "tracks": {
     "models": "How models work",
     "build": "How AI products get built",
@@ -2746,6 +2746,102 @@
       ],
       "say": "“Is this feature on by default, who can turn it off, and where is that recorded?”",
       "edge": "Startups selling to regulated customers need someone who can read a consent flow and a data agreement the way a lawyer or auditor would. Finance people who handle contracts already have much of the skill."
+    },
+    {
+      "id": "export-controls",
+      "track": "business",
+      "level": 3,
+      "minutes": 15,
+      "title": "Export controls: how governments ration AI chips",
+      "hook": "Why can a rule about shipping boxes decide which country trains the best models?",
+      "news": "export controls?|chip (curbs|restrictions)|smuggl|diversion|Export Controls Modernization",
+      "read": [
+        "Advanced AI chips are made by few firms using tools from few suppliers, so governments can control who gets them. An export control is a licence rule: a company needs government permission to sell a listed product to a listed country or buyer. The aim is to slow a rival's military and AI progress without shutting down trade in everything else.",
+        "Rules usually set a performance threshold. Chips above a line on computing power or memory bandwidth are restricted, and chips below it are allowed or need a licence. Tiers let a government ban the top chips outright while selling slower ones. The weakness is that companies can design a chip that sits just under the line, so thresholds get revised.",
+        "Selling the chip is not the only route. Chips can be diverted through a third country, smuggled, or used remotely: a firm rents time on servers abroad instead of buying them. So newer rules add tracking of shipments, checks on end customers, and limits on cloud rental. Each added rule raises compliance cost for chip makers, resellers and cloud providers.",
+        "The effects run both ways. Controls cut a restricted market's access and may push it to build its own chips. They also cost the selling firms revenue and can invite retaliation, such as limits on materials the other side supplies. For an investor, the questions are how much revenue sits in the restricted market, and who bears the compliance cost."
+      ],
+      "terms": [
+        [
+          "Export control",
+          "a rule that needs a licence to sell a product abroad"
+        ],
+        [
+          "Threshold",
+          "the performance level above which a chip is restricted"
+        ],
+        [
+          "Diversion",
+          "a chip reaching a banned buyer through a third party"
+        ],
+        [
+          "Remote access",
+          "using chips in a data center abroad by renting them"
+        ],
+        [
+          "Retaliation",
+          "a counter-measure by the affected country"
+        ]
+      ],
+      "tasks": [
+        {
+          "type": "number",
+          "ask": "Made-up numbers: a chip maker ships 400,000 covered chips for US customers. A rule caps shipments to a restricted country at 50% of that. What is the most it can ship there?",
+          "answer": 200000,
+          "unit": "chips",
+          "how": "400,000 × 50% = 200,000 chips.",
+          "tolerance": 3
+        },
+        {
+          "type": "number",
+          "ask": "Each chip sells for $25,000. What is the revenue from the full 200,000-chip cap, in billions?",
+          "answer": 5,
+          "unit": "billion dollars",
+          "how": "200,000 × $25,000 = $5,000,000,000, or $5 billion.",
+          "tolerance": 3
+        },
+        {
+          "type": "number",
+          "ask": "The maker's total revenue is $100 billion and it ships only 120,000 chips to the restricted country. What share of revenue is that, at the same price?",
+          "answer": 3,
+          "unit": "percent",
+          "how": "120,000 × $25,000 = $3B, and $3B ÷ $100B = 3%.",
+          "tolerance": 3
+        },
+        {
+          "type": "pick",
+          "ask": "Which rule closes the rental loophole?",
+          "options": [
+            "A higher price on each chip",
+            "A limit on renting chips in data centers for restricted buyers",
+            "A ban on chips below the threshold"
+          ],
+          "right": 1,
+          "why": "Rental gives access without a sale, so the rule has to cover who can use servers, not only who can buy them."
+        },
+        {
+          "type": "write",
+          "ask": "In three sentences, explain why a chip maker might lobby against a tighter control and why a government might still impose it.",
+          "model": "A tighter control can cut a market that earns the maker large revenue and may push that market to build rival chips. The maker also carries the compliance cost of tracking buyers. A government may still impose it if it values slowing a rival's AI and military progress above the lost sales."
+        }
+      ],
+      "say": "“How much of your revenue depends on a market that export rules could close, and who checks the end customer?”",
+      "edge": "Startups that sell chips, servers or cloud capacity need people who can read a rule and price its effect on revenue and cost. Treating a policy as a revenue risk is analysis finance people already do.",
+      "example": {
+        "title": "What a cap does to revenue",
+        "steps": [
+          "A chip maker ships 400,000 covered chips for US customers. These numbers are made up.",
+          "A rule caps shipments to a restricted country at 50% of US shipments, so 200,000 chips.",
+          "At $25,000 each, the cap allows at most $5 billion of revenue there.",
+          "If the maker ships only 120,000, revenue is $3 billion, or 3% of $100 billion total.",
+          "If the rule bans the chips, that $3 billion is gone unless other buyers take the supply."
+        ]
+      },
+      "deeper": [
+        "Controls work only if the chokepoints hold. If another country can make the chips or the tools, the control loses force, and the target has a strong reason to build them. That is why rules often reach the chipmaking equipment and allied governments too.",
+        "A control also changes behaviour at home. Firms build tracking, audit buyers and keep records, and a mistake can bring large fines. Compliance becomes a job category and a cost line."
+      ],
+      "wrong": "That a control stops the target from getting any chips. Smuggling, diversion and remote rental can leak supply, which is why rules keep adding checks."
     }
   ]
 }
