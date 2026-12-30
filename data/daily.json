@@ -1,6 +1,36 @@
 {
-  "updated": "2026-12-29T07:30:00-05:00",
+  "updated": "2026-12-30T07:30:00-05:00",
   "items": [
+    {
+      "headline": "Oracle reportedly borrows up to $15.7B from Broadcom to buy OpenAI chips",
+      "what": "The Information reported on December 29 that Oracle arranged to borrow nearly $16B from Broadcom to buy OpenAI's custom Jalapeño inference chips (designed with Broadcom), and could lease them to OpenAI. Reuters relayed the report and could not verify it; Oracle, Broadcom and OpenAI had not commented. An Oracle filing shows a delayed-draw loan of up to $15.7B at 5.5%, drawable through 2029, secured on the equipment, with nothing drawn as of Nov 30. Broadcom disclosed a matching $15.7B loan to an unnamed customer. On its December 14 call Oracle said it expected no further capital raises through fiscal 2030.",
+      "why": "If confirmed, the chip maker is financing its customer's customer: Broadcom books chip demand while Oracle takes the debt and the asset risk, and OpenAI gets capacity without paying up front. It tests Oracle's pledge of no new capital given $638B of RPO and FCF not expected positive until 2H FY28. Watch for confirmation, drawdown timing and lease terms with OpenAI.",
+      "links": [
+        {
+          "title": "Global Banking & Finance (Reuters): Oracle borrowing up to $16 billion to buy OpenAI's Jalapeño chips",
+          "url": "https://www.globalbankingandfinance.com/oracle-borrowing-up-16-billion-buy-openais-jalape-o-chips/"
+        },
+        {
+          "title": "Stocktwits: Oracle reportedly seeks $16B loan to buy OpenAI's AI chips",
+          "url": "https://stocktwits.com/news-articles/markets/equity/oracle-reportedly-seeks-16b-loan-to-buy-openais-ai-chips/cNdy8kXRafq"
+        }
+      ]
+    },
+    {
+      "headline": "Anthropic pulls hidden device-check test from Claude Desktop after backlash",
+      "what": "Researchers found an encrypted module called Umber Finch in Claude Desktop. In an offline Windows test it made 153 system queries and built a 136-field report covering hardware, network settings, user names and loaded software, and counted key presses without recording which keys. On December 27 Anthropic staffer Addy Osmani said on X that it ran on some accounts to catch account farms and resellers, did not read chats, and was switched off. Version 20.3155.2 (December 28) no longer contains it. The researchers say the results show what it could request, not what was sent.",
+      "why": "Software that runs on the user's own computer can see far more than a website, so what it collects is a trust and enterprise-procurement issue for every AI vendor with a desktop app. Anthropic has not published a detailed statement, and it is unconfirmed how many accounts were affected or whether data left devices. Watch for a formal disclosure and whether buyers' security teams ask for it.",
+      "links": [
+        {
+          "title": "StockAnalysis: Anthropic pulls hidden PC-scanning test from Claude Desktop",
+          "url": "https://stockanalysis.com/news/anthropic-pulls-claude-desktop-pc-scanning-test/"
+        },
+        {
+          "title": "AI Weekly: AI News December 29, 2026",
+          "url": "https://aiweekly.co/ai-news-today/edition/2026-12-29"
+        }
+      ]
+    },
     {
       "headline": "US chip export curbs on China become law without Trump's signature",
       "what": "Congress passed three AI chip bills in December: the AI Overwatch Act (tighter limits on chip shipments to China), the Chip Security Act (makers must build in features that deter smuggling) and the MATCH Act (aimed at keeping chipmaking equipment from China). On December 28 Trump said he would not sign them, citing damage to US-China relations, but would not veto them either, so The National reports they will take effect. China's foreign ministry says it will respond with 'resolute countermeasures' if they are fully enforced. Trump also said a planned large increase in Chinese farm purchases is 'dead'. Reports differ on whether the three bills were merged into one package.",
@@ -33,20 +63,9 @@
           "url": "https://www.techradar.com/pro/security/we-cannot-confirm-precisely-what-data-was-present-mistral-reveals-security-incident-hit-ai-vibe-sandboxes"
         }
       ]
-    },
-    {
-      "headline": "Pennsylvania approves Waymo for driverless operation in Philadelphia and Pittsburgh areas",
-      "what": "PennDOT said on December 28 that Waymo may run vehicles with no safety driver in Philadelphia, Montgomery, Delaware and Allegheny counties. Waymo has registered 75 vehicles. Freeways are excluded and need a new application. Waymo starts with employee-only rides and must notify municipalities at least 10 days before driverless service begins. Paid rides still need approval from the state Public Utility Commission, which PennDOT expects to take several months, and from the Philadelphia Parking Authority in the city. Waymo plans a Philadelphia launch in 2027, then Pittsburgh.",
-      "why": "Each new state approval adds a market for robotaxi (self-driving ride-hailing) service, but paid launch depends on separate regulators, so revenue timing is later than the headline. Watch the utility commission filing and the municipal notices.",
-      "links": [
-        {
-          "title": "PhillyVoice: PennDOT gives Waymo approval for driverless operations in Philly",
-          "url": "https://www.phillyvoice.com/penndot-gives-waymo-approval-driverless-operations-philly/"
-        }
-      ]
     }
   ],
-  "move": "Pick one AI startup that sells agents to companies and write a one-page note on three questions a buyer's security team would ask: where does the agent run, what credentials can it touch, and how fast will the vendor disclose an incident. Use Mistral's sandbox disclosure as the example. Sending it to someone there shows you can turn a news event into a sales objection and a fix.",
+  "move": "Pick one AI vendor that ships a desktop app or agent and write a one-page note a buyer's security team would use: what runs on the user's machine, what it can read, and how fast the vendor discloses changes. Use Anthropic's Claude Desktop test and Mistral's sandbox disclosure as examples. Sending it to someone at a startup shows you can turn news into a sales objection and a fix.",
   "lesson": {
     "id": "event-2026-12-25",
     "date": "2026-12-25",
