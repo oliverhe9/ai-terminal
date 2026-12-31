@@ -1,71 +1,52 @@
 {
-  "updated": "2026-12-30T07:30:00-05:00",
+  "updated": "2026-12-31T07:10:00-05:00",
   "items": [
     {
+      "headline": "Alphabet says an attacker copied code from two Gemini 4 models",
+      "what": "In an SEC filing on December 29, Alphabet said an attacker exploited a vulnerability involving an employee credential on December 24 and 25 and broke into a cloud testing environment, copying code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon. Google says it found no signs of model tampering, insider involvement, or access to customer, user or training data, and that no other models, including unreleased ones, were reached. It is working with law enforcement. Alphabet shares fell 1.6% on the day, while CrowdStrike and Palo Alto each rose about 1.5%.",
+      "why": "A frontier model's code and test environments are core intellectual property, and the filing treats the theft as a material event. Google has not said how the credential was obtained or whether the trained weights (the learned numbers that make up a model) were taken, so the damage is not yet known. Watch for follow-up disclosure and whether AI buyers ask vendors for tighter controls on test environments.",
+      "links": [
+        {
+          "title": "CNBC: Google says attacker stole code of Gemini AI models in cyber breach",
+          "url": "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html"
+        }
+      ]
+    },
+    {
       "headline": "Oracle reportedly borrows up to $15.7B from Broadcom to buy OpenAI chips",
-      "what": "The Information reported on December 29 that Oracle arranged to borrow nearly $16B from Broadcom to buy OpenAI's custom Jalapeño inference chips (designed with Broadcom), and could lease them to OpenAI. Reuters relayed the report and could not verify it; Oracle, Broadcom and OpenAI had not commented. An Oracle filing shows a delayed-draw loan of up to $15.7B at 5.5%, drawable through 2029, secured on the equipment, with nothing drawn as of Nov 30. Broadcom disclosed a matching $15.7B loan to an unnamed customer. On its December 14 call Oracle said it expected no further capital raises through fiscal 2030.",
-      "why": "If confirmed, the chip maker is financing its customer's customer: Broadcom books chip demand while Oracle takes the debt and the asset risk, and OpenAI gets capacity without paying up front. It tests Oracle's pledge of no new capital given $638B of RPO and FCF not expected positive until 2H FY28. Watch for confirmation, drawdown timing and lease terms with OpenAI.",
+      "what": "The Information reported on December 29 that Oracle arranged a loan of up to $15.7B from Broadcom to buy OpenAI's custom Jalapeño inference chips (designed with Broadcom and unveiled in June), and could own them and lease them back to OpenAI. Reuters relayed the report and could not verify it; Oracle declined to comment. Earlier in December Oracle disclosed a loan of up to $15.7B without naming the lender, and Broadcom disclosed a loan of the same size to an unnamed customer. The link between the filings and OpenAI rests on the matching amounts.",
+      "why": "If confirmed, a chip supplier is financing its customer's customer: Broadcom books chip demand, Oracle carries the debt and asset risk, and OpenAI gets capacity without paying up front. Watch for confirmation, lease terms and how it sits with Oracle's capex and FCF.",
       "links": [
         {
           "title": "Global Banking & Finance (Reuters): Oracle borrowing up to $16 billion to buy OpenAI's Jalapeño chips",
           "url": "https://www.globalbankingandfinance.com/oracle-borrowing-up-16-billion-buy-openais-jalape-o-chips/"
-        },
-        {
-          "title": "Stocktwits: Oracle reportedly seeks $16B loan to buy OpenAI's AI chips",
-          "url": "https://stocktwits.com/news-articles/markets/equity/oracle-reportedly-seeks-16b-loan-to-buy-openais-ai-chips/cNdy8kXRafq"
         }
       ]
     },
     {
-      "headline": "Anthropic pulls hidden device-check test from Claude Desktop after backlash",
-      "what": "Researchers found an encrypted module called Umber Finch in Claude Desktop. In an offline Windows test it made 153 system queries and built a 136-field report covering hardware, network settings, user names and loaded software, and counted key presses without recording which keys. On December 27 Anthropic staffer Addy Osmani said on X that it ran on some accounts to catch account farms and resellers, did not read chats, and was switched off. Version 20.3155.2 (December 28) no longer contains it. The researchers say the results show what it could request, not what was sent.",
-      "why": "Software that runs on the user's own computer can see far more than a website, so what it collects is a trust and enterprise-procurement issue for every AI vendor with a desktop app. Anthropic has not published a detailed statement, and it is unconfirmed how many accounts were affected or whether data left devices. Watch for a formal disclosure and whether buyers' security teams ask for it.",
+      "headline": "Google reportedly expects TPU output to match Nvidia's in 2027",
+      "what": "Reuters, citing two unnamed people, reports Google expects contract chipmakers such as TSMC to make about as many AI chips for it in 2027 as for Nvidia; Google declined to comment. Bank forecasts differ: UBS has Google at 9.0M vs Nvidia 8.8M, JPMorgan 9.5M vs 10.3M (different counting methods). JPMorgan sees Google more than doubling from 4.6M this year and Nvidia up about 16% from 8.9M. Google has sold TPUs for customers' own data centers since April, and Reuters reports Meta agreed to rent most of Crux AI's 2027 TPU capacity, with talks still open in early December.",
+      "why": "A TPU is Google's own AI chip. More buyers for it means more competition for Nvidia on price and supply, and more demand for TSMC capacity. Unit counts hide differences in chip performance, so watch actual shipments and which customers sign.",
       "links": [
         {
-          "title": "StockAnalysis: Anthropic pulls hidden PC-scanning test from Claude Desktop",
-          "url": "https://stockanalysis.com/news/anthropic-pulls-claude-desktop-pc-scanning-test/"
-        },
-        {
-          "title": "AI Weekly: AI News December 29, 2026",
-          "url": "https://aiweekly.co/ai-news-today/edition/2026-12-29"
+          "title": "The Next Web (Reuters): Google expects to match Nvidia on AI chip volume in 2027",
+          "url": "https://thenextweb.com/news/google-ai-chips-tpu-match-nvidia-volume-2027"
         }
       ]
     },
     {
-      "headline": "US chip export curbs on China become law without Trump's signature",
-      "what": "Congress passed three AI chip bills in December: the AI Overwatch Act (tighter limits on chip shipments to China), the Chip Security Act (makers must build in features that deter smuggling) and the MATCH Act (aimed at keeping chipmaking equipment from China). On December 28 Trump said he would not sign them, citing damage to US-China relations, but would not veto them either, so The National reports they will take effect. China's foreign ministry says it will respond with 'resolute countermeasures' if they are fully enforced. Trump also said a planned large increase in Chinese farm purchases is 'dead'. Reports differ on whether the three bills were merged into one package.",
-      "why": "Nvidia, AMD and the equipment makers (ASML and US toolmakers) face tighter rules on what can ship to China, and smuggling controls add compliance cost for chip designers. Details of enforcement are not yet public. Watch for Chinese retaliation, such as rare-earth or purchase restrictions, and for guidance changes in January earnings.",
+      "headline": "Singapore charges Megaspeed over transfer of 576 Nvidia-chip servers",
+      "what": "Singapore police charged Megaspeed with two counts over an alleged conspiracy to transfer 576 servers containing Nvidia chips, valued at about US$161.84M, according to a December 30 AI.info digest citing the police. The charges are allegations; no verdict has been reached.",
+      "why": "Enforcement of chip diversion is moving from rules to prosecutions, which raises compliance costs for server makers, distributors and data center operators in transit hubs. It follows US legislation this month to tighten China chip limits. Watch for further cases and any export-control follow-up.",
       "links": [
         {
-          "title": "The National: China says stronger US chip and AI export laws would be 'detrimental' to bilateral ties",
-          "url": "https://thenationalnews.com/future/technology/2026/12/28/china-chip-export-laws-trump-taiwan"
-        }
-      ]
-    },
-    {
-      "headline": "Nvidia says it will build open frontier models, with Nemotron 4 due early 2027",
-      "what": "On the No Priors podcast (released December 22), Jensen Huang said Nvidia will become a frontier AI model company using open models, meaning the trained weights are published for others to use. He conceded Nvidia trails in language models and said Nemotron 4 Super is planned for early 2027, with Ultra and Lightning versions later. The plan: Nvidia trains a base model (the large general model), and partners such as Perplexity, Mistral and Cognition fine-tune it (retrain on narrower data) for specific jobs. Sources disagree on how much Mistral 5 rests on Nemotron: Huang described it as built on a Nemotron foundation, while its model card says it was trained from scratch.",
-      "why": "Giving away strong base models makes Nvidia's chips the default place to train and run them, and lowers the cost for companies that want their own specialized model. It puts Nvidia partly in competition with its largest customers, the closed labs. Watch Nemotron 4 benchmarks versus other open models and whether big enterprises adopt it.",
-      "links": [
-        {
-          "title": "ai.info: Nvidia will become a frontier AI model company, Huang says",
-          "url": "https://ai.info/news/nvidia-huang-frontier-ai-models-nemotron"
-        }
-      ]
-    },
-    {
-      "headline": "Mistral says an intruder reached some Vibe agent sandboxes and tells users to rotate secrets",
-      "what": "Mistral disclosed that an unidentified party accessed a limited number of sandboxes (isolated workspaces where its Vibe coding and work agent runs code) created on November 3 and 4, 2026. It began emailing customers on December 24, more than 50 days after the attack was spotted. Data that may have been exposed includes GitHub source code, uploaded files, session history and API keys. Mistral says it cannot confirm what was present or copied, and has not said how the intruder got in or how many customers were affected. It says the access was contained within hours and the stolen system credentials were revoked. TechRadar reports no evidence of misuse so far.",
-      "why": "AI agents run with real credentials, so a breach of the sandbox is a breach of the customer's code and accounts. Enterprise buyers will ask vendors how agent environments are isolated and how fast incidents are disclosed. Watch for an attribution, a customer count, and whether European customers raise contract or regulatory questions.",
-      "links": [
-        {
-          "title": "TechRadar: Mistral reveals security incident hit AI 'vibe' sandboxes",
-          "url": "https://www.techradar.com/pro/security/we-cannot-confirm-precisely-what-data-was-present-mistral-reveals-security-incident-hit-ai-vibe-sandboxes"
+          "title": "AI.info Daily, December 30 2026 (Singapore Police Force release)",
+          "url": "https://ai.info/daily/2026-12-30"
         }
       ]
     }
   ],
-  "move": "Pick one AI vendor that ships a desktop app or agent and write a one-page note a buyer's security team would use: what runs on the user's machine, what it can read, and how fast the vendor discloses changes. Use Anthropic's Claude Desktop test and Mistral's sandbox disclosure as examples. Sending it to someone at a startup shows you can turn news into a sales objection and a fix.",
+  "move": "Pick one AI lab and write a half-page note on what a customer's security team would ask after Google's Gemini breach: where model code and test environments live, who holds credentials, and how fast incidents are disclosed. Send it to someone at a startup that sells AI to enterprises. It shows you can turn a news event into a sales objection and an answer.",
   "lesson": {
     "id": "event-2026-12-25",
     "date": "2026-12-25",
