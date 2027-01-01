@@ -1,52 +1,56 @@
 {
-  "updated": "2026-12-31T07:10:00-05:00",
+  "updated": "2027-01-01T07:25:00-05:00",
   "items": [
     {
-      "headline": "Alphabet says an attacker copied code from two Gemini 4 models",
-      "what": "In an SEC filing on December 29, Alphabet said an attacker exploited a vulnerability involving an employee credential on December 24 and 25 and broke into a cloud testing environment, copying code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon. Google says it found no signs of model tampering, insider involvement, or access to customer, user or training data, and that no other models, including unreleased ones, were reached. It is working with law enforcement. Alphabet shares fell 1.6% on the day, while CrowdStrike and Palo Alto each rose about 1.5%.",
-      "why": "A frontier model's code and test environments are core intellectual property, and the filing treats the theft as a material event. Google has not said how the credential was obtained or whether the trained weights (the learned numbers that make up a model) were taken, so the damage is not yet known. Watch for follow-up disclosure and whether AI buyers ask vendors for tighter controls on test environments.",
+      "headline": "Anthropic ends a hidden device-check test in Claude Desktop after backlash",
+      "what": "Developers found a module in Claude Desktop that checked a computer's security settings and counted key presses and clicks in the app window. In one Windows session the app returned 20 readable fields plus an encrypted report whose contents are unknown; offline tests found 153 system queries and a 136-field report. Anthropic says it was a test to catch account farms and resellers, ran December 15 to 27 on fewer than 10% of accounts, did not read chats and is being deleted. Updates on December 28 removed it. The ANT price was about $153 on December 30, up 67% in a month.",
+      "why": "Telemetry (data an app reports back about its users) is normal, but undisclosed collection with no opt-out erodes enterprise trust, and the privacy policy did not mention these checks. Anthropic has not said how many accounts were checked or how long data is kept. Watch for a fuller disclosure and whether buyers ask for audit rights.",
       "links": [
         {
-          "title": "CNBC: Google says attacker stole code of Gemini AI models in cyber breach",
-          "url": "https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html"
+          "title": "Winbuzzer: Anthropic halts hidden device profiling in Claude Desktop",
+          "url": "https://winbuzzer.com/2026/12/30/anthropic-halts-spyware-style-hidden-device-profiling-in-claude-desktop-after-discovery-xcxwbn/"
+        },
+        {
+          "title": "Search coverage summary (Futurism, CXO Today, Mac Observer)",
+          "url": "https://futurism.com/artificial-intelligence/claude-anthropic-data-privacy-gathering-information-computers"
         }
       ]
     },
     {
-      "headline": "Oracle reportedly borrows up to $15.7B from Broadcom to buy OpenAI chips",
-      "what": "The Information reported on December 29 that Oracle arranged a loan of up to $15.7B from Broadcom to buy OpenAI's custom Jalapeño inference chips (designed with Broadcom and unveiled in June), and could own them and lease them back to OpenAI. Reuters relayed the report and could not verify it; Oracle declined to comment. Earlier in December Oracle disclosed a loan of up to $15.7B without naming the lender, and Broadcom disclosed a loan of the same size to an unnamed customer. The link between the filings and OpenAI rests on the matching amounts.",
-      "why": "If confirmed, a chip supplier is financing its customer's customer: Broadcom books chip demand, Oracle carries the debt and asset risk, and OpenAI gets capacity without paying up front. Watch for confirmation, lease terms and how it sits with Oracle's capex and FCF.",
+      "headline": "Nvidia plans open models, a possible threat to paid AI labs",
+      "what": "Nvidia is pushing its own open models partly because US export controls limit chip sales in China. Its next Nemotron, Nemotron Super, is expected in early 2027; CEO Jensen Huang said it would put Nvidia \"very close to the frontier\". Ed Yardeni of Yardeni Research said it could be very bad for Anthropic and OpenAI but great for Nvidia. Nvidia is also an investor in Anthropic. The article shows Nvidia down 6% over a month and Anthropic up 67%.",
+      "why": "An open-weight model is one whose trained numbers (weights) are published, so a company can run and adapt it on its own servers. If good enough, it pressures the price of paid model access, while Nvidia sells chips either way. Yardeni's view is an opinion; the models are not yet released.",
       "links": [
         {
-          "title": "Global Banking & Finance (Reuters): Oracle borrowing up to $16 billion to buy OpenAI's Jalapeño chips",
-          "url": "https://www.globalbankingandfinance.com/oracle-borrowing-up-16-billion-buy-openais-jalape-o-chips/"
+          "title": "24/7 Wall St: Yardeni on Nvidia and Anthropic",
+          "url": "https://247wallst.com/investing/2026/12/30/that-could-be-very-bad-for-anthropic-says-ed-yardeni-the-stock-has-soared-67-in-a-month-heres-the-new-threat-he-sees/"
         }
       ]
     },
     {
-      "headline": "Google reportedly expects TPU output to match Nvidia's in 2027",
-      "what": "Reuters, citing two unnamed people, reports Google expects contract chipmakers such as TSMC to make about as many AI chips for it in 2027 as for Nvidia; Google declined to comment. Bank forecasts differ: UBS has Google at 9.0M vs Nvidia 8.8M, JPMorgan 9.5M vs 10.3M (different counting methods). JPMorgan sees Google more than doubling from 4.6M this year and Nvidia up about 16% from 8.9M. Google has sold TPUs for customers' own data centers since April, and Reuters reports Meta agreed to rent most of Crux AI's 2027 TPU capacity, with talks still open in early December.",
-      "why": "A TPU is Google's own AI chip. More buyers for it means more competition for Nvidia on price and supply, and more demand for TSMC capacity. Unit counts hide differences in chip performance, so watch actual shipments and which customers sign.",
+      "headline": "OpenAI burned $13.5B last quarter and trails Q4 revenue targets, FT reports",
+      "what": "The FT reported on December 28 that OpenAI burned about $13.5B in cash last quarter and is behind its Q4 revenue targets; the WSJ earlier said its business product was 42% behind its November goal. Annualized revenue hit about $50B in summer and growth has slowed. It has committed about $600B to compute through 2030 (FT; the WSJ says about $750B). It filed confidentially for an IPO in June, targeting H1 2027, and some investors doubt that timing and resist a $1.25T valuation.",
+      "why": "Fixed compute commitments against slowing growth make OpenAI dependent on new funding, which matters for suppliers and cloud partners such as Oracle and Microsoft. Greg Brockman told staff top-line revenue is now the main metric. Watch the funding round and the IPO timetable.",
       "links": [
         {
-          "title": "The Next Web (Reuters): Google expects to match Nvidia on AI chip volume in 2027",
-          "url": "https://thenextweb.com/news/google-ai-chips-tpu-match-nvidia-volume-2027"
+          "title": "StockAnalysis: OpenAI burns $13.5B, trails Q4 targets (FT report)",
+          "url": "https://stockanalysis.com/news/openai-burns-13-5b-trails-q4-targets/"
         }
       ]
     },
     {
-      "headline": "Singapore charges Megaspeed over transfer of 576 Nvidia-chip servers",
-      "what": "Singapore police charged Megaspeed with two counts over an alleged conspiracy to transfer 576 servers containing Nvidia chips, valued at about US$161.84M, according to a December 30 AI.info digest citing the police. The charges are allegations; no verdict has been reached.",
-      "why": "Enforcement of chip diversion is moving from rules to prosecutions, which raises compliance costs for server makers, distributors and data center operators in transit hubs. It follows US legislation this month to tighten China chip limits. Watch for further cases and any export-control follow-up.",
+      "headline": "Trump to sign chip export bill as China threatens countermeasures",
+      "what": "Fox Business reported on December 25 that Trump plans to sign a bill tightening US export controls on advanced chips and chipmaking equipment; the article does not say it has been signed. China's embassy threatened \"resolute countermeasures\", and Reuters reported Beijing had considered rare earth export limits, including a ban. Lawmakers continue to investigate alleged diversion of Nvidia chips to China; the Justice Department says it has no evidence Nvidia committed a crime. The two countries extended their trade truce by six months, which does not cover export controls.",
+      "why": "Rare earth magnets are used across US manufacturing, so retaliation would reach beyond chips. Nvidia and other chip makers face tighter limits on China sales. Watch for the signing and any Chinese action.",
       "links": [
         {
-          "title": "AI.info Daily, December 30 2026 (Singapore Police Force release)",
-          "url": "https://ai.info/daily/2026-12-30"
+          "title": "Fox Business: Trump plans to sign AI chip export bill",
+          "url": "https://foxbusiness.com/politics/trump-ai-chip-export-bill-china-retaliation"
         }
       ]
     }
   ],
-  "move": "Pick one AI lab and write a half-page note on what a customer's security team would ask after Google's Gemini breach: where model code and test environments live, who holds credentials, and how fast incidents are disclosed. Send it to someone at a startup that sells AI to enterprises. It shows you can turn a news event into a sales objection and an answer.",
+  "move": "Read Anthropic's and Nvidia's privacy or telemetry pages for their desktop and developer tools, then write a one-page comparison of what each collects and what an enterprise buyer should ask. Send it to someone at an AI startup that sells to businesses. It shows you can turn a trust controversy into a sales-ready checklist.",
   "lesson": {
     "id": "event-2026-12-25",
     "date": "2026-12-25",

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T07:30:00-05:00",
+  "updated": "2027-01-01T07:25:00-05:00",
   "companies": {
     "NVDA": {
       "written": "2026-12-13",
@@ -2420,6 +2420,14 @@
         {
           "id": "NVDA",
           "how": "Investor and chip supplier."
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-12-28",
+          "what": "Removes a hidden device-check test from Claude Desktop after developers found it. Anthropic says it ran December 15 to 27 on fewer than 10% of accounts to catch resellers, did not read chats, and data is being deleted. Scope and retention are not fully disclosed.",
+          "source": "Winbuzzer",
+          "url": "https://winbuzzer.com/2026/12/30/anthropic-halts-spyware-style-hidden-device-profiling-in-claude-desktop-after-discovery-xcxwbn/"
         }
       ]
     },
