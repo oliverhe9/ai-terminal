@@ -1,56 +1,60 @@
 {
-  "updated": "2027-01-01T07:25:00-05:00",
+  "updated": "2027-01-02T07:10:00-05:00",
   "items": [
     {
-      "headline": "Anthropic ends a hidden device-check test in Claude Desktop after backlash",
-      "what": "Developers found a module in Claude Desktop that checked a computer's security settings and counted key presses and clicks in the app window. In one Windows session the app returned 20 readable fields plus an encrypted report whose contents are unknown; offline tests found 153 system queries and a 136-field report. Anthropic says it was a test to catch account farms and resellers, ran December 15 to 27 on fewer than 10% of accounts, did not read chats and is being deleted. Updates on December 28 removed it. The ANT price was about $153 on December 30, up 67% in a month.",
-      "why": "Telemetry (data an app reports back about its users) is normal, but undisclosed collection with no opt-out erodes enterprise trust, and the privacy policy did not mention these checks. Anthropic has not said how many accounts were checked or how long data is kept. Watch for a fuller disclosure and whether buyers ask for audit rights.",
+      "headline": "Anthropic's next lockup release opens Monday: up to 303M shares",
+      "what": "24/7 Wall St. reports that up to 303 million pre-IPO Anthropic shares become eligible for sale on January 5 at 6:00 a.m. ET, about $47B at the December 18 record close of $155.07. Early holders may sell up to 6% of holdings; pre-IPO holders above 0.5% ownership face a 1.8% cap. The January 5, 19 and February 2 releases total up to about 1.01B shares, roughly 73% of the 1.39B float. The same size release on December 15 was followed by a roughly 20% gain over three sessions. The stock was about $144.70 on January 1 after a 5.7% drop.",
+      "why": "A lockup is a period after an IPO when early holders may not sell. Each release raises the supply of tradable stock, though 'may be sold' does not mean will be sold. Larger unlocks follow 2026 results, for which no date is listed yet. Watch volume on Monday and whether employees sell.",
       "links": [
         {
-          "title": "Winbuzzer: Anthropic halts hidden device profiling in Claude Desktop",
-          "url": "https://winbuzzer.com/2026/12/30/anthropic-halts-spyware-style-hidden-device-profiling-in-claude-desktop-after-discovery-xcxwbn/"
+          "title": "24/7 Wall St: Anthropic stockholders, circle January 5",
+          "url": "https://247wallst.com/investing/2026/12/21/anthropic-stockholders-circle-january-5-if-you-own-ant-stock/"
         },
         {
-          "title": "Search coverage summary (Futurism, CXO Today, Mac Observer)",
-          "url": "https://futurism.com/artificial-intelligence/claude-anthropic-data-privacy-gathering-information-computers"
+          "title": "Motley Fool: 3 AI stocks if Nvidia's woes continue (Jan 1)",
+          "url": "https://www.fool.com/investing/2027/01/01/these-3-ai-stocks-could-be-2027-s-biggest-winners-if-nvidia-s-woes-continue/"
         }
       ]
     },
     {
-      "headline": "Nvidia plans open models, a possible threat to paid AI labs",
-      "what": "Nvidia is pushing its own open models partly because US export controls limit chip sales in China. Its next Nemotron, Nemotron Super, is expected in early 2027; CEO Jensen Huang said it would put Nvidia \"very close to the frontier\". Ed Yardeni of Yardeni Research said it could be very bad for Anthropic and OpenAI but great for Nvidia. Nvidia is also an investor in Anthropic. The article shows Nvidia down 6% over a month and Anthropic up 67%.",
-      "why": "An open-weight model is one whose trained numbers (weights) are published, so a company can run and adapt it on its own servers. If good enough, it pressures the price of paid model access, while Nvidia sells chips either way. Yardeni's view is an opinion; the models are not yet released.",
+      "headline": "Nvidia enters 2027 down more than 40% from its high despite doubling sales",
+      "what": "Investing.com reported on December 29 that Nvidia's latest quarter had revenue of $115.8B (more than double y/y), $107.6B from data centers, 74.8% gross margin and $65.3B net income. Vera Rubin, its newest chip platform, brought nearly $20B in its first quarter of shipments. Consensus FY28 revenue is about $727B, up 72%, and the stock traded at about 8.5x forecast FY28 earnings at $141.85. Shares were about $134.85 on January 1.",
+      "why": "Growth is strong but the market is pricing doubt about how long customers keep buying only Nvidia. Custom chips and software that reduce reliance on Nvidia's CUDA (its programming toolkit that locks developers in) are the main worry cited. Watch FY28 guide and gross margin.",
       "links": [
         {
-          "title": "24/7 Wall St: Yardeni on Nvidia and Anthropic",
-          "url": "https://247wallst.com/investing/2026/12/30/that-could-be-very-bad-for-anthropic-says-ed-yardeni-the-stock-has-soared-67-in-a-month-heres-the-new-threat-he-sees/"
+          "title": "Investing.com via Yahoo: Nvidia vs Anthropic in 2027",
+          "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-vs-anthropic-dominate-ai-122828814.html"
+        },
+        {
+          "title": "Motley Fool: 3 AI stocks if Nvidia's woes continue (Jan 1)",
+          "url": "https://www.fool.com/investing/2027/01/01/these-3-ai-stocks-could-be-2027-s-biggest-winners-if-nvidia-s-woes-continue/"
         }
       ]
     },
     {
-      "headline": "OpenAI burned $13.5B last quarter and trails Q4 revenue targets, FT reports",
-      "what": "The FT reported on December 28 that OpenAI burned about $13.5B in cash last quarter and is behind its Q4 revenue targets; the WSJ earlier said its business product was 42% behind its November goal. Annualized revenue hit about $50B in summer and growth has slowed. It has committed about $600B to compute through 2030 (FT; the WSJ says about $750B). It filed confidentially for an IPO in June, targeting H1 2027, and some investors doubt that timing and resist a $1.25T valuation.",
-      "why": "Fixed compute commitments against slowing growth make OpenAI dependent on new funding, which matters for suppliers and cloud partners such as Oracle and Microsoft. Greg Brockman told staff top-line revenue is now the main metric. Watch the funding round and the IPO timetable.",
+      "headline": "Rival AI chips gain ground: Google TPU volumes, Broadcom, AMD",
+      "what": "A Motley Fool piece on January 1 cites Reuters that Google's TPU production volumes are set to match Nvidia's in 2027. Broadcom says it will ship custom AI chips to four large customers in 2027 and five in 2028, and projects AI revenue of $125B in FY27 and $230B in FY28. The article also says AMD has deals above $100B each with OpenAI and Meta and supplies GPUs to Anthropic, and that Anthropic is set to become Broadcom's largest TPU customer. Wells Fargo estimates a $2.5B licensing fee per gigawatt of TPU capacity.",
+      "why": "A TPU is Google's own AI chip. If labs spread spending across TPUs, AMD and custom Broadcom designs, Nvidia's pricing power narrows while Broadcom and Alphabet gain supply-chain share. These are company projections and a single author's view, not results.",
       "links": [
         {
-          "title": "StockAnalysis: OpenAI burns $13.5B, trails Q4 targets (FT report)",
-          "url": "https://stockanalysis.com/news/openai-burns-13-5b-trails-q4-targets/"
+          "title": "Motley Fool: 3 AI stocks if Nvidia's woes continue (Jan 1)",
+          "url": "https://www.fool.com/investing/2027/01/01/these-3-ai-stocks-could-be-2027-s-biggest-winners-if-nvidia-s-woes-continue/"
         }
       ]
     },
     {
-      "headline": "Trump to sign chip export bill as China threatens countermeasures",
-      "what": "Fox Business reported on December 25 that Trump plans to sign a bill tightening US export controls on advanced chips and chipmaking equipment; the article does not say it has been signed. China's embassy threatened \"resolute countermeasures\", and Reuters reported Beijing had considered rare earth export limits, including a ban. Lawmakers continue to investigate alleged diversion of Nvidia chips to China; the Justice Department says it has no evidence Nvidia committed a crime. The two countries extended their trade truce by six months, which does not cover export controls.",
-      "why": "Rare earth magnets are used across US manufacturing, so retaliation would reach beyond chips. Nvidia and other chip makers face tighter limits on China sales. Watch for the signing and any Chinese action.",
+      "headline": "Meta reported close to renting Google TPUs worth tens of billions",
+      "what": "Bloomberg reported on December 2, as relayed by The Next Web, that Meta is nearing a five-year lease of about 375 MW of Google TPU capacity from Crux AI, a Blackstone and Alphabet venture, about 75% of the 500 MW Crux aims to rent out next year. A separate Google Cloud deal could also be worth tens of billions. Blackstone put in $5B of equity and Crux asked banks to raise its loan from $22B to $29B. Terms were still being negotiated; Meta, Google and Blackstone declined to comment.",
+      "why": "Renting capacity lets Meta add compute without building data centers itself, and shows Google selling its chips outside its own cloud. The deal was unconfirmed as of that report. Watch for a signed announcement and Meta's 2027 capex guide.",
       "links": [
         {
-          "title": "Fox Business: Trump plans to sign AI chip export bill",
-          "url": "https://foxbusiness.com/politics/trump-ai-chip-export-bill-china-retaliation"
+          "title": "The Next Web: Meta nears deals to rent Google's AI chips (Bloomberg)",
+          "url": "https://thenextweb.com/news/meta-google-tpu-crux-ai-blackstone-lease-bloomberg"
         }
       ]
     }
   ],
-  "move": "Read Anthropic's and Nvidia's privacy or telemetry pages for their desktop and developer tools, then write a one-page comparison of what each collects and what an enterprise buyer should ask. Send it to someone at an AI startup that sells to businesses. It shows you can turn a trust controversy into a sales-ready checklist.",
+  "move": "Pull the lockup schedule from the 24/7 Wall St. piece and build a one-page timeline of when Anthropic and OpenAI shares and revenue milestones land in 2027. Add a short note on who at an AI startup should care (finance, sales, investor relations). Send it to a finance or strategy lead at an AI company; it shows you can turn market mechanics into a planning tool.",
   "lesson": {
     "id": "event-2026-12-25",
     "date": "2026-12-25",
